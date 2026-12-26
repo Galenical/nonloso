@@ -54,7 +54,9 @@ h1{font-size:1.3rem;font-weight:700;letter-spacing:2px;color:var(--accent)}
 #status{background:var(--panel);border-radius:8px;padding:10px 14px;font-size:.82rem;color:var(--dim);min-height:40px}
 #status.err{color:var(--no)}
 #status.ok{color:var(--ok)}
-#dict-status{background:var(--panel);border-radius:8px;padding:6px 12px;font-size:.75rem;text-align:center;color:var(--dim)}
+#dict-status{background:var(--panel);border-radius:8px;padding:10px 12px;font-size:.78rem;text-align:center;color:var(--dim);display:flex;flex-direction:column;gap:6px;align-items:center}
+#dict-status button{background:var(--accent);color:#fff;border:none;padding:6px 12px;border-radius:6px;font-size:.75rem;font-weight:600;cursor:pointer;font-family:inherit}
+#dict-status button.alt{background:var(--pl);color:var(--text)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:1000}
 .mbox{background:var(--panel);padding:24px;border-radius:12px;max-width:480px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.7)}
 .mbox h2{margin-bottom:12px;color:var(--accent);font-size:1.1rem}
@@ -98,28 +100,108 @@ h1{font-size:1.3rem;font-weight:700;letter-spacing:2px;color:var(--accent)}
       <button id="btn-pass">Passa</button>
     </div>
     <div id="status"></div>
-    <div id="dict-status">📚 Dizionario in caricamento...</div>
+    <div id="dict-status">
+      <span id="dict-info">📚 Dizionario in caricamento...</span>
+      <button id="btn-load-dict" style="display:none">📂 Carica dizionario da file</button>
+      <button id="btn-save-dict" class="alt" style="display:none">💾 Salva dizionario come .txt</button>
+      <input type="file" id="dict-file-input" accept=".txt,text/plain" style="display:none">
+    </div>
   </aside>
 </div>
 <div id="modal" class="hidden"><div class="mbox" id="mbox"></div></div>
 
 <script>
 let DICT = new Set();
-const FALLBACK_WORDS = `a an bi bo ca ce ci co da de di do ed eh fa fe fi fo fu gi ho io la le li lo ma me mi mo mu ne no nu oh oi pa pe pi po pu re ri ro sa se si so su ta te ti to tu un va ve vi vo vu ace ahi aia ala ali ama ami ano api ara ari ave avo bar bel boa box bra bue bus cal can cap car che chi cin cio col con cop cor cos cot cri cro cru cui cup cur dal dam dan dar dei del dev dia dio dir dis doc dog dol dom don dop due duo eco ehi era ere ero eta eva fai fal fan far fas fat fax fed fel fem fen fer fie fig fil fin fio fir fis fit fix flu foc fog fon for fos fot fra fri fui fum fun gal gap gar gas gel gem gen geo ghe ghi gia gig gin gio gir git gol gon gor gra gri gro gru gua gui hai han hip hit hop ice ide ila ile ira ire isa ite iva lai lea lei leo lia lie lio loa lui lup mac mad mag mai mal man mar mas mat mel men mer mes mia mic mid mil mim min mio mir mis mob mod mol mon mor mos mot mua mur nei nel neo ner nib nip noc nod noi non nor not nov nua nub nuc nud num nuo nut oca ode odi off ola ole oli ora ore ori oro osa ose osi ota ove ovo pal pan par pas pat pel pen per pes pet pia pic pie pig pil pin pio pip pir pit pli poi pol pom pon pop por pot pro pub pug pul pus put qua qui quo rap ras rat rea ref rem rep res ret ria rid rif rig rim rio rip ris rit rob roc rod rog rom ros rot rub ruc rud rue rug rum run rus rut sac sag sai sal san sar sat sav sce sci sco sea sec sed sei sel sem sen ser set sia sic sil sim sin sir sit sla sle sli smo sna sne sni soa sob soc sod sog sol som son sop sor sot spa spe spi sta ste sti sua sub sud sue sug sui sul sum sun suo sup sur sus tab tac tag tai tal tam tan tap tar tas tat tav tea tec tel tem ten ter tes tia tic tie tig til tim tin tip tir tit tra tre tri tro tua tub tue tug tui tul tum tun tuo tur tut uda uff ula una une uni uno ura ure uri usa use usi uta uve vac vad vag vai val van var vas vea vec ved veg vel ven ver ves vet via vic vid vie vig vil vin vio vip vir vis vit voi vol von vor vot web zig zip zia zie zio`.trim();
+const DICT_KEY = 'familyScrabbleDict_v1';
+
+// Dizionario di riserva (~1500 parole comuni italiane) — usato se il download non riesce
+const FALLBACK_WORDS = `a an bi bo ca ce ci co da de di do ed eh fa fe fi fo fu gi ho io la le li lo ma me mi mo mu ne no nu oh oi pa pe pi po pu re ri ro sa se si so su ta te ti to tu un va ve vi vo vu
+ace ahi aia ala ali ama ami ano api ara ari ave avo bar bel boa box bra bue bus cal can cap car che chi cin cio col con cop cor cos cot cri cro cru cui cup cur dal dam dan dar dei del dev dia dio dir dis doc dog dol dom don dop due duo eco ehi era ere ero eta eva fai fal fan far fas fat fax fed fel fem fen fer fie fig fil fin fio fir fis fit fix flu foc fog fon for fos fot fra fri fui fum fun gal gap gar gas gel gem gen geo ghe ghi gia gig gin gio gir git gol gon gor gra gri gro gru gua gui hai han hip hit hop ice ide ila ile ira ire isa ite iva lai lea lei leo lia lie lio loa lui lup mac mad mag mai mal man mar mas mat mel men mer mes mia mic mid mil mim min mio mir mis mob mod mol mon mor mos mot mua mur nei nel neo ner nib nip noc nod noi non nor not nov nua nub nuc nud num nuo nut oca ode odi off ola ole oli ora ore ori oro osa ose osi ota ove ovo pal pan par pas pat pel pen per pes pet pia pic pie pig pil pin pio pip pir pit pli poi pol pom pon pop por pot pro pub pug pul pus put qua qui quo rap ras rat rea ref rem rep res ret ria rid rif rig rim rio rip ris rit rob roc rod rog rom ros rot rub ruc rud rue rug rum run rus rut sac sag sai sal san sar sat sav sce sci sco sea sec sed sei sel sem sen ser set sia sic sil sim sin sir sit sla sle sli smo sna sne sni soa sob soc sod sog sol som son sop sor sot spa spe spi sta ste sti sua sub sud sue sug sui sul sum sun suo sup sur sus tab tac tag tai tal tam tan tap tar tas tat tav tea tec tel tem ten ter tes tia tic tie tig til tim tin tip tir tit tra tre tri tro tua tub tue tug tui tul tum tun tuo tur tut uda uff ula una une uni uno ura ure uri usa use usi uta uve vac vad vag vai val van var vas vea vec ved veg vel ven ver ves vet via vic vid vie vig vil vin vio vip vir vis vit voi vol von vor vot web zig zip zia zie zio
+acqua aglio albero alito alba alce alto alveo amaca amare amaro ambra amica amico amore ampio anche ancor andar anima anno ansia apice arco arma armi aroma asino asola aspro astro ateo atrio auto avere avido avvio azoto
+bacio bagno balla ballo banca barco bardo basso basta beato becco beffa beige bella belle belli bello birra bocca bocci bolla bolle bollo borsa bosco botte brace brama brand brave bravo brevi bruco bruma bruno buca buche buchi buco buio bulbo bullo buona buone buoni buono burro busta
+cacao caffe caldo calma calmo calvo cambio camion campo canna canta canto capra cardo carne carro carta casa case casi caso casto caval cava cave cavo cede cedro cella cenno cerca certo cervo cesto cetra cheto chiav chilo china cibo cicli cielo cigli cima cime cinto circo citro classe clima coda code codi cogli colpa colpe colpi colpo colse conch cono conti coppa coppi corea corno corpo corsa corso corte corti corto corvo cosa cose cosi costo cozza crede credi crema croce croci crudo cubo culla cuore cupo cura cure curvo
+dado dalia dama dame danni danno dardi dare dati dato debba debbo degno denti devo diano dieci difes diga dighe dinne disco disse divi docce doga doge dogma dolce dolci dolo dona doni dono dopo dorme dormi dorso dosa dose dotta dotte dotti dotto duca duchi duna duolo duomo duri duro
+ebano ebreo ecco edema edera edile edito esame esile esito esodo essere estro etico etnia evento evita evito
+faccia facile faggio falco fallo fame fama fango fanno fante farsa fascia fasci fasto fata fate fatica fatto fauna fede fella ferie fermo feroce ferro festa fetta fiaba fibra ficca fiche fichi fieno fiera figlio figura fila file fili filo finale fioco fiore fiume fless fogli folla folle fondo fonti forca forno forse forte forza fossa fosso frase frate fredd fuga fumo fune fungo fuoco furbo furia fusto futuro
+gabbia gaio gala gale gallo gamba gambe ganci gara garbo gatto gelo gemma gene genio gente genti germe gesso gesto getta getto ghiro giacca giaco giada gigli gioia giova gira giri giro gita gite giura giusto globo gocce gola gole gonna grado grano grida grido grigi gruppo guida guado gusto
+idea idee idolo imita indice invio inno isola
+lago lama lame lampo lana lance landa largo lardo larva lasco lasso lastra lato latte lava lavo leale lega leghe legno lei lembo lente lento lenza leone lepre leso lessi letto leve leva libra liceo lido lieve lilla lima limbo lime limiti limo linea linfa lingua lino lira lirica liscio lite litro livido loco lode logica lotto luce lucido luglio lumaca lume luna lunghi luogo lupo lurido lusso
+madre magia magico maglia magno magro mai maiale malaria malto mamma mancia mano mantello marcia mare margine marito marmo marrone maschera massa masso matita matrice mattina matto maturo medico medio mela melone membro memoria mente merito mese messaggio meta metodo metro mezzo mentre miele miglio migliore milione mille minestra minuto miracolo mistero misura mito mobile modo moglie molino molto momento monaco moneta montagna monte mostra motivo motore mucca mulino muro muschio musica muto
+nascere naso natura nave nebbia nemico nerbo nero nido niente nipote noce noia nome nonno nord normale nota notte novanta nove novembre nozze nube nucleo nulla numero nuoto
+oasi obbligo opera opinione oppure orario orco ordine orecchio orizzonte orologio orso ospedale ospite osso ostrica ottanta ottimo otto ottobre
+pace padella padre paese pagare pagina paglia palazzo palco palla pallido palma palude panca pane panico panna panorama pantalone papavero paradiso parete parola parte partita passaggio passare passo pasta pasto patata patto paura pausa pavimento pazienza pazzo peccato pecora pedale pelle penna pensiero pentola pepe pera pericolo periodo perla persona pesante pesca pesce peso pesto petto pezzo piacere piaga piano pianta pianura piatto piazza piccolo piede piega pila pino pinza pioggia piombo piscina pizza poesia pollo polvere pompa ponte popolo porco porto porta posa posta potente pranzo prato preda premere prendere prezzo prima principe problema processo profondo progetto promessa pronto proposito proprio prova pubblico pulce pulito punta punto quadro quale qualche quale qualcosa qualcuno quando quanto quarto quasi quattro quello questa questo
+ragazzo raggio ragione rana rapa rapido raro rasa raso razione reale reame recare recente regalo regina regione regola relazione religione remo rendere repubblica ricerca ricco ricevere riconoscere ricordare ridere riempire riferimento riflettere rimanere riparare ripetere riposo riso rispondere risultato ritorno riunione riva rivista roccia romano rompere rondine rosa rosso rovere rovina rubare rumore russo
+sabato sacco sacerdote sacrificio sala salame saldo sale salire salute salvare sandalo sangue sano santo sapone sapore sarto sasso satellite sazio sbadiglio sbaglio sbarra sbucciare scacchi scadere scala scalare scalzo scambio scarpa scatola scavare scegliere scena scendere scherzo schiena schifo sci scia sciarpa scienza scimmia sciocco sciogliere scivolare scoglio scolorire scomparire scoperta scoprire scorza scrivere scuotere scuola scusa sdraiare secco secolo seconda secondo sedere sedia segale segnale segno seguire selva sembrare seme semplice sempre sensazione senso sentire senza sepolto sera sereno serie serio serpe serra servire servizio sessanta sesto seta sette settembre settimana settore severo sezione sicuro siepe sigaro silenzio simbolo sistema sito slitta smettere sofferenza soffiare soffitto soffrire soglia sogno solamente sole solito sollievo soltanto somma sonno sopra soprattutto sorpresa sorridere sorriso sorta sospiro sostenere sotto spada spago spalla sparare spazio specchio speciale spedire speranza spendere spesso spettacolo spiaggia spina spirito splendido sporco sporgere sposare spostare squadra squillo stabile staccare stadio stagione stagno stalla stampa stanza starnutire stato statua stazione stella stendere stento sterile sterzo stesso stile stima stinco stirpe stivale stomaco storia strada strato strazio stretto stringere striscia strofinare strumento studio stufa stupido stuzzicare subito succo sudare sudicio sugo sugoso suicidio sulla sullo suono superficie superare supporto supporre supremo susina svanire sveglio svenire svestire sviluppo svuotare
+tabacco tacco tacere tagliare talco talento tamburo tana tappeto tardi tasca tassa tastiera tavola tazza teatro tedesco tegola tela telefono televisione tema tempesta tempio tempo tenda tenere tennis tentare tenue tepore terapia termine terra terrazza terribile territorio terzo tesoro tessera testa testimone tetto tirare titolo toccare togliere tomba tonno tono topo torcia tordo tornare torneo toro torre torta toscano totale tovaglia traccia tradurre traffico tragedia tragitto tram trama tramonto tranquillo transito trappola trarre trattare trave treccia tremare treno triangolo tribunale triste tronco trovare trucco tubo tulipano tunica turbare turco turista turno tuta tutela tutore
+uccello uccidere ufficio uguale ulivo ultimo umano umido umile umore unghia unico unione universo unto uomo uovo urbano urgente usanza usare uscire usuale utensile utile utilizzare
+vacanza vacca valere valigia valle valore valuta vano vapore vario vasca vaso vecchio vedere veglia veleno veloce vena vendere venire venti vento verbo verde verdura vergogna verificare verme vero versare verso vertice vescovo vespa vestire veterano vetrina vetro vetta viaggio vicino vittoria video vietare vigile vigneto villa vino viola violino virtù viso vista vita vite vittima vivere vivo vocale voce volare volere volgere volo volontà voltare volto volume vortice vostro votare voto vulcano
+zitto zolla zona zoppo zucca zucchero zuppa`.trim();
 
 function normalizeWord(w){
   try{ return w.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(); }
   catch(e){ return w.toLowerCase().trim(); }
 }
 
-async function fetchWithTimeout(url, ms){
-  const ctrl = new AbortController();
-  const to = setTimeout(()=>ctrl.abort(), ms);
+function arrayBufferToBase64(buf){
+  const bytes = new Uint8Array(buf);
+  let binary = '';
+  for(let i=0;i<bytes.length;i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary);
+}
+function base64ToArrayBuffer(b64){
+  const binary = atob(b64);
+  const bytes = new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++) bytes[i] = binary.charCodeAt(i);
+  return bytes.buffer;
+}
+
+async function saveDictionaryToStorage(words){
   try{
-    const r = await fetch(url, {signal: ctrl.signal, cache:'force-cache'});
-    clearTimeout(to);
-    return r;
-  }catch(e){ clearTimeout(to); throw e; }
+    const text = words.join('\n');
+    if(typeof CompressionStream !== 'undefined'){
+      const cs = new CompressionStream('gzip');
+      const writer = cs.writable.getWriter();
+      writer.write(new TextEncoder().encode(text));
+      writer.close();
+      const buf = await new Response(cs.readable).arrayBuffer();
+      const b64 = arrayBufferToBase64(buf);
+      localStorage.setItem(DICT_KEY, 'GZ:' + b64);
+      console.log('✓ Dizionario salvato (compresso) in localStorage:', b64.length, 'byte');
+      return true;
+    } else {
+      localStorage.setItem(DICT_KEY, 'RAW:' + text);
+      console.log('✓ Dizionario salvato (non compresso) in localStorage');
+      return true;
+    }
+  }catch(e){
+    console.warn('Salvataggio localStorage fallito:', e.message);
+    return false;
+  }
+}
+
+async function loadDictionaryFromStorage(){
+  try{
+    const stored = localStorage.getItem(DICT_KEY);
+    if(!stored) return null;
+    let text;
+    if(stored.startsWith('GZ:')){
+      const b64 = stored.slice(3);
+      const buf = base64ToArrayBuffer(b64);
+      const ds = new DecompressionStream('gzip');
+      const writer = ds.writable.getWriter();
+      writer.write(new Uint8Array(buf));
+      writer.close();
+      text = await new Response(ds.readable).text();
+    } else if(stored.startsWith('RAW:')){
+      text = stored.slice(4);
+    } else { return null; }
+    const words = text.split('\n').filter(Boolean);
+    if(words.length < 5000) return null;
+    return words;
+  }catch(e){
+    console.warn('Lettura cache fallita:', e.message);
+    return null;
+  }
 }
 
 function loadFallbackDictionary(){
@@ -128,51 +210,126 @@ function loadFallbackDictionary(){
 }
 
 function updateDictionaryStatus(){
-  const el = document.getElementById('dict-status');
-  if(!el) return;
+  const info = document.getElementById('dict-info');
+  const btnLoad = document.getElementById('btn-load-dict');
+  const btnSave = document.getElementById('btn-save-dict');
+  if(!info) return;
   const n = DICT.size;
   if(n > 5000){
-    el.textContent = `📚 Dizionario: ${n.toLocaleString('it-IT')} parole`;
-    el.style.color = 'var(--ok)';
+    info.textContent = `📚 Dizionario: ${n.toLocaleString('it-IT')} parole`;
+    info.style.color = 'var(--ok)';
+    btnLoad.style.display = 'none';
+    btnSave.style.display = 'inline-block';
   } else {
-    el.textContent = `⚠️ Dizionario ridotto: ${n} parole (CDN non raggiungibile)`;
-    el.style.color = 'var(--no)';
+    info.textContent = `⚠️ Dizionario ridotto: ${n} parole`;
+    info.style.color = 'var(--no)';
+    btnLoad.style.display = 'inline-block';
+    btnSave.style.display = 'none';
   }
 }
 
-async function loadDictionary(){
-  const urls = [
-    'https://cdn.jsdelivr.net/gh/napolux/paroleitaliane@master/280000_parole_italiane.txt',
-    'https://raw.githubusercontent.com/napolux/paroleitaliane/master/280000_parole_italiane.txt',
-    'https://cdn.statically.io/gh/napolux/paroleitaliane/master/280000_parole_italiane.txt',
-    'https://fastly.jsdelivr.net/gh/napolux/paroleitaliane@master/280000_parole_italiane.txt',
-    'https://gcore.jsdelivr.net/gh/napolux/paroleitaliane@master/280000_parole_italiane.txt',
-    'https://cdn.jsdelivr.net/gh/napolux/paroleitaliane@main/280000_parole_italiane.txt',
-    'https://raw.githubusercontent.com/napolux/paroleitaliane/main/280000_parole_italiane.txt',
-    'https://cdn.jsdelivr.net/gh/napolux/paroleitaliane@master/110000_parole_italiane.txt',
-    'https://raw.githubusercontent.com/napolux/paroleitaliane/master/110000_parole_italiane.txt'
+function fetchWithProgress(url, onProgress){
+  return new Promise((resolve, reject)=>{
+    const xhr = new XMLHttpRequest();
+    xhr.open('GET', url, true);
+    xhr.timeout = 180000; // 3 minuti
+    xhr.onload = ()=>{
+      if(xhr.status >= 200 && xhr.status < 300) resolve(xhr.responseText);
+      else reject(new Error('HTTP ' + xhr.status));
+    };
+    xhr.onerror = ()=>reject(new Error('Errore rete'));
+    xhr.ontimeout = ()=>reject(new Error('Timeout'));
+    xhr.onprogress = (e)=>{
+      if(e.lengthComputable && onProgress){
+        try{ onProgress(e.loaded, e.total); }catch(_){}
+      }
+    };
+    xhr.send();
+  });
+}
+
+async function backgroundFetchDictionary(){
+  const sources = [
+    '280000_parole_italiane.txt',
+    'https://cdn.jsdelivr.net/gh/napolux/paroleitaliane@master/paroleitaliane/280000_parole_italiane.txt',
+    'https://raw.githubusercontent.com/napolux/paroleitaliane/master/paroleitaliane/280000_parole_italiane.txt',
+    'https://cdn.jsdelivr.net/gh/napolux/paroleitaliane@main/paroleitaliane/280000_parole_italiane.txt',
+    'https://raw.githubusercontent.com/napolux/paroleitaliane/main/paroleitaliane/280000_parole_italiane.txt',
+    'https://fastly.jsdelivr.net/gh/napolux/paroleitaliane@master/paroleitaliane/280000_parole_italiane.txt',
+    'https://gcore.jsdelivr.net/gh/napolux/paroleitaliane@master/paroleitaliane/280000_parole_italiane.txt',
+    'https://cdn.statically.io/gh/napolux/paroleitaliane/master/paroleitaliane/280000_parole_italiane.txt',
+    'https://cdn.jsdelivr.net/gh/napolux/paroleitaliane@master/paroleitaliane/110000_parole_italiane_con_nomi_propri.txt'
   ];
-  for(const url of urls){
+  for(const url of sources){
     try{
-      setStatus('Caricamento dizionario...');
-      const r = await fetchWithTimeout(url, 20000);
-      if(!r.ok) throw new Error('HTTP ' + r.status);
-      const text = (await r.text()).replace(/^\uFEFF/, '');
-      const words = text.split(/\r?\n/).map(normalizeWord).filter(w=>w.length>0);
+      console.log('→ Provo:', url);
+      const text = await fetchWithProgress(url, (loaded, total)=>{
+        if(DICT.size < 5000){
+          const info = document.getElementById('dict-info');
+          if(info) info.textContent = `⬇️ Scaricamento dizionario... ${Math.round(loaded/1024)} KB / ${Math.round(total/1024)} KB`;
+        }
+      });
+      const clean = text.replace(/^\uFEFF/, '');
+      const words = clean.split(/\r?\n/).map(normalizeWord).filter(w=>w.length>0);
       if(words.length < 5000) throw new Error('Solo ' + words.length + ' parole');
-      if(words.some(w=>w.includes('<')||w.includes('&'))) throw new Error('Risposta non valida');
+      if(words.some(w=>w.includes('<') || w.includes('&'))) throw new Error('File non valido');
       DICT = new Set(words);
       console.log('✓ Dizionario caricato:', DICT.size, 'parole da', url);
       updateDictionaryStatus();
+      setStatus(`✓ Dizionario completo caricato (${DICT.size.toLocaleString('it-IT')} parole)`, 'ok');
+      await saveDictionaryToStorage(words);
       return true;
     }catch(err){
       console.warn('✗ Fonte fallita:', url, '-', err.message);
     }
   }
-  loadFallbackDictionary();
   updateDictionaryStatus();
+  setStatus('Dizionario esterno non raggiungibile. Usa il pulsante "📂 Carica dizionario" per importarlo dal telefono.', 'err');
   return false;
 }
+
+function setupFilePicker(){
+  const btn = document.getElementById('btn-load-dict');
+  const input = document.getElementById('dict-file-input');
+  btn.onclick = ()=>input.click();
+  input.onchange = async (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    try{
+      setStatus('Lettura file dizionario...');
+      const text = await file.text();
+      const clean = text.replace(/^\uFEFF/, '');
+      const words = clean.split(/\r?\n/).map(normalizeWord).filter(w=>w.length>0);
+      if(words.length < 100) throw new Error('Il file sembra vuoto o non valido');
+      DICT = new Set(words);
+      updateDictionaryStatus();
+      setStatus(`✓ Dizionario caricato dal file: ${DICT.size.toLocaleString('it-IT')} parole!`, 'ok');
+      console.log('✓ Dizionario dal file:', DICT.size, 'parole');
+      const saved = await saveDictionaryToStorage(words);
+      if(saved) setStatus(`✓ Dizionario salvato: ${DICT.size.toLocaleString('it-IT')} parole! Al prossimo avvio sarà già pronto.`, 'ok');
+    }catch(err){
+      setStatus('Errore lettura file: ' + err.message, 'err');
+    }
+  };
+}
+
+document.getElementById('btn-save-dict').onclick = ()=>{
+  try{
+    const text = Array.from(DICT).sort().join('\n');
+    const blob = new Blob([text], {type: 'text/plain'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '280000_parole_italiane.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    setStatus('File scaricato. Caricalo su GitHub nella stessa cartella di index.html per averlo sempre disponibile.', 'ok');
+  }catch(e){
+    setStatus('Errore download: '+e.message, 'err');
+  }
+};
 
 const TILE_COUNTS = {A:14,B:3,C:6,D:3,E:11,F:3,G:3,H:3,I:12,L:5,M:5,N:6,O:16,P:5,Q:1,R:6,S:10,T:8,U:5,V:3,Z:2};
 const TILE_PTS    = {A:1,B:5,C:2,D:5,E:1,F:5,G:8,H:8,I:1,L:3,M:3,N:3,O:1,P:5,Q:10,R:2,S:2,T:2,U:3,V:8,Z:8};
@@ -892,19 +1049,49 @@ function doJoin(){
   joinGame(code);
 }
 
-document.querySelectorAll('#mode-bar button, #mode-bar select').forEach(el=>el.disabled = true);
-
-window.addEventListener('load', async ()=>{
-  setStatus('Caricamento dizionario (potrebbe richiedere qualche secondo)...');
-  await loadDictionary();
-  document.querySelectorAll('#mode-bar button, #mode-bar select').forEach(el=>el.disabled = false);
-  newGame('ai');
+function checkRoomParam(){
   const params = new URLSearchParams(location.search);
   const room = params.get('room');
   if(room){
     showJoinModal();
     document.getElementById('join-code').value = room.toUpperCase();
   }
+}
+
+function disableControls(){
+  document.querySelectorAll('#mode-bar button, #mode-bar select').forEach(el=>el.disabled = true);
+}
+function enableControls(){
+  document.querySelectorAll('#mode-bar button, #mode-bar select').forEach(el=>el.disabled = false);
+}
+
+function finishBoot(){
+  enableControls();
+  newGame('ai');
+  checkRoomParam();
+}
+
+window.addEventListener('load', async ()=>{
+  setupFilePicker();
+  disableControls();
+
+  // 1) Prova cache locale (istantaneo)
+  const cached = await loadDictionaryFromStorage();
+  if(cached){
+    DICT = new Set(cached.map(normalizeWord));
+    console.log('✓ Dizionario da cache locale:', DICT.size, 'parole');
+    updateDictionaryStatus();
+    finishBoot();
+    return;
+  }
+
+  // 2) Avvia subito con il fallback (gioco utilizzabile)
+  loadFallbackDictionary();
+  updateDictionaryStatus();
+  finishBoot();
+
+  // 3) In background prova a scaricare il dizionario completo
+  backgroundFetchDictionary();
 });
 </script>
 </body>
