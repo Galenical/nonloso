@@ -57,13 +57,21 @@ h1{font-size:1.3rem;font-weight:700;letter-spacing:2px;color:var(--accent)}
 #dict-status{background:var(--panel);border-radius:8px;padding:10px 12px;font-size:.78rem;text-align:center;color:var(--dim);display:flex;flex-direction:column;gap:6px;align-items:center}
 #dict-status button{background:var(--accent);color:#fff;border:none;padding:6px 12px;border-radius:6px;font-size:.75rem;font-weight:600;cursor:pointer;font-family:inherit}
 #dict-status button.alt{background:var(--pl);color:var(--text)}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:1000}
-.mbox{background:var(--panel);padding:24px;border-radius:12px;max-width:480px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px;overflow-y:auto}
+.mbox{background:var(--panel);padding:24px;border-radius:12px;max-width:520px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.7)}
 .mbox h2{margin-bottom:12px;color:var(--accent);font-size:1.1rem}
 .mbox p{margin-bottom:12px;color:var(--dim);font-size:.9rem}
-.mbox input{width:100%;padding:12px;border-radius:6px;border:1px solid var(--pl);background:var(--bg);color:var(--text);font-size:1.1rem;margin-bottom:12px;text-transform:uppercase;letter-spacing:3px;text-align:center;font-weight:700;font-family:inherit}
-.mbox .code{font-size:1.8rem;font-weight:800;letter-spacing:8px;color:var(--accent);text-align:center;padding:14px;background:var(--bg);border-radius:8px;margin:12px 0;user-select:all}
+.mbox input,.mbox select{width:100%;padding:12px;border-radius:6px;border:1px solid var(--pl);background:var(--bg);color:var(--text);font-size:1rem;margin-bottom:12px;font-family:inherit}
+.mbox input.code-in{text-transform:uppercase;letter-spacing:3px;text-align:center;font-weight:700}
+.mbox .code{font-size:1.6rem;font-weight:800;letter-spacing:6px;color:var(--accent);text-align:center;padding:12px;background:var(--bg);border-radius:8px;margin:8px 0;user-select:all}
 .mbox button{background:var(--accent);color:#fff;border:none;padding:10px 20px;border-radius:6px;font-size:.9rem;font-weight:600;cursor:pointer;margin-right:8px;margin-top:4px;font-family:inherit}
+.mbox button.ghost{background:#444}
+.slot{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--bg);border-radius:6px;font-size:.85rem;gap:8px;margin-bottom:6px}
+.slot.waiting{color:var(--dim)}
+.slot .slot-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.slot button{background:var(--accent);color:#fff;border:none;padding:5px 10px;border-radius:4px;font-size:.72rem;cursor:pointer;font-family:inherit;margin:0}
+.slot .dot{color:var(--ok);font-weight:700}
+.link-box{font-size:.72rem;word-break:break-all;background:var(--bg);padding:8px;border-radius:6px;margin-top:6px;color:var(--dim);user-select:all;font-family:monospace}
 .hidden{display:none!important}
 @media(max-width:800px){#board{width:min(95vw,500px);height:min(95vw,500px)}.cell .tile{font-size:.85rem}.rtile{width:40px;height:40px;font-size:1rem}}
 </style>
@@ -135,9 +143,24 @@ uccello uccidere ufficio uguale ulivo ultimo umano umido umile umore unghia unic
 vacanza vacca valere valigia valle valore valuta vano vapore vario vasca vaso vecchio vedere veglia veleno veloce vena vendere venire venti vento verbo verde verdura vergogna verificare verme vero versare verso vertice vescovo vespa vestire veterano vetrina vetro vetta viaggio vicino vittoria video vietare vigile vigneto villa vino viola violino virtù viso vista vita vite vittima vivere vivo vocale voce volare volere volgere volo volontà voltare volto volume vortice vostro votare voto vulcano
 zitto zolla zona zoppo zucca zucchero zuppa`.trim();
 
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 function normalizeWord(w){
   try{ return w.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(); }
   catch(e){ return w.toLowerCase().trim(); }
+}
+function copyText(text){
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).then(()=>setStatus('Link copiato negli appunti!', 'ok'))
+      .catch(()=>fallbackCopy(text));
+  } else fallbackCopy(text);
+}
+function fallbackCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); setStatus('Link copiato!', 'ok'); }catch(_){}
+  document.body.removeChild(ta);
 }
 
 function arrayBufferToBase64(buf){
@@ -152,7 +175,6 @@ function base64ToArrayBuffer(b64){
   for(let i=0;i<binary.length;i++) bytes[i] = binary.charCodeAt(i);
   return bytes.buffer;
 }
-
 async function saveDictionaryToStorage(words){
   try{
     const text = words.join('\n');
@@ -162,51 +184,35 @@ async function saveDictionaryToStorage(words){
       writer.write(new TextEncoder().encode(text));
       writer.close();
       const buf = await new Response(cs.readable).arrayBuffer();
-      const b64 = arrayBufferToBase64(buf);
-      localStorage.setItem(DICT_KEY, 'GZ:' + b64);
-      console.log('✓ Dizionario salvato (compresso):', b64.length, 'byte');
+      localStorage.setItem(DICT_KEY, 'GZ:' + arrayBufferToBase64(buf));
       return true;
     } else {
       localStorage.setItem(DICT_KEY, 'RAW:' + text);
-      console.log('✓ Dizionario salvato (non compresso)');
       return true;
     }
-  }catch(e){
-    console.warn('Salvataggio localStorage fallito:', e.message);
-    return false;
-  }
+  }catch(e){ console.warn('Salvataggio fallito:', e.message); return false; }
 }
-
 async function loadDictionaryFromStorage(){
   try{
     const stored = localStorage.getItem(DICT_KEY);
     if(!stored) return null;
     let text;
     if(stored.startsWith('GZ:')){
-      const b64 = stored.slice(3);
-      const buf = base64ToArrayBuffer(b64);
+      const buf = base64ToArrayBuffer(stored.slice(3));
       const ds = new DecompressionStream('gzip');
       const writer = ds.writable.getWriter();
-      writer.write(new Uint8Array(buf));
-      writer.close();
+      writer.write(new Uint8Array(buf)); writer.close();
       text = await new Response(ds.readable).text();
-    } else if(stored.startsWith('RAW:')){
-      text = stored.slice(4);
-    } else { return null; }
+    } else if(stored.startsWith('RAW:')){ text = stored.slice(4); }
+    else return null;
     const words = text.split('\n').filter(Boolean);
     if(words.length < 5000) return null;
     return words;
-  }catch(e){
-    console.warn('Lettura cache fallita:', e.message);
-    return null;
-  }
+  }catch(e){ return null; }
 }
-
 function loadFallbackDictionary(){
   DICT = new Set(FALLBACK_WORDS.toLowerCase().split(/\s+/).filter(Boolean).map(normalizeWord));
-  console.log('Dizionario fallback:', DICT.size, 'parole');
 }
-
 function updateDictionaryStatus(){
   const info = document.getElementById('dict-info');
   const btnLoad = document.getElementById('btn-load-dict');
@@ -225,27 +231,18 @@ function updateDictionaryStatus(){
     btnSave.style.display = 'none';
   }
 }
-
 function fetchWithProgress(url, onProgress){
   return new Promise((resolve, reject)=>{
     const xhr = new XMLHttpRequest();
     xhr.open('GET', url, true);
     xhr.timeout = 180000;
-    xhr.onload = ()=>{
-      if(xhr.status >= 200 && xhr.status < 300) resolve(xhr.responseText);
-      else reject(new Error('HTTP ' + xhr.status));
-    };
+    xhr.onload = ()=>{ if(xhr.status >= 200 && xhr.status < 300) resolve(xhr.responseText); else reject(new Error('HTTP ' + xhr.status)); };
     xhr.onerror = ()=>reject(new Error('Errore rete'));
     xhr.ontimeout = ()=>reject(new Error('Timeout'));
-    xhr.onprogress = (e)=>{
-      if(e.lengthComputable && onProgress){
-        try{ onProgress(e.loaded, e.total); }catch(_){}
-      }
-    };
+    xhr.onprogress = (e)=>{ if(e.lengthComputable && onProgress){ try{ onProgress(e.loaded, e.total); }catch(_){} } };
     xhr.send();
   });
 }
-
 async function backgroundFetchDictionary(){
   const sources = [
     '280000_parole_italiane.txt',
@@ -255,12 +252,10 @@ async function backgroundFetchDictionary(){
     'https://raw.githubusercontent.com/napolux/paroleitaliane/main/paroleitaliane/280000_parole_italiane.txt',
     'https://fastly.jsdelivr.net/gh/napolux/paroleitaliane@master/paroleitaliane/280000_parole_italiane.txt',
     'https://gcore.jsdelivr.net/gh/napolux/paroleitaliane@master/paroleitaliane/280000_parole_italiane.txt',
-    'https://cdn.statically.io/gh/napolux/paroleitaliane/master/paroleitaliane/280000_parole_italiane.txt',
-    'https://cdn.jsdelivr.net/gh/napolux/paroleitaliane@master/paroleitaliane/110000_parole_italiane_con_nomi_propri.txt'
+    'https://cdn.statically.io/gh/napolux/paroleitaliane/master/paroleitaliane/280000_parole_italiane.txt'
   ];
   for(const url of sources){
     try{
-      console.log('→ Provo:', url);
       const text = await fetchWithProgress(url, (loaded, total)=>{
         if(DICT.size < 5000){
           const info = document.getElementById('dict-info');
@@ -272,20 +267,15 @@ async function backgroundFetchDictionary(){
       if(words.length < 5000) throw new Error('Solo ' + words.length + ' parole');
       if(words.some(w=>w.includes('<') || w.includes('&'))) throw new Error('File non valido');
       DICT = new Set(words);
-      console.log('✓ Dizionario caricato:', DICT.size, 'parole da', url);
       updateDictionaryStatus();
       setStatus(`✓ Dizionario completo caricato (${DICT.size.toLocaleString('it-IT')} parole)`, 'ok');
       await saveDictionaryToStorage(words);
       return true;
-    }catch(err){
-      console.warn('✗ Fonte fallita:', url, '-', err.message);
-    }
+    }catch(err){ console.warn('✗ Fonte fallita:', url, '-', err.message); }
   }
   updateDictionaryStatus();
-  setStatus('Dizionario esterno non raggiungibile. Usa il pulsante "📂 Carica dizionario" per importarlo dal telefono.', 'err');
   return false;
 }
-
 function setupFilePicker(){
   const btn = document.getElementById('btn-load-dict');
   const input = document.getElementById('dict-file-input');
@@ -301,31 +291,20 @@ function setupFilePicker(){
       if(words.length < 100) throw new Error('Il file sembra vuoto o non valido');
       DICT = new Set(words);
       updateDictionaryStatus();
-      setStatus(`✓ Dizionario caricato dal file: ${DICT.size.toLocaleString('it-IT')} parole!`, 'ok');
-      const saved = await saveDictionaryToStorage(words);
-      if(saved) setStatus(`✓ Dizionario salvato: ${DICT.size.toLocaleString('it-IT')} parole! Al prossimo avvio sarà già pronto.`, 'ok');
-    }catch(err){
-      setStatus('Errore lettura file: ' + err.message, 'err');
-    }
+      await saveDictionaryToStorage(words);
+      setStatus(`✓ Dizionario caricato: ${DICT.size.toLocaleString('it-IT')} parole!`, 'ok');
+    }catch(err){ setStatus('Errore lettura file: ' + err.message, 'err'); }
   };
 }
-
 document.getElementById('btn-save-dict').onclick = ()=>{
-  try{
-    const text = Array.from(DICT).sort().join('\n');
-    const blob = new Blob([text], {type: 'text/plain'});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = '280000_parole_italiane.txt';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    setStatus('File scaricato. Caricalo su GitHub nella stessa cartella di index.html per averlo sempre disponibile.', 'ok');
-  }catch(e){
-    setStatus('Errore download: '+e.message, 'err');
-  }
+  const text = Array.from(DICT).sort().join('\n');
+  const blob = new Blob([text], {type: 'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = '280000_parole_italiane.txt';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  setStatus('File scaricato!', 'ok');
 };
 
 const TILE_COUNTS = {A:14,B:3,C:6,D:3,E:11,F:3,G:3,H:3,I:12,L:5,M:5,N:6,O:16,P:5,Q:1,R:6,S:10,T:8,U:5,V:3,Z:2};
@@ -347,7 +326,12 @@ function buildPremiums(){
 const PREM = buildPremiums();
 
 let state = null;
-let online = {peer:null, conn:null, isHost:false, roomCode:null, connected:false, guestWaiting:false};
+let online = {
+  peer: null, conn: null, isHost: false, roomCode: null,
+  connected: false, mySlot: null, guests: {}, guestWaiting: false,
+  phase: 'idle', // 'idle' | 'lobby' | 'playing'
+  totalPlayers: 2, hostName: 'Tu', slotToIndex: {}
+};
 
 function newBag(){
   const bag=[];
@@ -392,7 +376,6 @@ function hasNeighborOnBoard(board, r, c){
   }
   return false;
 }
-
 function findAllWords(board, placements, dir){
   const words=[];
   if(dir==='H'){
@@ -435,7 +418,6 @@ function findAllWords(board, placements, dir){
   }
   return words;
 }
-
 function validateMove(placements){
   if(placements.length===0) return {error:'Piazza almeno una lettera.'};
   let dir=null;
@@ -512,7 +494,6 @@ function validateMove(placements){
   for(const p of placements) state.board[p.r][p.c]=null;
   return {score, words:allWords.filter(w=>w.word.length>=2)};
 }
-
 function commitMove(placements){
   const res = validateMove(placements);
   if(res.error) return res;
@@ -540,8 +521,8 @@ function renderBoard(){
       const d=document.createElement('div');
       d.className='cell';
       d.dataset.r=r; d.dataset.c=c;
-      const tile = state.board[r][c];
-      const pendingTile = state.pending.find(p=>p.r===r&&p.c===c);
+      const tile = state ? state.board[r][c] : null;
+      const pendingTile = state ? state.pending.find(p=>p.r===r&&p.c===c) : null;
       if(tile){
         d.classList.add('has');
         const t=document.createElement('div');
@@ -572,13 +553,28 @@ function renderBoard(){
 function renderRack(){
   const el=document.getElementById('rack');
   const lbl=document.getElementById('rack-label');
-  let idx = state.current;
-  if(state.mode === 'online') idx = online.isHost ? 0 : 1;
+  if(!state){
+    lbl.textContent = 'In attesa...';
+    el.innerHTML = ''; return;
+  }
+  if(state.mode === 'online' && online.phase === 'lobby'){
+    lbl.textContent = 'In attesa che la partita inizi...';
+    el.innerHTML = ''; return;
+  }
+  let idx;
+  if(state.mode === 'online'){
+    idx = online.mySlot !== null ? online.mySlot : 0;
+  } else {
+    idx = state.current;
+  }
   const pl = state.players[idx];
+  if(!pl){
+    lbl.textContent = 'In attesa...';
+    el.innerHTML = ''; return;
+  }
   if(pl.ai){
     lbl.textContent = `${pl.name} sta giocando...`;
-    el.innerHTML = '';
-    return;
+    el.innerHTML = ''; return;
   }
   const isMyTurn = state.mode !== 'online' || isMyTurnOnline();
   const pendingIdxs = new Set(state.pending.map(p=>p.rackIdx));
@@ -611,18 +607,24 @@ function renderRack(){
 function renderScores(){
   const el=document.getElementById('scores');
   el.innerHTML='';
+  if(!state) return;
   let order;
   if(state.mode === 'online'){
-    const myIdx = online.isHost ? 0 : 1;
-    order = [myIdx, 1 - myIdx];
+    const myIdx = online.mySlot !== null ? online.mySlot : 0;
+    order = [];
+    if(myIdx < state.players.length) order.push(myIdx);
+    for(let i = 0; i < state.players.length; i++){
+      if(i !== myIdx) order.push(i);
+    }
   } else {
     order = state.players.map((_,i)=>i);
   }
   order.forEach(i=>{
     const p=state.players[i];
+    if(!p) return;
     const d=document.createElement('div');
     d.className='score-row'+(i===state.current?' cur':'');
-    d.innerHTML=`<span>${p.name}${p.ai?' 🤖':''}</span><span>${p.score} pt</span>`;
+    d.innerHTML=`<span>${escapeHtml(p.name)}${p.ai?' 🤖':''}</span><span>${p.score} pt</span>`;
     el.appendChild(d);
   });
   const bagInfo=document.createElement('div');
@@ -632,12 +634,21 @@ function renderScores(){
 }
 
 function updateButtons(){
-  const isAI = state.players[state.current].ai;
-  const isMyTurn = !isAI && (state.mode !== 'online' || isMyTurnOnline());
-  const canSubmit = state.pending.length>0 && isMyTurn && !online.guestWaiting;
+  const ids = ['btn-submit','btn-recall','btn-shuffle','btn-exchange','btn-swap','btn-pass'];
+  if(!state || online.guestWaiting){
+    ids.forEach(id=>document.getElementById(id).disabled = true);
+    return;
+  }
+  if(state.mode === 'online' && online.phase === 'lobby'){
+    ids.forEach(id=>document.getElementById(id).disabled = true);
+    return;
+  }
+  const isAI = state.players[state.current] && state.players[state.current].ai;
+  const isMyTurn = state.mode !== 'online' ? !isAI : isMyTurnOnline();
+  const canSubmit = state.pending.length>0 && isMyTurn;
   document.getElementById('btn-submit').disabled = !canSubmit;
   ['btn-recall','btn-shuffle','btn-exchange','btn-swap','btn-pass'].forEach(id=>{
-    document.getElementById(id).disabled = !isMyTurn || isAI || online.guestWaiting;
+    document.getElementById(id).disabled = !isMyTurn || isAI;
   });
 }
 
@@ -648,15 +659,17 @@ function setStatus(msg, cls=''){
 }
 
 function isMyTurnOnline(){
-  if(state.mode!=='online') return true;
+  if(state.mode !== 'online') return true;
   if(!online.connected) return false;
-  return online.isHost ? state.current===0 : state.current===1;
+  if(online.mySlot === null) return false;
+  return state.current === online.mySlot;
 }
 
 function onCellClick(r,c){
-  if(state.over) return;
+  if(!state || state.over) return;
   if(online.guestWaiting) return;
-  const isAI = state.players[state.current].ai;
+  if(state.mode === 'online' && online.phase === 'lobby') return;
+  const isAI = state.players[state.current] && state.players[state.current].ai;
   if(isAI) return;
   if(state.mode==='online' && !isMyTurnOnline()) return;
   const idx = state.pending.findIndex(p=>p.r===r&&p.c===c);
@@ -672,14 +685,13 @@ function onCellClick(r,c){
 }
 
 document.getElementById('btn-submit').onclick = ()=>{
-  if(state.pending.length===0) return;
-  if(online.guestWaiting) return;
+  if(!state || state.pending.length===0 || online.guestWaiting) return;
   if(state.mode==='online' && !isMyTurnOnline()) return;
   if(state.mode==='online' && !online.isHost){
     const placements = state.pending.map(p=>({r:p.r, c:p.c, letter:p.tile.letter}));
     online.conn.send({type:'move', placements});
     online.guestWaiting = true;
-    setStatus('Mossa inviata, attendo conferma...');
+    setStatus('Mossa inviata...');
     updateButtons();
     return;
   }
@@ -691,21 +703,21 @@ document.getElementById('btn-submit').onclick = ()=>{
 };
 
 document.getElementById('btn-recall').onclick = ()=>{
-  if(online.guestWaiting) return;
+  if(online.guestWaiting || !state) return;
   if(state.pending.length===0) return;
   state.pending=[]; state.selected=null; render();
   setStatus('Lettere riprese in mano.');
 };
 
 document.getElementById('btn-shuffle').onclick = ()=>{
-  if(online.guestWaiting) return;
+  if(online.guestWaiting || !state) return;
   const pl = state.players[state.current];
   for(let i=pl.rack.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pl.rack[i],pl.rack[j]]=[pl.rack[j],pl.rack[i]];}
   state.selected=null; renderRack();
 };
 
 document.getElementById('btn-pass').onclick = ()=>{
-  if(online.guestWaiting) return;
+  if(online.guestWaiting || !state) return;
   if(state.pending.length>0){ setStatus('Riprendi prima le lettere piazzate.','err'); return; }
   if(state.mode==='online' && !online.isHost){
     online.conn.send({type:'pass'});
@@ -715,18 +727,18 @@ document.getElementById('btn-pass').onclick = ()=>{
     return;
   }
   state.passCount++;
-  setStatus(`${state.players[state.current].name} passa il turno.`);
+  setStatus(`${state.players[state.current].name} passa.`);
   if(state.passCount >= state.players.length * 2){ endGame('Partita terminata (passaggi consecutivi).'); return; }
   endTurn();
 };
 
 document.getElementById('btn-exchange').onclick = ()=>{
-  if(online.guestWaiting) return;
+  if(online.guestWaiting || !state) return;
   if(state.pending.length>0){ setStatus('Riprendi prima le lettere piazzate.','err'); return; }
   if(state.mode==='online' && !online.isHost){
     online.conn.send({type:'exchange'});
     online.guestWaiting = true;
-    setStatus('Richiesta di cambio inviata...');
+    setStatus('Cambio inviato...');
     updateButtons();
     return;
   }
@@ -745,11 +757,10 @@ document.getElementById('btn-exchange').onclick = ()=>{
 document.getElementById('btn-swap').onclick = openSwapModal;
 
 function openSwapModal(){
-  if(online.guestWaiting) return;
-  if(state.over) return;
+  if(online.guestWaiting || !state || state.over) return;
   if(state.pending.length > 0){ setStatus('Riprendi prima le lettere piazzate.', 'err'); return; }
   const cur = state.players[state.current];
-  if(cur.ai) return;
+  if(!cur || cur.ai) return;
   if(state.mode === 'online' && !isMyTurnOnline()) return;
   const others = state.players
     .map((p,i)=>({index:i, name:p.name, ai:p.ai, count:p.rack.length}))
@@ -760,12 +771,12 @@ function openSwapModal(){
     <h2>Scambia la mano</h2>
     <p>Scambia tutte le tue ${cur.rack.length} lettere con quelle di:</p>
     <div id="swap-options"></div>
-    <button onclick="closeModal()" style="background:#444;width:100%;margin-top:8px">Annulla</button>
+    <button onclick="closeModal()" class="ghost" style="width:100%;margin-top:8px">Annulla</button>
   `;
   const opts = document.getElementById('swap-options');
   others.forEach(o=>{
     const b = document.createElement('button');
-    b.textContent = o.name + (o.ai ? ' 🤖' : '') + ` (${o.count} lettere)`;
+    b.textContent = `${o.name}${o.ai?' 🤖':''} (${o.count} lettere)`;
     b.style.cssText = 'width:100%;margin:4px 0;background:var(--pl);color:var(--text)';
     if(o.count === 0){ b.disabled = true; b.style.opacity = '.4'; }
     b.onclick = ()=>{ closeModal(); requestSwap(o.index); };
@@ -778,7 +789,7 @@ function requestSwap(targetIdx){
   if(state.mode === 'online' && !online.isHost){
     online.conn.send({type:'swap', target:targetIdx});
     online.guestWaiting = true;
-    setStatus('Richiesta di scambio inviata...');
+    setStatus('Scambio inviato...');
     updateButtons();
     return;
   }
@@ -800,7 +811,7 @@ function performSwap(targetIdx){
 }
 
 function endTurn(){
-  if(state.over) return;
+  if(!state || state.over) return;
   const pl = state.players[state.current];
   if(pl.rack.length===0 && state.bag.length===0){ endGame(`${pl.name} ha esaurito le lettere!`); return; }
   state.current = (state.current + 1) % state.players.length;
@@ -808,12 +819,13 @@ function endTurn(){
   render();
   setStatus(`Tocca a ${state.players[state.current].name}.`);
   if(state.mode === 'online' && online.isHost){
-    syncToGuest();
+    syncToAllGuests();
   }
   if(state.players[state.current].ai){ setTimeout(aiTurn, 600); }
 }
 
 function endGame(reason){
+  if(!state) return;
   state.over = true;
   state.players.forEach(p=>{
     const remaining = p.rack.reduce((s,t)=>s+t.pts,0);
@@ -827,7 +839,7 @@ function endGame(reason){
   else msg += `Pareggio tra ${tied.map(p=>p.name).join(' e ')} (${best.score} pt)!`;
   setStatus(msg, 'ok');
   render();
-  if(state.mode === 'online') syncToGuest();
+  if(state.mode === 'online' && online.isHost) syncToAllGuests();
 }
 
 function getAnchorCells(){
@@ -841,13 +853,13 @@ function getAnchorCells(){
 }
 
 function aiTurn(){
-  if(state.over) return;
+  if(!state || state.over) return;
   setStatus('Computer sta pensando...');
   setTimeout(()=>{
     const move = findAIMove();
     if(!move){
       state.passCount++;
-      setStatus('Computer passa il turno.');
+      setStatus('Computer passa.');
       if(state.passCount >= state.players.length * 2){ endGame('Partita terminata.'); return; }
       state.current = (state.current + 1) % state.players.length;
       render();
@@ -860,7 +872,7 @@ function aiTurn(){
     const res = commitMove(placements);
     if(res.error){ state.current = (state.current + 1) % state.players.length; render(); return; }
     state.pending=[]; render();
-    setStatus(`Computer: +${res.score} punti (${res.words.map(w=>w.word).join(', ')})`, 'ok');
+    setStatus(`Computer: +${res.score} (${res.words.map(w=>w.word).join(', ')})`, 'ok');
     endTurn();
   }, 250);
 }
@@ -908,6 +920,8 @@ function findAIMove(){
   return candidates[0];
 }
 
+// ========== ONLINE MULTIPLAYER (fino a 4 giocatori) ==========
+
 function genRoomCode(){
   const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let s='';
@@ -916,147 +930,375 @@ function genRoomCode(){
 }
 
 function hostGame(){
-  const code = genRoomCode();
-  online.roomCode = code; online.isHost = true; online.connected = false;
-  online.guestWaiting = false;
-  newGame('online', {players:[{name:'Tu',ai:false},{name:'Avversario',ai:false}]});
   document.getElementById('modal').classList.remove('hidden');
   document.getElementById('mbox').innerHTML = `
-    <h2>Partita online creata</h2>
-    <p>Condividi questo link con il tuo avversario:</p>
-    <p style="font-size:.75rem;word-break:break-all;background:var(--bg);padding:8px;border-radius:6px">${location.origin}${location.pathname}?room=${code}</p>
-    <p style="margin-top:12px">Oppure comunica il codice:</p>
-    <div class="code">${code}</div>
-    <p>In attesa dell'avversario<span id="dots">.</span></p>
-    <button onclick="closeModal()">Chiudi</button>
+    <h2>Crea partita online</h2>
+    <p>Il tuo nome:</p>
+    <input id="host-name" placeholder="Es. Mario" maxlength="20" value="Tu">
+    <p>Numero di giocatori (inclusi te):</p>
+    <select id="host-total">
+      <option value="2">2 giocatori (1 avversario)</option>
+      <option value="3">3 giocatori (2 avversari)</option>
+      <option value="4">4 giocatori (3 avversari)</option>
+    </select>
+    <button onclick="confirmHostSetup()">Crea stanza</button>
+    <button onclick="closeModal()" class="ghost">Annulla</button>
   `;
-  const peer = new Peer('family-scrabble-'+code, {debug:0});
-  online.peer = peer;
-  peer.on('open', ()=>{ setStatus('In attesa che l\'avversario si unisca...'); });
-  peer.on('connection', (conn)=>{
-    online.conn = conn; online.connected = true;
-    document.getElementById('modal').classList.add('hidden');
-    setStatus('Avversario connesso! Tocca a te.', 'ok');
-    conn.on('data', handleHostData);
-    conn.on('close', ()=>{ setStatus('Avversario disconnesso.','err'); });
-    syncToGuest(); render();
-  });
-  peer.on('error', (err)=>{ setStatus('Errore connessione: '+err.type, 'err'); });
+  document.getElementById('host-name').focus();
 }
 
-function joinGame(code){
-  online.roomCode = code; online.isHost = false; online.connected = false;
-  online.guestWaiting = false;
-  newGame('online', {players:[{name:'Avversario',ai:false},{name:'Tu',ai:false}]});
-  document.getElementById('modal').classList.remove('hidden');
-  document.getElementById('mbox').innerHTML = `<h2>Connessione...</h2><p>Mi unisco alla stanza <b>${code}</b></p>`;
-  const peer = new Peer({debug:0});
+function confirmHostSetup(){
+  const name = document.getElementById('host-name').value.trim() || 'Tu';
+  const total = parseInt(document.getElementById('host-total').value);
+  createRoom(name, total);
+}
+
+function createRoom(hostName, totalPlayers){
+  online = {
+    peer: null, conn: null, isHost: true, roomCode: null,
+    connected: false, mySlot: 0, guests: {}, guestWaiting: false,
+    phase: 'lobby', totalPlayers: totalPlayers, hostName: hostName, slotToIndex: {}
+  };
+  // Placeholder state (game will start later)
+  state = {
+    board: Array.from({length:15},()=>Array(15).fill(null)),
+    bag: [], players: [], current: 0, pending: [], selected: null,
+    mode: 'online', over: false, passCount: 0, firstMove: true
+  };
+  document.querySelectorAll('#mode-bar button').forEach(b=>
+    b.classList.toggle('active', b.dataset.m==='online'));
+  render();
+  tryCreatePeer(hostName, totalPlayers, 0);
+}
+
+function tryCreatePeer(hostName, totalPlayers, attempt){
+  const code = genRoomCode();
+  online.roomCode = code;
+  const peerId = 'family-scrabble-' + code;
+  const peer = new Peer(peerId, {debug: 0});
   online.peer = peer;
+  
   peer.on('open', ()=>{
-    const conn = peer.connect('family-scrabble-'+code, {reliable:true});
-    online.conn = conn;
-    conn.on('open', ()=>{
-      online.connected = true;
-      document.getElementById('modal').classList.add('hidden');
-      setStatus('Connesso! In attesa dell\'avversario...');
-      conn.on('data', handleGuestData);
-      conn.on('close', ()=>{ setStatus('Connessione chiusa.','err'); });
-    });
-    conn.on('error', ()=>{ setStatus('Errore connessione.','err'); });
+    online.connected = true;
+    setStatus('Sala creata! Condividi i link d\'invito.', 'ok');
+    renderHostLobbyModal();
   });
-  peer.on('error', (err)=>{ setStatus('Errore: '+err.type,'err'); closeModal(); });
-}
-
-function syncToGuest(){
-  if(!online.conn || !online.connected) return;
-  if(!online.isHost) return;
-  const board = state.board.map(row=>row.map(cell=>cell?{letter:cell.letter,pts:cell.pts}:null));
-  online.conn.send({
-    type:'state', board,
-    scores: state.players.map(p=>p.score),
-    current: state.current,
-    guestRack: state.players[1].rack,
-    bagCount: state.bag.length,
-    firstMove: state.firstMove,
-    over: state.over
+  
+  peer.on('error', (err)=>{
+    if(err.type === 'unavailable-id' && attempt < 5){
+      console.warn('Codice già in uso, rigenero...');
+      try{ peer.destroy(); }catch(_){}
+      tryCreatePeer(hostName, totalPlayers, attempt + 1);
+    } else {
+      setStatus('Errore connessione: ' + err.type, 'err');
+    }
+  });
+  
+  peer.on('connection', (conn)=>{
+    conn.on('data', (data) => handleHostData(conn, data));
+    conn.on('close', () => handleGuestDisconnect(conn));
+    conn.on('error', (err)=>{ console.warn('Errore connessione guest:', err); });
   });
 }
 
-function handleHostData(data){
-  if(data.type==='move'){
-    if(state.current!==1){
-      online.conn.send({type:'error', message:'Non è il tuo turno.'});
+function renderHostLobbyModal(){
+  if(!online.isHost || online.phase !== 'lobby') return;
+  const code = online.roomCode;
+  const baseUrl = location.origin + location.pathname;
+  
+  let slotsHtml = `<div class="slot">
+    <span><b>1. ${escapeHtml(online.hostName)}</b> (tu)</span>
+    <span class="dot">✓ Pronto</span>
+  </div>`;
+  
+  for(let i = 1; i < online.totalPlayers; i++){
+    const g = online.guests[i];
+    const connected = g && g.connected;
+    const link = `${baseUrl}?room=${code}&p=${i}`;
+    if(connected){
+      slotsHtml += `<div class="slot">
+        <span><b>${i+1}. ${escapeHtml(g.name)}</b></span>
+        <span class="dot">✓ Connesso</span>
+      </div>`;
+    } else {
+      slotsHtml += `<div class="slot waiting">
+        <span>${i+1}. In attesa...</span>
+        <div class="slot-actions">
+          <button onclick="copyText('${link}')">📋 Copia link</button>
+        </div>
+      </div>`;
+    }
+  }
+  
+  const connectedCount = 1 + Object.keys(online.guests).filter(k => online.guests[k].connected).length;
+  const canStart = connectedCount >= 2;
+  
+  // Also show full link example
+  const exampleLink = `${baseUrl}?room=${code}&p=1`;
+  
+  document.getElementById('mbox').innerHTML = `
+    <h2>Sala d'attesa</h2>
+    <p>Codice stanza: <span style="font-size:1.2rem;letter-spacing:4px;color:var(--accent);font-weight:800">${code}</span></p>
+    <div style="display:flex;flex-direction:column;gap:2px;margin:12px 0">
+      ${slotsHtml}
+    </div>
+    <p style="font-size:.78rem;margin-top:14px">Copia il link del posto da riempire e invialo all'amico:</p>
+    <div class="link-box">${exampleLink.replace(/&/g,'&amp;')}</div>
+    <button onclick="startOnlineGame()" ${canStart ? '' : 'disabled'} style="width:100%;padding:12px;font-size:1rem;margin-top:14px;${canStart ? '' : 'opacity:.4;cursor:not-allowed'}">▶ Inizia partita (${connectedCount}/${online.totalPlayers})</button>
+    <button onclick="closeModal()" class="ghost" style="width:100%;margin-top:8px">Chiudi</button>
+  `;
+}
+
+function startOnlineGame(){
+  if(!online.isHost || online.phase !== 'lobby') return;
+  const slots = [0];
+  for(let i = 1; i < online.totalPlayers; i++){
+    if(online.guests[i] && online.guests[i].connected) slots.push(i);
+  }
+  if(slots.length < 2){
+    setStatus('Serve almeno un avversario connesso!', 'err');
+    return;
+  }
+  online.slotToIndex = {};
+  slots.forEach((slot, i) => { online.slotToIndex[slot] = i; });
+  const players = slots.map(slot => {
+    const name = slot === 0 ? online.hostName : online.guests[slot].name;
+    return {name: name, ai: false};
+  });
+  online.phase = 'playing';
+  online.mySlot = 0;
+  newGame('online', {players});
+  syncToAllGuests();
+  closeModal();
+  setStatus(`Partita iniziata! Tocca a ${state.players[0].name}.`, 'ok');
+  render();
+}
+
+function handleGuestDisconnect(conn){
+  for(const slot in online.guests){
+    if(online.guests[slot].conn === conn){
+      const g = online.guests[slot];
+      g.connected = false;
+      if(online.phase === 'playing'){
+        endGame(`${g.name} si è disconnesso!`);
+        syncToAllGuests();
+      } else {
+        renderHostLobbyModal();
+      }
       return;
     }
-    const pl = state.players[1];
-    const tempRack = [...pl.rack];
+  }
+}
+
+function handleHostData(conn, data){
+  if(data.type === 'hello'){
+    const slot = data.slot;
+    if(slot < 1 || slot >= online.totalPlayers){
+      conn.send({type:'error', message:'Slot non valido.'});
+      return;
+    }
+    if(online.guests[slot] && online.guests[slot].connected){
+      conn.send({type:'error', message:'Slot già occupato.'});
+      return;
+    }
+    online.guests[slot] = {conn, connected: true, name: data.name || ('Giocatore ' + (slot+1))};
+    conn.send({type:'welcome', myIndex: slot});
+    setStatus(`${online.guests[slot].name} è entrato come Giocatore ${slot+1}!`, 'ok');
+    if(online.phase === 'lobby'){
+      document.getElementById('modal').classList.remove('hidden');
+      renderHostLobbyModal();
+    }
+    return;
+  }
+  
+  // Find guest slot
+  let slot = null;
+  for(const s in online.guests){
+    if(online.guests[s].conn === conn){ slot = parseInt(s); break; }
+  }
+  if(slot === null){
+    conn.send({type:'error', message:'Connessione non riconosciuta.'});
+    return;
+  }
+  
+  if(online.phase !== 'playing') return;
+  
+  const newIndex = online.slotToIndex[slot];
+  if(newIndex === undefined) return;
+  
+  if(state.current !== newIndex){
+    conn.send({type:'error', message:'Non è il tuo turno.'});
+    return;
+  }
+  
+  if(data.type === 'move'){
+    const pl = state.players[newIndex];
+    const usedIndices = new Set();
     const placements = [];
     for(const p of data.placements){
-      const idx = tempRack.findIndex(t=>t.letter===p.letter);
-      if(idx<0){
-        online.conn.send({type:'error', message:'Lettera non disponibile.'});
+      let foundIdx = -1;
+      for(let i = 0; i < pl.rack.length; i++){
+        if(!usedIndices.has(i) && pl.rack[i].letter === p.letter){ foundIdx = i; break; }
+      }
+      if(foundIdx < 0){
+        conn.send({type:'error', message:'Lettera non disponibile.'});
         return;
       }
-      placements.push({r:p.r, c:p.c, tile:tempRack[idx], rackIdx:pl.rack.indexOf(tempRack[idx])});
-      tempRack.splice(idx,1);
+      usedIndices.add(foundIdx);
+      placements.push({r:p.r, c:p.c, tile:pl.rack[foundIdx], rackIdx:foundIdx});
     }
     state.pending = placements;
     const res = commitMove(placements);
     if(res.error){
-      state.pending=[];
-      online.conn.send({type:'error', message:res.error});
+      state.pending = [];
+      conn.send({type:'error', message: res.error});
       render(); return;
     }
-    state.pending=[]; render();
-    setStatus(`Avversario: +${res.score} (${res.words.map(w=>w.word).join(', ')})`, 'ok');
+    state.pending = [];
+    render();
+    setStatus(`${pl.name}: +${res.score} (${res.words.map(w=>w.word).join(', ')})`, 'ok');
     endTurn();
-  } else if(data.type==='pass'){
-    if(state.current!==1) return;
+  } else if(data.type === 'pass'){
     state.passCount++;
-    setStatus('Avversario passa.');
+    setStatus(`${state.players[newIndex].name} passa.`);
     if(state.passCount >= state.players.length * 2){ endGame('Partita terminata.'); return; }
     endTurn();
-  } else if(data.type==='exchange'){
-    if(state.current!==1) return;
+  } else if(data.type === 'exchange'){
     if(state.bag.length<3){
-      online.conn.send({type:'error', message:'Sacchetto troppo scarso per cambiare.'});
+      conn.send({type:'error', message:'Sacchetto troppo scarso.'});
       return;
     }
-    const pl = state.players[1];
-    if(pl.rack.length===0) return;
+    const pl = state.players[newIndex];
+    if(pl.rack.length === 0) return;
     const n = pl.rack.length;
     const newOnes = drawTiles(n);
     state.bag.push(...pl.rack);
     for(let i=state.bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[state.bag[i],state.bag[j]]=[state.bag[j],state.bag[i]];}
     pl.rack = newOnes;
-    setStatus('Avversario cambia lettere.');
+    setStatus(`${pl.name} cambia ${n} lettere.`);
     endTurn();
-  } else if(data.type==='swap'){
-    if(state.current!==1) return;
+  } else if(data.type === 'swap'){
     if(data.target < 0 || data.target >= state.players.length) return;
     performSwap(data.target);
   }
 }
 
+function syncToAllGuests(){
+  if(!online.isHost || online.phase !== 'playing' || !state) return;
+  const board = state.board.map(row=>row.map(cell=>cell?{letter:cell.letter,pts:cell.pts}:null));
+  for(const slot in online.guests){
+    const g = online.guests[slot];
+    if(!g.connected || !g.conn) continue;
+    const newIndex = online.slotToIndex[slot];
+    if(newIndex === undefined) continue;
+    const myRack = state.players[newIndex] ? state.players[newIndex].rack : [];
+    g.conn.send({
+      type: 'state',
+      board: board,
+      names: state.players.map(p=>p.name),
+      scores: state.players.map(p=>p.score),
+      current: state.current,
+      myIndex: newIndex,
+      myRack: myRack,
+      bagCount: state.bag.length,
+      firstMove: state.firstMove,
+      over: state.over
+    });
+  }
+}
+
+// ========== GUEST SIDE ==========
+
+function joinGame(code, playerIndex, name){
+  online = {
+    peer: null, conn: null, isHost: false, roomCode: code,
+    connected: false, mySlot: playerIndex, guests: {}, guestWaiting: false,
+    phase: 'lobby', totalPlayers: 4, hostName: '', slotToIndex: {}, myName: name
+  };
+  // Initialize placeholder state
+  const players = [];
+  for(let i = 0; i <= playerIndex; i++){
+    players.push({name: i === playerIndex ? name : ('Giocatore ' + (i+1)), rack: [], score: 0, ai: false});
+  }
+  state = {
+    board: Array.from({length:15},()=>Array(15).fill(null)),
+    bag: [], players: players, current: 0, pending: [], selected: null,
+    mode: 'online', over: false, passCount: 0, firstMove: true
+  };
+  render();
+  
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('mbox').innerHTML = `
+    <h2>Connessione...</h2>
+    <p>Mi unisco alla stanza <b>${escapeHtml(code)}</b> come Giocatore ${playerIndex + 1}...</p>
+  `;
+  
+  const peer = new Peer({debug: 0});
+  online.peer = peer;
+  
+  peer.on('open', ()=>{
+    const conn = peer.connect('family-scrabble-' + code, {reliable: true});
+    online.conn = conn;
+    
+    conn.on('open', ()=>{
+      online.connected = true;
+      conn.send({type: 'hello', slot: playerIndex, name: name});
+      conn.on('data', handleGuestData);
+      conn.on('close', ()=>{
+        setStatus('L\'host si è disconnesso.', 'err');
+        if(state) state.over = true;
+        render();
+      });
+      document.getElementById('mbox').innerHTML = `
+        <h2>Sala d'attesa</h2>
+        <p>Sei connesso come <b>${escapeHtml(name)}</b> (Giocatore ${playerIndex + 1}).</p>
+        <p>In attesa che l'host inizi la partita...</p>
+      `;
+    });
+    
+    conn.on('error', ()=>{ setStatus('Errore connessione.', 'err'); });
+  });
+  
+  peer.on('error', (err)=>{
+    if(err.type === 'peer-unavailable'){
+      closeModal();
+      setStatus('Stanza non trovata. Controlla il link.', 'err');
+    } else {
+      setStatus('Errore: ' + err.type, 'err');
+    }
+  });
+}
+
 function handleGuestData(data){
-  if(data.type==='state'){
+  if(data.type === 'welcome') return;
+  
+  if(data.type === 'state'){
     online.guestWaiting = false;
+    online.phase = 'playing';
+    online.mySlot = data.myIndex;
+    
     state.board = data.board.map(row=>row.map(cell=>cell?{letter:cell.letter,pts:cell.pts}:null));
-    state.players[0].score = data.scores[0];
-    state.players[1].score = data.scores[1];
+    state.players = data.names.map((name, i)=>({
+      name: name,
+      rack: i === online.mySlot ? data.myRack : [],
+      score: data.scores[i],
+      ai: false
+    }));
     state.current = data.current;
-    state.players[1].rack = data.guestRack;
-    state.bag = new Array(data.bagCount).fill({letter:'?',pts:0});
+    state.bag = new Array(data.bagCount).fill({letter:'?', pts:0});
     state.firstMove = data.firstMove;
     state.over = data.over;
     state.pending = [];
     state.selected = null;
+    
+    closeModal();
     render();
+    
     if(data.over){ setStatus('Partita terminata.','ok'); }
-    else if(state.current===1){ setStatus('Tocca a te!'); }
-    else { setStatus('Tocca all\'avversario.'); }
+    else if(state.current === online.mySlot){ setStatus('Tocca a te!', 'ok'); }
+    else { setStatus(`Tocca a ${state.players[state.current].name}.`); }
     updateButtons();
-  } else if(data.type==='error'){
+  } else if(data.type === 'error'){
     online.guestWaiting = false;
     setStatus(data.message, 'err');
     updateButtons();
@@ -1065,22 +1307,29 @@ function handleGuestData(data){
 
 function closeModal(){ document.getElementById('modal').classList.add('hidden'); }
 
+// ========== UI SETUP ==========
+
 document.querySelectorAll('#mode-bar button').forEach(btn=>{
   btn.onclick = ()=>{
     const m = btn.dataset.m;
     closeModal();
     if(m === 'ai'){
+      online.phase = 'idle';
       const n = parseInt(document.getElementById('player-count').value);
       const players = [{name:'Tu', ai:false}];
       for(let i=1;i<n;i++) players.push({name:`Computer ${i}`, ai:true});
       newGame('ai', {players});
     } else if(m === 'local'){
+      online.phase = 'idle';
       const n = parseInt(document.getElementById('player-count').value);
       const players = [];
       for(let i=0;i<n;i++) players.push({name:`Giocatore ${i+1}`, ai:false});
       newGame('local', {players});
-    } else if(m === 'host'){ hostGame(); }
-    else if(m === 'join'){ showJoinModal(); }
+    } else if(m === 'host'){
+      hostGame();
+    } else if(m === 'join'){
+      showJoinModal();
+    }
   };
 });
 
@@ -1088,24 +1337,57 @@ function showJoinModal(){
   document.getElementById('modal').classList.remove('hidden');
   document.getElementById('mbox').innerHTML = `
     <h2>Unisciti a una partita</h2>
-    <p>Inserisci il codice stanza:</p>
-    <input id="join-code" maxlength="5" placeholder="ABCDE" autocomplete="off">
+    <p>Inserisci il codice stanza e il tuo posto:</p>
+    <input id="join-code" maxlength="5" placeholder="ABCDE" class="code-in">
+    <select id="join-slot">
+      <option value="1">Giocatore 2 (posto 1)</option>
+      <option value="2">Giocatore 3 (posto 2)</option>
+      <option value="3">Giocatore 4 (posto 3)</option>
+    </select>
+    <input id="join-name" placeholder="Il tuo nome" maxlength="20">
     <button onclick="doJoin()">Unisciti</button>
-    <button onclick="closeModal()" style="background:#444">Annulla</button>
+    <button onclick="closeModal()" class="ghost">Annulla</button>
   `;
   document.getElementById('join-code').focus();
 }
 
 function doJoin(){
   const code = document.getElementById('join-code').value.trim().toUpperCase();
-  if(code.length < 4) return;
-  joinGame(code);
+  const name = document.getElementById('join-name').value.trim() || 'Giocatore';
+  const p = parseInt(document.getElementById('join-slot').value);
+  if(code.length < 4 || isNaN(p) || p < 1 || p > 3) return;
+  closeModal();
+  joinGame(code, p, name);
+}
+
+function showGuestNameModal(code, playerIndex){
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('mbox').innerHTML = `
+    <h2>Unisciti alla partita</h2>
+    <p>Stanza <b>${escapeHtml(code)}</b> — Giocatore ${playerIndex + 1}</p>
+    <input id="guest-name" placeholder="Il tuo nome" maxlength="20">
+    <button onclick="confirmGuestJoin('${code}', ${playerIndex})">Unisciti</button>
+    <button onclick="closeModal()" class="ghost">Annulla</button>
+  `;
+  document.getElementById('guest-name').focus();
+}
+
+function confirmGuestJoin(code, playerIndex){
+  const name = document.getElementById('guest-name').value.trim() || ('Giocatore ' + (playerIndex + 1));
+  closeModal();
+  joinGame(code, playerIndex, name);
 }
 
 function checkRoomParam(){
   const params = new URLSearchParams(location.search);
   const room = params.get('room');
-  if(room){
+  const p = params.get('p');
+  if(room && p !== null){
+    const playerIndex = parseInt(p);
+    if(playerIndex >= 1 && playerIndex <= 3){
+      showGuestNameModal(room.toUpperCase(), playerIndex);
+    }
+  } else if(room){
     showJoinModal();
     document.getElementById('join-code').value = room.toUpperCase();
   }
@@ -1127,20 +1409,18 @@ function finishBoot(){
 window.addEventListener('load', async ()=>{
   setupFilePicker();
   disableControls();
-
+  
   const cached = await loadDictionaryFromStorage();
   if(cached){
     DICT = new Set(cached.map(normalizeWord));
-    console.log('✓ Dizionario da cache locale:', DICT.size, 'parole');
+    console.log('✓ Dizionario da cache:', DICT.size, 'parole');
     updateDictionaryStatus();
     finishBoot();
     return;
   }
-
   loadFallbackDictionary();
   updateDictionaryStatus();
   finishBoot();
-
   backgroundFetchDictionary();
 });
 </script>
