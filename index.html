@@ -7,11 +7,7 @@
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{
-  --bg:#0f0f1a;--panel:#1a1a2e;--pl:#252540;--accent:#e94560;
-  --tile:#f0e0c0;--tb:#c9a876;--bbg:#1e4d3a;--bc:#2d6a4f;--bl:#40916c;
-  --text:#e0e0e0;--dim:#888;--ok:#4caf50;--no:#e53935;
-}
+:root{--bg:#0f0f1a;--panel:#1a1a2e;--pl:#252540;--accent:#e94560;--tile:#f0e0c0;--tb:#c9a876;--bbg:#1e4d3a;--bc:#2d6a4f;--bl:#40916c;--text:#e0e0e0;--dim:#888;--ok:#4caf50;--no:#e53935}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5}
 header{padding:12px 20px;background:var(--panel);display:flex;align-items:center;gap:20px;border-bottom:1px solid var(--pl);flex-wrap:wrap}
 h1{font-size:1.3rem;font-weight:700;letter-spacing:2px;color:var(--accent)}
@@ -58,6 +54,7 @@ h1{font-size:1.3rem;font-weight:700;letter-spacing:2px;color:var(--accent)}
 #status{background:var(--panel);border-radius:8px;padding:10px 14px;font-size:.82rem;color:var(--dim);min-height:40px}
 #status.err{color:var(--no)}
 #status.ok{color:var(--ok)}
+#dict-status{background:var(--panel);border-radius:8px;padding:6px 12px;font-size:.75rem;text-align:center;color:var(--dim)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:1000}
 .mbox{background:var(--panel);padding:24px;border-radius:12px;max-width:480px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.7)}
 .mbox h2{margin-bottom:12px;color:var(--accent);font-size:1.1rem}
@@ -101,6 +98,7 @@ h1{font-size:1.3rem;font-weight:700;letter-spacing:2px;color:var(--accent)}
       <button id="btn-pass">Passa</button>
     </div>
     <div id="status"></div>
+    <div id="dict-status">📚 Dizionario in caricamento...</div>
   </aside>
 </div>
 <div id="modal" class="hidden"><div class="mbox" id="mbox"></div></div>
@@ -109,26 +107,71 @@ h1{font-size:1.3rem;font-weight:700;letter-spacing:2px;color:var(--accent)}
 let DICT = new Set();
 const FALLBACK_WORDS = `a an bi bo ca ce ci co da de di do ed eh fa fe fi fo fu gi ho io la le li lo ma me mi mo mu ne no nu oh oi pa pe pi po pu re ri ro sa se si so su ta te ti to tu un va ve vi vo vu ace ahi aia ala ali ama ami ano api ara ari ave avo bar bel boa box bra bue bus cal can cap car che chi cin cio col con cop cor cos cot cri cro cru cui cup cur dal dam dan dar dei del dev dia dio dir dis doc dog dol dom don dop due duo eco ehi era ere ero eta eva fai fal fan far fas fat fax fed fel fem fen fer fie fig fil fin fio fir fis fit fix flu foc fog fon for fos fot fra fri fui fum fun gal gap gar gas gel gem gen geo ghe ghi gia gig gin gio gir git gol gon gor gra gri gro gru gua gui hai han hip hit hop ice ide ila ile ira ire isa ite iva lai lea lei leo lia lie lio loa lui lup mac mad mag mai mal man mar mas mat mel men mer mes mia mic mid mil mim min mio mir mis mob mod mol mon mor mos mot mua mur nei nel neo ner nib nip noc nod noi non nor not nov nua nub nuc nud num nuo nut oca ode odi off ola ole oli ora ore ori oro osa ose osi ota ove ovo pal pan par pas pat pel pen per pes pet pia pic pie pig pil pin pio pip pir pit pli poi pol pom pon pop por pot pro pub pug pul pus put qua qui quo rap ras rat rea ref rem rep res ret ria rid rif rig rim rio rip ris rit rob roc rod rog rom ros rot rub ruc rud rue rug rum run rus rut sac sag sai sal san sar sat sav sce sci sco sea sec sed sei sel sem sen ser set sia sic sil sim sin sir sit sla sle sli smo sna sne sni soa sob soc sod sog sol som son sop sor sot spa spe spi sta ste sti sua sub sud sue sug sui sul sum sun suo sup sur sus tab tac tag tai tal tam tan tap tar tas tat tav tea tec tel tem ten ter tes tia tic tie tig til tim tin tip tir tit tra tre tri tro tua tub tue tug tui tul tum tun tuo tur tut uda uff ula una une uni uno ura ure uri usa use usi uta uve vac vad vag vai val van var vas vea vec ved veg vel ven ver ves vet via vic vid vie vig vil vin vio vip vir vis vit voi vol von vor vot web zig zip zia zie zio`.trim();
 
+function normalizeWord(w){
+  try{ return w.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(); }
+  catch(e){ return w.toLowerCase().trim(); }
+}
+
+async function fetchWithTimeout(url, ms){
+  const ctrl = new AbortController();
+  const to = setTimeout(()=>ctrl.abort(), ms);
+  try{
+    const r = await fetch(url, {signal: ctrl.signal, cache:'force-cache'});
+    clearTimeout(to);
+    return r;
+  }catch(e){ clearTimeout(to); throw e; }
+}
+
 function loadFallbackDictionary(){
-  DICT = new Set(FALLBACK_WORDS.toLowerCase().split(/\s+/).filter(Boolean));
+  DICT = new Set(FALLBACK_WORDS.toLowerCase().split(/\s+/).filter(Boolean).map(normalizeWord));
   console.log('Dizionario fallback:', DICT.size, 'parole');
 }
 
-async function loadDictionary(){
-  try{
-    const url = 'https://cdn.jsdelivr.net/gh/napolux/paroleitaliane@master/paroleitaliane/280000_parole_italiane.txt';
-    const response = await fetch(url);
-    if(!response.ok) throw new Error('CDN non raggiungibile');
-    const text = await response.text();
-    const words = text.split(/\r?\n/).map(w=>w.trim().toLowerCase()).filter(w=>w.length>0);
-    DICT = new Set(words);
-    console.log('Dizionario caricato:', DICT.size, 'parole');
-    return true;
-  }catch(err){
-    console.warn('Errore CDN, uso fallback:', err);
-    loadFallbackDictionary();
-    return false;
+function updateDictionaryStatus(){
+  const el = document.getElementById('dict-status');
+  if(!el) return;
+  const n = DICT.size;
+  if(n > 5000){
+    el.textContent = `📚 Dizionario: ${n.toLocaleString('it-IT')} parole`;
+    el.style.color = 'var(--ok)';
+  } else {
+    el.textContent = `⚠️ Dizionario ridotto: ${n} parole (CDN non raggiungibile)`;
+    el.style.color = 'var(--no)';
   }
+}
+
+async function loadDictionary(){
+  const urls = [
+    'https://cdn.jsdelivr.net/gh/napolux/paroleitaliane@master/280000_parole_italiane.txt',
+    'https://raw.githubusercontent.com/napolux/paroleitaliane/master/280000_parole_italiane.txt',
+    'https://cdn.statically.io/gh/napolux/paroleitaliane/master/280000_parole_italiane.txt',
+    'https://fastly.jsdelivr.net/gh/napolux/paroleitaliane@master/280000_parole_italiane.txt',
+    'https://gcore.jsdelivr.net/gh/napolux/paroleitaliane@master/280000_parole_italiane.txt',
+    'https://cdn.jsdelivr.net/gh/napolux/paroleitaliane@main/280000_parole_italiane.txt',
+    'https://raw.githubusercontent.com/napolux/paroleitaliane/main/280000_parole_italiane.txt',
+    'https://cdn.jsdelivr.net/gh/napolux/paroleitaliane@master/110000_parole_italiane.txt',
+    'https://raw.githubusercontent.com/napolux/paroleitaliane/master/110000_parole_italiane.txt'
+  ];
+  for(const url of urls){
+    try{
+      setStatus('Caricamento dizionario...');
+      const r = await fetchWithTimeout(url, 20000);
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      const text = (await r.text()).replace(/^\uFEFF/, '');
+      const words = text.split(/\r?\n/).map(normalizeWord).filter(w=>w.length>0);
+      if(words.length < 5000) throw new Error('Solo ' + words.length + ' parole');
+      if(words.some(w=>w.includes('<')||w.includes('&'))) throw new Error('Risposta non valida');
+      DICT = new Set(words);
+      console.log('✓ Dizionario caricato:', DICT.size, 'parole da', url);
+      updateDictionaryStatus();
+      return true;
+    }catch(err){
+      console.warn('✗ Fonte fallita:', url, '-', err.message);
+    }
+  }
+  loadFallbackDictionary();
+  updateDictionaryStatus();
+  return false;
 }
 
 const TILE_COUNTS = {A:14,B:3,C:6,D:3,E:11,F:3,G:3,H:3,I:12,L:5,M:5,N:6,O:16,P:5,Q:1,R:6,S:10,T:8,U:5,V:3,Z:2};
@@ -172,18 +215,12 @@ function newGame(mode, config){
     : mode === 'ai'
       ? [{name:'Tu', ai:false}, {name:'Computer', ai:true}]
       : [{name:'Giocatore 1', ai:false}, {name:'Giocatore 2', ai:false}];
-
   state = {
     board: Array.from({length:15},()=>Array(15).fill(null)),
     bag: newBag(),
     players: playerConfigs.map(p=>({name:p.name, rack:[], score:0, ai:p.ai})),
-    current: 0,
-    pending: [],
-    selected: null,
-    mode,
-    over: false,
-    passCount: 0,
-    firstMove: true
+    current: 0, pending: [], selected: null, mode,
+    over: false, passCount: 0, firstMove: true
   };
   state.players.forEach(p=>{ p.rack = drawTiles(7); });
   render();
@@ -252,9 +289,7 @@ function validateMove(placements){
     const sameCol = placements.every(p=>p.c===placements[0].c);
     if(!sameRow && !sameCol) return {error:'Le lettere devono essere allineate.'};
     dir = sameRow ? 'H' : 'V';
-  } else {
-    dir = 'H';
-  }
+  } else { dir = 'H'; }
   const seen=new Set();
   for(const p of placements){
     if(p.r<0||p.r>=15||p.c<0||p.c>=15) return {error:'Fuori dal tabellone.'};
@@ -288,7 +323,7 @@ function validateMove(placements){
 
   for(const w of allWords){
     if(w.word.length<2) continue;
-    if(!DICT.has(w.word.toLowerCase())){
+    if(!DICT.has(normalizeWord(w.word))){
       for(const p of placements) state.board[p.r][p.c]=null;
       return {error:`"${w.word}" non è nel dizionario.`};
     }
@@ -468,10 +503,7 @@ function onCellClick(r,c){
   if(isAI) return;
   if(state.mode==='online' && !isMyTurnOnline()) return;
   const idx = state.pending.findIndex(p=>p.r===r&&p.c===c);
-  if(idx>=0){
-    state.pending.splice(idx,1);
-    render(); return;
-  }
+  if(idx>=0){ state.pending.splice(idx,1); render(); return; }
   if(state.board[r][c]) return;
   if(state.selected===null){ setStatus('Seleziona prima una lettera dalla mano.'); return; }
   const pl = state.players[state.current];
@@ -500,24 +532,19 @@ document.getElementById('btn-submit').onclick = ()=>{
 
 document.getElementById('btn-recall').onclick = ()=>{
   if(state.pending.length===0) return;
-  state.pending=[];
-  state.selected=null;
-  render();
+  state.pending=[]; state.selected=null; render();
   setStatus('Lettere riprese in mano.');
 };
 
 document.getElementById('btn-shuffle').onclick = ()=>{
   const pl = state.players[state.current];
   for(let i=pl.rack.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pl.rack[i],pl.rack[j]]=[pl.rack[j],pl.rack[i]];}
-  state.selected=null;
-  renderRack();
+  state.selected=null; renderRack();
 };
 
 document.getElementById('btn-pass').onclick = ()=>{
   if(state.pending.length>0){ setStatus('Riprendi prima le lettere piazzate.','err'); return; }
-  if(state.mode==='online' && !online.isHost){
-    online.conn.send({type:'pass'}); return;
-  }
+  if(state.mode==='online' && !online.isHost){ online.conn.send({type:'pass'}); return; }
   state.passCount++;
   setStatus(`${state.players[state.current].name} passa il turno.`);
   if(state.passCount >= state.players.length * 2){ endGame('Partita terminata (passaggi consecutivi).'); return; }
@@ -547,13 +574,10 @@ function openSwapModal(){
   const cur = state.players[state.current];
   if(cur.ai) return;
   if(state.mode === 'online' && !isMyTurnOnline()) return;
-
   const others = state.players
     .map((p,i)=>({index:i, name:p.name, ai:p.ai, count:p.rack.length}))
     .filter(p => p.index !== state.current);
-
   if(others.length === 0) return;
-
   const mbox = document.getElementById('mbox');
   mbox.innerHTML = `
     <h2>Scambia la mano</h2>
@@ -575,8 +599,7 @@ function openSwapModal(){
 
 function requestSwap(targetIdx){
   if(state.mode === 'online' && !online.isHost){
-    online.conn.send({type:'swap', target:targetIdx});
-    return;
+    online.conn.send({type:'swap', target:targetIdx}); return;
   }
   performSwap(targetIdx);
 }
@@ -590,9 +613,7 @@ function performSwap(targetIdx){
   const temp = cur.rack;
   cur.rack = target.rack;
   target.rack = temp;
-  state.selected = null;
-  state.pending = [];
-  state.passCount = 0;
+  state.selected = null; state.pending = []; state.passCount = 0;
   setStatus(`${cur.name} ha scambiato la mano con ${target.name}.`);
   endTurn();
   if(state.mode === 'online') syncToGuest();
@@ -601,17 +622,12 @@ function performSwap(targetIdx){
 function endTurn(){
   if(state.over) return;
   const pl = state.players[state.current];
-  if(pl.rack.length===0 && state.bag.length===0){
-    endGame(`${pl.name} ha esaurito le lettere!`);
-    return;
-  }
+  if(pl.rack.length===0 && state.bag.length===0){ endGame(`${pl.name} ha esaurito le lettere!`); return; }
   state.current = (state.current + 1) % state.players.length;
   state.selected = null;
   render();
   setStatus(`Tocca a ${state.players[state.current].name}.`);
-  if(state.players[state.current].ai){
-    setTimeout(aiTurn, 600);
-  }
+  if(state.players[state.current].ai){ setTimeout(aiTurn, 600); }
 }
 
 function endGame(reason){
@@ -659,13 +675,8 @@ function aiTurn(){
     const pl = state.players[state.current];
     const placements = move.placements.map(p=>({r:p.r, c:p.c, tile:pl.rack[p.rackIdx], rackIdx:p.rackIdx}));
     const res = commitMove(placements);
-    if(res.error){
-      state.current = (state.current + 1) % state.players.length;
-      render();
-      return;
-    }
-    state.pending=[];
-    render();
+    if(res.error){ state.current = (state.current + 1) % state.players.length; render(); return; }
+    state.pending=[]; render();
     setStatus(`Computer: +${res.score} punti (${res.words.map(w=>w.word).join(', ')})`, 'ok');
     endTurn();
   }, 250);
@@ -678,15 +689,12 @@ function findAIMove(){
   const anchors = getAnchorCells();
   const candidates = [];
   const MAX_CANDIDATES = 800;
-
   for(const {r,c} of anchors){
     for(let ri=0; ri<rack.length; ri++){
       if(candidates.length>=MAX_CANDIDATES) break;
       const placements = [{r, c, tile:rack[ri], rackIdx:ri}];
       const res = validateMove(placements.map(p=>({r:p.r,c:p.c,tile:p.tile})));
-      if(res.score!==undefined){
-        candidates.push({placements, score:res.score});
-      }
+      if(res.score!==undefined) candidates.push({placements, score:res.score});
     }
   }
   if(candidates.length < 250){
@@ -706,9 +714,7 @@ function findAIMove(){
               {r:r2, c:c2, tile:rack[j], rackIdx:j}
             ];
             const res = validateMove(placements.map(p=>({r:p.r,c:p.c,tile:p.tile})));
-            if(res.score!==undefined){
-              candidates.push({placements, score:res.score});
-            }
+            if(res.score!==undefined) candidates.push({placements, score:res.score});
           }
         }
       }
@@ -728,9 +734,7 @@ function genRoomCode(){
 
 function hostGame(){
   const code = genRoomCode();
-  online.roomCode = code;
-  online.isHost = true;
-  online.connected = false;
+  online.roomCode = code; online.isHost = true; online.connected = false;
   newGame('online', {players:[{name:'Tu',ai:false},{name:'Avversario',ai:false}]});
   document.getElementById('modal').classList.remove('hidden');
   document.getElementById('mbox').innerHTML = `
@@ -746,22 +750,18 @@ function hostGame(){
   online.peer = peer;
   peer.on('open', ()=>{ setStatus('In attesa che l\'avversario si unisca...'); });
   peer.on('connection', (conn)=>{
-    online.conn = conn;
-    online.connected = true;
+    online.conn = conn; online.connected = true;
     document.getElementById('modal').classList.add('hidden');
     setStatus('Avversario connesso! Tocca a te.', 'ok');
     conn.on('data', handleHostData);
     conn.on('close', ()=>{ setStatus('Avversario disconnesso.','err'); });
-    syncToGuest();
-    render();
+    syncToGuest(); render();
   });
   peer.on('error', (err)=>{ setStatus('Errore connessione: '+err.type, 'err'); });
 }
 
 function joinGame(code){
-  online.roomCode = code;
-  online.isHost = false;
-  online.connected = false;
+  online.roomCode = code; online.isHost = false; online.connected = false;
   newGame('online', {players:[{name:'Avversario',ai:false},{name:'Tu',ai:false}]});
   document.getElementById('modal').classList.remove('hidden');
   document.getElementById('mbox').innerHTML = `<h2>Connessione...</h2><p>Mi unisco alla stanza <b>${code}</b></p>`;
@@ -787,8 +787,7 @@ function syncToGuest(){
   if(!online.isHost) return;
   const board = state.board.map(row=>row.map(cell=>cell?{letter:cell.letter,pts:cell.pts}:null));
   online.conn.send({
-    type:'state',
-    board,
+    type:'state', board,
     scores: state.players.map(p=>p.score),
     current: state.current,
     guestRack: state.players[1].rack,
@@ -815,21 +814,17 @@ function handleHostData(data){
     if(res.error){
       state.pending=[];
       online.conn.send({type:'error', message:res.error});
-      render();
-      return;
+      render(); return;
     }
-    state.pending=[];
-    render();
+    state.pending=[]; render();
     setStatus(`Avversario: +${res.score} (${res.words.map(w=>w.word).join(', ')})`, 'ok');
-    endTurn();
-    syncToGuest();
+    endTurn(); syncToGuest();
   } else if(data.type==='pass'){
     if(state.current!==1) return;
     state.passCount++;
     setStatus('Avversario passa.');
     if(state.passCount >= state.players.length * 2){ endGame('Partita terminata.'); return; }
-    endTurn();
-    syncToGuest();
+    endTurn(); syncToGuest();
   } else if(data.type==='swap'){
     if(state.current!==1) return;
     if(data.target < 0 || data.target >= state.players.length) return;
@@ -874,11 +869,8 @@ document.querySelectorAll('#mode-bar button').forEach(btn=>{
       const players = [];
       for(let i=0;i<n;i++) players.push({name:`Giocatore ${i+1}`, ai:false});
       newGame('local', {players});
-    } else if(m === 'host'){
-      hostGame();
-    } else if(m === 'join'){
-      showJoinModal();
-    }
+    } else if(m === 'host'){ hostGame(); }
+    else if(m === 'join'){ showJoinModal(); }
   };
 });
 
