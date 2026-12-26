@@ -9,10 +9,10 @@
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--bg:#0f0f1a;--panel:#1a1a2e;--pl:#252540;--accent:#e94560;--tile:#f0e0c0;--tb:#c9a876;--bbg:#1e4d3a;--bc:#2d6a4f;--bl:#40916c;--text:#e0e0e0;--dim:#888;--ok:#4caf50;--no:#e53935}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5}
-header{padding:12px 20px;background:var(--panel);display:flex;align-items:center;gap:20px;border-bottom:1px solid var(--pl);flex-wrap:wrap}
+header{padding:12px 20px;background:var(--panel);display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--pl);flex-wrap:wrap}
 h1{font-size:1.3rem;font-weight:700;letter-spacing:2px;color:var(--accent)}
 #mode-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-#mode-bar button,#mode-bar select{background:var(--pl);color:var(--text);border:1px solid transparent;padding:6px 14px;border-radius:6px;font-size:.85rem;cursor:pointer;transition:.15s;font-family:inherit}
+#mode-bar button,#mode-bar select{background:var(--pl);color:var(--text);border:1px solid transparent;padding:6px 12px;border-radius:6px;font-size:.82rem;cursor:pointer;transition:.15s;font-family:inherit}
 #mode-bar button:hover,#mode-bar button.active{background:var(--accent);color:#fff}
 #mode-bar button:disabled,#mode-bar select:disabled{opacity:.4;cursor:not-allowed}
 #game-area{display:flex;gap:16px;padding:16px;max-width:1400px;margin:0 auto;flex-wrap:wrap}
@@ -30,9 +30,25 @@ h1{font-size:1.3rem;font-weight:700;letter-spacing:2px;color:var(--accent)}
 .cell:hover:not(.has){background:var(--bl)}
 .cell.has{cursor:default}
 #sidebar{flex:1 1 320px;display:flex;flex-direction:column;gap:12px;min-width:280px}
+#timer-panel{background:var(--panel);border-radius:8px;padding:10px 16px;display:flex;align-items:center;gap:10px;justify-content:center;border:2px solid transparent;transition:all .2s}
+#timer-panel.hidden{display:none!important}
+#timer-panel.low{border-color:#a55;background:#3a2020}
+#timer-panel.critical{border-color:var(--no);background:#5a1515;animation:pulse 0.8s infinite}
+#timer-panel .timer-label{font-size:.85rem;color:var(--dim);font-weight:500}
+#timer-panel.low .timer-label,#timer-panel.critical .timer-label{color:#fff}
+#timer-panel .timer-value{font-size:1.7rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:1px}
+#timer-panel.low .timer-value{color:#ff9f9f}
+#timer-panel.critical .timer-value{color:#fff}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.65}}
 #scores{background:var(--panel);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:6px}
-.score-row{display:flex;justify-content:space-between;padding:6px 10px;border-radius:6px;font-size:.9rem}
+.score-row{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:6px;font-size:.9rem}
 .score-row.cur{background:var(--accent);color:#fff;font-weight:700}
+.score-row .timer{font-size:.78rem;color:var(--dim);margin-left:6px;font-variant-numeric:tabular-nums;font-weight:600}
+.score-row.cur .timer{color:#fff}
+.score-row .timer.low{color:#ff9f9f}
+.score-row.cur .timer.low{color:#ffe0e0}
+.score-row .timer.critical{color:#ff6b6b;font-weight:800}
+.score-row.cur .timer.critical{color:#fff}
 #rack-wrap{background:var(--panel);border-radius:8px;padding:12px}
 #rack-label{font-size:.75rem;color:var(--dim);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px}
 #rack{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:56px}
@@ -72,6 +88,7 @@ h1{font-size:1.3rem;font-weight:700;letter-spacing:2px;color:var(--accent)}
 .slot button{background:var(--accent);color:#fff;border:none;padding:5px 10px;border-radius:4px;font-size:.72rem;cursor:pointer;font-family:inherit;margin:0}
 .slot .dot{color:var(--ok);font-weight:700}
 .link-box{font-size:.72rem;word-break:break-all;background:var(--bg);padding:8px;border-radius:6px;margin-top:6px;color:var(--dim);user-select:all;font-family:monospace}
+.timer-info{padding:8px 12px;background:var(--bg);border-radius:6px;font-size:.8rem;color:var(--dim);text-align:center;margin:8px 0}
 .hidden{display:none!important}
 @media(max-width:800px){#board{width:min(95vw,500px);height:min(95vw,500px)}.cell .tile{font-size:.85rem}.rtile{width:40px;height:40px;font-size:1rem}}
 </style>
@@ -80,11 +97,17 @@ h1{font-size:1.3rem;font-weight:700;letter-spacing:2px;color:var(--accent)}
 <header>
   <h1>FAMILY SCRABBLE</h1>
   <div id="mode-bar">
-    <select id="player-count" title="Numero di giocatori (locale/AI)">
+    <select id="player-count" title="Numero di giocatori">
       <option value="2">2 giocatori</option>
       <option value="3">3 giocatori</option>
       <option value="4">4 giocatori</option>
     </select>
+    <select id="timer-mode" title="Tipo di timer">
+      <option value="none">⏱ Senza timer</option>
+      <option value="permove">⏱ Tempo per mossa</option>
+      <option value="total">⏱ Tempo totale</option>
+    </select>
+    <select id="timer-seconds" title="Durata" disabled></select>
     <button data-m="ai" class="active">vs Computer</button>
     <button data-m="local">Locale</button>
     <button data-m="host">Crea Online</button>
@@ -94,6 +117,10 @@ h1{font-size:1.3rem;font-weight:700;letter-spacing:2px;color:var(--accent)}
 <div id="game-area">
   <div id="board-wrap"><div id="board"></div></div>
   <aside id="sidebar">
+    <div id="timer-panel" class="hidden">
+      <span class="timer-label"></span>
+      <span class="timer-value">--:--</span>
+    </div>
     <div id="scores"></div>
     <div id="rack-wrap">
       <div id="rack-label"></div>
@@ -163,6 +190,7 @@ function fallbackCopy(text){
   document.body.removeChild(ta);
 }
 
+// ===== DIZIONARIO =====
 function arrayBufferToBase64(buf){
   const bytes = new Uint8Array(buf);
   let binary = '';
@@ -190,7 +218,7 @@ async function saveDictionaryToStorage(words){
       localStorage.setItem(DICT_KEY, 'RAW:' + text);
       return true;
     }
-  }catch(e){ console.warn('Salvataggio fallito:', e.message); return false; }
+  }catch(e){ return false; }
 }
 async function loadDictionaryFromStorage(){
   try{
@@ -268,7 +296,7 @@ async function backgroundFetchDictionary(){
       if(words.some(w=>w.includes('<') || w.includes('&'))) throw new Error('File non valido');
       DICT = new Set(words);
       updateDictionaryStatus();
-      setStatus(`✓ Dizionario completo caricato (${DICT.size.toLocaleString('it-IT')} parole)`, 'ok');
+      setStatus(`✓ Dizionario completo (${DICT.size.toLocaleString('it-IT')} parole)`, 'ok');
       await saveDictionaryToStorage(words);
       return true;
     }catch(err){ console.warn('✗ Fonte fallita:', url, '-', err.message); }
@@ -307,6 +335,7 @@ document.getElementById('btn-save-dict').onclick = ()=>{
   setStatus('File scaricato!', 'ok');
 };
 
+// ===== TESSERE E PREMI =====
 const TILE_COUNTS = {A:14,B:3,C:6,D:3,E:11,F:3,G:3,H:3,I:12,L:5,M:5,N:6,O:16,P:5,Q:1,R:6,S:10,T:8,U:5,V:3,Z:2};
 const TILE_PTS    = {A:1,B:5,C:2,D:5,E:1,F:5,G:8,H:8,I:1,L:3,M:3,N:3,O:1,P:5,Q:10,R:2,S:2,T:2,U:3,V:8,Z:8};
 
@@ -329,10 +358,152 @@ let state = null;
 let online = {
   peer: null, conn: null, isHost: false, roomCode: null,
   connected: false, mySlot: null, guests: {}, guestWaiting: false,
-  phase: 'idle', // 'idle' | 'lobby' | 'playing'
-  totalPlayers: 2, hostName: 'Tu', slotToIndex: {}
+  phase: 'idle', totalPlayers: 2, hostName: 'Tu', slotToIndex: {},
+  timerCfg: {mode: 'none', seconds: 60}
 };
 
+// ===== TIMER =====
+function readTimerFromUI(){
+  const modeEl = document.getElementById('timer-mode');
+  const secEl = document.getElementById('timer-seconds');
+  return {
+    mode: modeEl ? modeEl.value : 'none',
+    seconds: secEl && secEl.value ? parseInt(secEl.value) : 60
+  };
+}
+function populateTimerSeconds(mode){
+  const sel = document.getElementById('timer-seconds');
+  if(!sel) return;
+  sel.innerHTML = '';
+  if(mode === 'none'){ sel.disabled = true; return; }
+  sel.disabled = false;
+  const options = mode === 'permove'
+    ? [30, 60, 90, 120, 180, 240, 300]
+    : [180, 300, 450, 600, 900, 1200, 1800, 2400, 3600];
+  options.forEach(s=>{
+    const o = document.createElement('option');
+    o.value = s;
+    o.textContent = formatTimeLabel(s);
+    sel.appendChild(o);
+  });
+}
+function formatTimeLabel(sec){
+  if(sec < 60) return sec + 's';
+  const m = Math.floor(sec / 60);
+  const r = sec % 60;
+  if(r === 0) return m + ' min';
+  return m + 'm ' + r + 's';
+}
+function formatTime(sec){
+  if(sec === null || sec === undefined) return '--:--';
+  const s = Math.max(0, Math.ceil(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return m + ':' + r.toString().padStart(2, '0');
+}
+function describeTimer(tcfg){
+  if(!tcfg || tcfg.mode === 'none') return 'Nessun timer';
+  const lbl = formatTimeLabel(tcfg.seconds);
+  if(tcfg.mode === 'permove') return lbl + ' per mossa';
+  if(tcfg.mode === 'total') return lbl + ' totali a testa';
+  return 'Nessun timer';
+}
+function getRemainingTime(playerIdx){
+  if(!state || !state.timerMode || state.timerMode === 'none') return null;
+  const now = Date.now();
+  const elapsed = Math.max(0, (now - (state.turnStartTime || now)) / 1000);
+  if(state.timerMode === 'permove'){
+    if(playerIdx === state.current) return Math.max(0, state.timePerPlayer - elapsed);
+    return state.timePerPlayer;
+  }
+  if(state.timerMode === 'total'){
+    const bank = (state.playerTime && state.playerTime[playerIdx]) || 0;
+    if(playerIdx === state.current) return Math.max(0, bank - elapsed);
+    return bank;
+  }
+  return null;
+}
+function startTimer(){
+  stopTimer();
+  if(!state) return;
+  if(state.mode === 'online' && online.phase !== 'playing') return;
+  if(!state.timerMode || state.timerMode === 'none') return;
+  state.timerInterval = setInterval(tickTimer, 250);
+  updateTimerDisplay();
+}
+function stopTimer(){
+  if(state && state.timerInterval){
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+}
+function tickTimer(){
+  if(!state || state.over){ stopTimer(); return; }
+  if(state.mode === 'online' && online.phase !== 'playing') return;
+  if(!state.timerMode || state.timerMode === 'none') return;
+  const rem = getRemainingTime(state.current);
+  if(rem !== null && rem <= 0){
+    if(state.mode === 'online'){
+      if(online.isHost) handleTimeout();
+    } else {
+      handleTimeout();
+    }
+  }
+  updateTimerDisplay();
+}
+function handleTimeout(){
+  if(!state || state.over) return;
+  if(online.guestWaiting) return;
+  const pl = state.players[state.current];
+  if(!pl) return;
+  if(state.timerMode === 'permove'){
+    setStatus(`⏱ Tempo scaduto per ${pl.name}: passa il turno.`, 'err');
+    state.passCount++;
+    if(state.passCount >= state.players.length * 2){ endGame('Partita terminata (passaggi consecutivi).'); return; }
+    endTurn();
+  } else if(state.timerMode === 'total'){
+    endGame(`⏱ Tempo scaduto per ${pl.name}!`, true);
+  }
+}
+function updateTimerDisplay(){
+  const panel = document.getElementById('timer-panel');
+  if(!panel) return;
+  if(!state || !state.timerMode || state.timerMode === 'none' || state.over){
+    panel.classList.add('hidden');
+    return;
+  }
+  if(state.mode === 'online' && online.phase !== 'playing'){
+    panel.classList.add('hidden');
+    return;
+  }
+  panel.classList.remove('hidden');
+  const cur = state.current;
+  const pl = state.players[cur];
+  if(pl){
+    const rem = getRemainingTime(cur);
+    const valEl = panel.querySelector('.timer-value');
+    const lblEl = panel.querySelector('.timer-label');
+    if(valEl) valEl.textContent = formatTime(rem);
+    if(lblEl) lblEl.textContent = pl.name;
+    panel.classList.remove('low', 'critical');
+    if(rem !== null){
+      if(rem <= 10) panel.classList.add('critical');
+      else if(rem <= 30) panel.classList.add('low');
+    }
+  }
+  document.querySelectorAll('[data-timer-idx]').forEach(el=>{
+    const i = parseInt(el.dataset.timerIdx);
+    const rem = getRemainingTime(i);
+    el.textContent = formatTime(rem);
+    el.className = 'timer';
+    if(rem !== null){
+      if(rem <= 10) el.classList.add('critical');
+      else if(rem <= 30) el.classList.add('low');
+    }
+  });
+}
+
+// ===== GIOCO =====
 function newBag(){
   const bag=[];
   for(const [l,n] of Object.entries(TILE_COUNTS)){
@@ -348,24 +519,34 @@ function drawTiles(n){
 }
 
 function newGame(mode, config){
+  stopTimer();
   const playerConfigs = config && config.players
     ? config.players
     : mode === 'ai'
       ? [{name:'Tu', ai:false}, {name:'Computer', ai:true}]
       : [{name:'Giocatore 1', ai:false}, {name:'Giocatore 2', ai:false}];
+  const tcfg = (config && config.timer) ? config.timer : readTimerFromUI();
+  
   state = {
     board: Array.from({length:15},()=>Array(15).fill(null)),
     bag: newBag(),
     players: playerConfigs.map(p=>({name:p.name, rack:[], score:0, ai:p.ai})),
     current: 0, pending: [], selected: null, mode,
-    over: false, passCount: 0, firstMove: true
+    over: false, passCount: 0, firstMove: true,
+    timerMode: tcfg.mode || 'none',
+    timePerPlayer: tcfg.seconds || 60,
+    playerTime: playerConfigs.map(() => tcfg.seconds || 60),
+    turnStartTime: Date.now(),
+    timerInterval: null
   };
   state.players.forEach(p=>{ p.rack = drawTiles(7); });
   online.guestWaiting = false;
   render();
-  setStatus(`Tocca a ${state.players[0].name}.`);
+  const timerNote = state.timerMode !== 'none' ? ` (${describeTimer(tcfg)})` : '';
+  setStatus(`Tocca a ${state.players[0].name}.${timerNote}`);
   document.querySelectorAll('#mode-bar button').forEach(b=>
     b.classList.toggle('active', b.dataset.m===mode));
+  startTimer();
 }
 
 function hasNeighborOnBoard(board, r, c){
@@ -511,7 +692,7 @@ function commitMove(placements){
   return {ok:true, score:res.score, words:res.words};
 }
 
-function render(){ renderBoard(); renderRack(); renderScores(); updateButtons(); }
+function render(){ renderBoard(); renderRack(); renderScores(); updateButtons(); updateTimerDisplay(); }
 
 function renderBoard(){
   const el = document.getElementById('board');
@@ -553,29 +734,17 @@ function renderBoard(){
 function renderRack(){
   const el=document.getElementById('rack');
   const lbl=document.getElementById('rack-label');
-  if(!state){
-    lbl.textContent = 'In attesa...';
-    el.innerHTML = ''; return;
-  }
+  if(!state){ lbl.textContent='In attesa...'; el.innerHTML=''; return; }
   if(state.mode === 'online' && online.phase === 'lobby'){
-    lbl.textContent = 'In attesa che la partita inizi...';
-    el.innerHTML = ''; return;
+    lbl.textContent='In attesa che la partita inizi...'; el.innerHTML=''; return;
   }
   let idx;
   if(state.mode === 'online'){
     idx = online.mySlot !== null ? online.mySlot : 0;
-  } else {
-    idx = state.current;
-  }
+  } else { idx = state.current; }
   const pl = state.players[idx];
-  if(!pl){
-    lbl.textContent = 'In attesa...';
-    el.innerHTML = ''; return;
-  }
-  if(pl.ai){
-    lbl.textContent = `${pl.name} sta giocando...`;
-    el.innerHTML = ''; return;
-  }
+  if(!pl){ lbl.textContent='In attesa...'; el.innerHTML=''; return; }
+  if(pl.ai){ lbl.textContent=`${pl.name} sta giocando...`; el.innerHTML=''; return; }
   const isMyTurn = state.mode !== 'online' || isMyTurnOnline();
   const pendingIdxs = new Set(state.pending.map(p=>p.rackIdx));
   lbl.textContent = `Mano di ${pl.name} — ${pl.rack.length - pendingIdxs.size} lettere` + (isMyTurn ? '' : ' (attendi)');
@@ -624,7 +793,17 @@ function renderScores(){
     if(!p) return;
     const d=document.createElement('div');
     d.className='score-row'+(i===state.current?' cur':'');
-    d.innerHTML=`<span>${escapeHtml(p.name)}${p.ai?' 🤖':''}</span><span>${p.score} pt</span>`;
+    let timerHtml = '';
+    if(state.timerMode && state.timerMode !== 'none'){
+      const rem = getRemainingTime(i);
+      let cls = 'timer';
+      if(rem !== null){
+        if(rem <= 10) cls += ' critical';
+        else if(rem <= 30) cls += ' low';
+      }
+      timerHtml = `<span class="${cls}" data-timer-idx="${i}">${formatTime(rem)}</span>`;
+    }
+    d.innerHTML=`<span>${escapeHtml(p.name)}${p.ai?' 🤖':''}${timerHtml}</span><span>${p.score} pt</span>`;
     el.appendChild(d);
   });
   const bagInfo=document.createElement('div');
@@ -635,7 +814,7 @@ function renderScores(){
 
 function updateButtons(){
   const ids = ['btn-submit','btn-recall','btn-shuffle','btn-exchange','btn-swap','btn-pass'];
-  if(!state || online.guestWaiting){
+  if(!state || online.guestWaiting || state.over){
     ids.forEach(id=>document.getElementById(id).disabled = true);
     return;
   }
@@ -659,7 +838,7 @@ function setStatus(msg, cls=''){
 }
 
 function isMyTurnOnline(){
-  if(state.mode !== 'online') return true;
+  if(!state || state.mode !== 'online') return true;
   if(!online.connected) return false;
   if(online.mySlot === null) return false;
   return state.current === online.mySlot;
@@ -813,8 +992,20 @@ function performSwap(targetIdx){
 function endTurn(){
   if(!state || state.over) return;
   const pl = state.players[state.current];
+  
+  // Deduct elapsed time for total mode
+  if(state.timerMode === 'total'){
+    const elapsed = (Date.now() - state.turnStartTime) / 1000;
+    state.playerTime[state.current] = Math.max(0, (state.playerTime[state.current] || 0) - elapsed);
+    if(state.playerTime[state.current] <= 0){
+      endGame(`⏱ Tempo scaduto per ${pl.name}!`, true);
+      return;
+    }
+  }
+  
   if(pl.rack.length===0 && state.bag.length===0){ endGame(`${pl.name} ha esaurito le lettere!`); return; }
   state.current = (state.current + 1) % state.players.length;
+  state.turnStartTime = Date.now();
   state.selected = null;
   render();
   setStatus(`Tocca a ${state.players[state.current].name}.`);
@@ -824,13 +1015,16 @@ function endTurn(){
   if(state.players[state.current].ai){ setTimeout(aiTurn, 600); }
 }
 
-function endGame(reason){
+function endGame(reason, skipTileDeduction){
   if(!state) return;
   state.over = true;
-  state.players.forEach(p=>{
-    const remaining = p.rack.reduce((s,t)=>s+t.pts,0);
-    p.score -= remaining;
-  });
+  stopTimer();
+  if(!skipTileDeduction){
+    state.players.forEach(p=>{
+      const remaining = p.rack.reduce((s,t)=>s+t.pts,0);
+      p.score -= remaining;
+    });
+  }
   let best = state.players[0];
   state.players.forEach(p=>{ if(p.score > best.score) best = p; });
   const tied = state.players.filter(p=>p.score===best.score);
@@ -842,6 +1036,7 @@ function endGame(reason){
   if(state.mode === 'online' && online.isHost) syncToAllGuests();
 }
 
+// ===== AI =====
 function getAnchorCells(){
   const cells=[];
   if(state.firstMove){ cells.push({r:7,c:7}); return cells; }
@@ -851,7 +1046,6 @@ function getAnchorCells(){
   }
   return cells;
 }
-
 function aiTurn(){
   if(!state || state.over) return;
   setStatus('Computer sta pensando...');
@@ -861,7 +1055,13 @@ function aiTurn(){
       state.passCount++;
       setStatus('Computer passa.');
       if(state.passCount >= state.players.length * 2){ endGame('Partita terminata.'); return; }
+      // Deduct for total mode
+      if(state.timerMode === 'total'){
+        const elapsed = (Date.now() - state.turnStartTime) / 1000;
+        state.playerTime[state.current] = Math.max(0, (state.playerTime[state.current] || 0) - elapsed);
+      }
       state.current = (state.current + 1) % state.players.length;
+      state.turnStartTime = Date.now();
       render();
       setStatus(`Tocca a ${state.players[state.current].name}.`);
       if(state.players[state.current].ai) setTimeout(aiTurn, 600);
@@ -870,13 +1070,17 @@ function aiTurn(){
     const pl = state.players[state.current];
     const placements = move.placements.map(p=>({r:p.r, c:p.c, tile:pl.rack[p.rackIdx], rackIdx:p.rackIdx}));
     const res = commitMove(placements);
-    if(res.error){ state.current = (state.current + 1) % state.players.length; render(); return; }
+    if(res.error){
+      state.current = (state.current + 1) % state.players.length;
+      state.turnStartTime = Date.now();
+      render();
+      return;
+    }
     state.pending=[]; render();
     setStatus(`Computer: +${res.score} (${res.words.map(w=>w.word).join(', ')})`, 'ok');
     endTurn();
   }, 250);
 }
-
 function findAIMove(){
   const pl = state.players[state.current];
   const rack = pl.rack;
@@ -920,8 +1124,7 @@ function findAIMove(){
   return candidates[0];
 }
 
-// ========== ONLINE MULTIPLAYER (fino a 4 giocatori) ==========
-
+// ===== ONLINE =====
 function genRoomCode(){
   const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let s='';
@@ -930,7 +1133,9 @@ function genRoomCode(){
 }
 
 function hostGame(){
+  stopTimer();
   document.getElementById('modal').classList.remove('hidden');
+  const tcfg = readTimerFromUI();
   document.getElementById('mbox').innerHTML = `
     <h2>Crea partita online</h2>
     <p>Il tuo nome:</p>
@@ -941,6 +1146,7 @@ function hostGame(){
       <option value="3">3 giocatori (2 avversari)</option>
       <option value="4">4 giocatori (3 avversari)</option>
     </select>
+    <div class="timer-info">⏱ Timer selezionato: <b>${describeTimer(tcfg)}</b><br><span style="font-size:.72rem">Cambia le opzioni timer nella barra in alto prima di creare la stanza.</span></div>
     <button onclick="confirmHostSetup()">Crea stanza</button>
     <button onclick="closeModal()" class="ghost">Annulla</button>
   `;
@@ -950,20 +1156,22 @@ function hostGame(){
 function confirmHostSetup(){
   const name = document.getElementById('host-name').value.trim() || 'Tu';
   const total = parseInt(document.getElementById('host-total').value);
-  createRoom(name, total);
+  const timer = readTimerFromUI();
+  createRoom(name, total, timer);
 }
 
-function createRoom(hostName, totalPlayers){
+function createRoom(hostName, totalPlayers, timer){
   online = {
     peer: null, conn: null, isHost: true, roomCode: null,
     connected: false, mySlot: 0, guests: {}, guestWaiting: false,
-    phase: 'lobby', totalPlayers: totalPlayers, hostName: hostName, slotToIndex: {}
+    phase: 'lobby', totalPlayers: totalPlayers, hostName: hostName, slotToIndex: {},
+    timerCfg: timer || {mode: 'none', seconds: 60}
   };
-  // Placeholder state (game will start later)
   state = {
     board: Array.from({length:15},()=>Array(15).fill(null)),
     bag: [], players: [], current: 0, pending: [], selected: null,
-    mode: 'online', over: false, passCount: 0, firstMove: true
+    mode: 'online', over: false, passCount: 0, firstMove: true,
+    timerMode: 'none', timePerPlayer: 60, playerTime: [], turnStartTime: Date.now(), timerInterval: null
   };
   document.querySelectorAll('#mode-bar button').forEach(b=>
     b.classList.toggle('active', b.dataset.m==='online'));
@@ -1032,13 +1240,12 @@ function renderHostLobbyModal(){
   
   const connectedCount = 1 + Object.keys(online.guests).filter(k => online.guests[k].connected).length;
   const canStart = connectedCount >= 2;
-  
-  // Also show full link example
   const exampleLink = `${baseUrl}?room=${code}&p=1`;
   
   document.getElementById('mbox').innerHTML = `
     <h2>Sala d'attesa</h2>
     <p>Codice stanza: <span style="font-size:1.2rem;letter-spacing:4px;color:var(--accent);font-weight:800">${code}</span></p>
+    <div class="timer-info">⏱ Timer: <b>${describeTimer(online.timerCfg)}</b></div>
     <div style="display:flex;flex-direction:column;gap:2px;margin:12px 0">
       ${slotsHtml}
     </div>
@@ -1067,7 +1274,7 @@ function startOnlineGame(){
   });
   online.phase = 'playing';
   online.mySlot = 0;
-  newGame('online', {players});
+  newGame('online', {players, timer: online.timerCfg});
   syncToAllGuests();
   closeModal();
   setStatus(`Partita iniziata! Tocca a ${state.players[0].name}.`, 'ok');
@@ -1080,7 +1287,7 @@ function handleGuestDisconnect(conn){
       const g = online.guests[slot];
       g.connected = false;
       if(online.phase === 'playing'){
-        endGame(`${g.name} si è disconnesso!`);
+        endGame(`${g.name} si è disconnesso!`, true);
         syncToAllGuests();
       } else {
         renderHostLobbyModal();
@@ -1111,7 +1318,6 @@ function handleHostData(conn, data){
     return;
   }
   
-  // Find guest slot
   let slot = null;
   for(const s in online.guests){
     if(online.guests[s].conn === conn){ slot = parseInt(s); break; }
@@ -1122,7 +1328,6 @@ function handleHostData(conn, data){
   }
   
   if(online.phase !== 'playing') return;
-  
   const newIndex = online.slotToIndex[slot];
   if(newIndex === undefined) return;
   
@@ -1186,6 +1391,16 @@ function handleHostData(conn, data){
 function syncToAllGuests(){
   if(!online.isHost || online.phase !== 'playing' || !state) return;
   const board = state.board.map(row=>row.map(cell=>cell?{letter:cell.letter,pts:cell.pts}:null));
+  
+  // Compute remaining time for current player
+  let remainingNow = null;
+  const cur = state.current;
+  if(state.timerMode === 'permove'){
+    remainingNow = Math.max(0, state.timePerPlayer - (Date.now() - state.turnStartTime) / 1000);
+  } else if(state.timerMode === 'total'){
+    remainingNow = Math.max(0, (state.playerTime[cur] || 0) - (Date.now() - state.turnStartTime) / 1000);
+  }
+  
   for(const slot in online.guests){
     const g = online.guests[slot];
     if(!g.connected || !g.conn) continue;
@@ -1202,20 +1417,24 @@ function syncToAllGuests(){
       myRack: myRack,
       bagCount: state.bag.length,
       firstMove: state.firstMove,
-      over: state.over
+      over: state.over,
+      timerMode: state.timerMode,
+      timePerPlayer: state.timePerPlayer,
+      playerTime: state.playerTime,
+      remainingNow: remainingNow
     });
   }
 }
 
-// ========== GUEST SIDE ==========
-
+// ===== GUEST =====
 function joinGame(code, playerIndex, name){
+  stopTimer();
   online = {
     peer: null, conn: null, isHost: false, roomCode: code,
     connected: false, mySlot: playerIndex, guests: {}, guestWaiting: false,
-    phase: 'lobby', totalPlayers: 4, hostName: '', slotToIndex: {}, myName: name
+    phase: 'lobby', totalPlayers: 4, hostName: '', slotToIndex: {}, myName: name,
+    timerCfg: {mode: 'none', seconds: 60}
   };
-  // Initialize placeholder state
   const players = [];
   for(let i = 0; i <= playerIndex; i++){
     players.push({name: i === playerIndex ? name : ('Giocatore ' + (i+1)), rack: [], score: 0, ai: false});
@@ -1223,7 +1442,8 @@ function joinGame(code, playerIndex, name){
   state = {
     board: Array.from({length:15},()=>Array(15).fill(null)),
     bag: [], players: players, current: 0, pending: [], selected: null,
-    mode: 'online', over: false, passCount: 0, firstMove: true
+    mode: 'online', over: false, passCount: 0, firstMove: true,
+    timerMode: 'none', timePerPlayer: 60, playerTime: [], turnStartTime: Date.now(), timerInterval: null
   };
   render();
   
@@ -1239,7 +1459,6 @@ function joinGame(code, playerIndex, name){
   peer.on('open', ()=>{
     const conn = peer.connect('family-scrabble-' + code, {reliable: true});
     online.conn = conn;
-    
     conn.on('open', ()=>{
       online.connected = true;
       conn.send({type: 'hello', slot: playerIndex, name: name});
@@ -1247,6 +1466,7 @@ function joinGame(code, playerIndex, name){
       conn.on('close', ()=>{
         setStatus('L\'host si è disconnesso.', 'err');
         if(state) state.over = true;
+        stopTimer();
         render();
       });
       document.getElementById('mbox').innerHTML = `
@@ -1255,7 +1475,6 @@ function joinGame(code, playerIndex, name){
         <p>In attesa che l'host inizi la partita...</p>
       `;
     });
-    
     conn.on('error', ()=>{ setStatus('Errore connessione.', 'err'); });
   });
   
@@ -1271,7 +1490,6 @@ function joinGame(code, playerIndex, name){
 
 function handleGuestData(data){
   if(data.type === 'welcome') return;
-  
   if(data.type === 'state'){
     online.guestWaiting = false;
     online.phase = 'playing';
@@ -1291,10 +1509,29 @@ function handleGuestData(data){
     state.pending = [];
     state.selected = null;
     
+    // Timer sync
+    state.timerMode = data.timerMode || 'none';
+    state.timePerPlayer = data.timePerPlayer || 60;
+    state.playerTime = data.playerTime || [];
+    
+    if(state.timerMode !== 'none' && !state.over){
+      const bank = state.timerMode === 'permove' 
+        ? state.timePerPlayer 
+        : (state.playerTime[data.current] || 0);
+      const elapsedSoFar = Math.max(0, bank - (data.remainingNow || 0));
+      state.turnStartTime = Date.now() - elapsedSoFar * 1000;
+      if(state.mode === 'online' && online.phase !== 'playing'){
+        // Shouldn't happen
+      }
+      startTimer();
+    } else {
+      stopTimer();
+    }
+    
     closeModal();
     render();
     
-    if(data.over){ setStatus('Partita terminata.','ok'); }
+    if(data.over){ setStatus('Partita terminata.', 'ok'); }
     else if(state.current === online.mySlot){ setStatus('Tocca a te!', 'ok'); }
     else { setStatus(`Tocca a ${state.players[state.current].name}.`); }
     updateButtons();
@@ -1307,8 +1544,7 @@ function handleGuestData(data){
 
 function closeModal(){ document.getElementById('modal').classList.add('hidden'); }
 
-// ========== UI SETUP ==========
-
+// ===== UI =====
 document.querySelectorAll('#mode-bar button').forEach(btn=>{
   btn.onclick = ()=>{
     const m = btn.dataset.m;
@@ -1318,22 +1554,24 @@ document.querySelectorAll('#mode-bar button').forEach(btn=>{
       const n = parseInt(document.getElementById('player-count').value);
       const players = [{name:'Tu', ai:false}];
       for(let i=1;i<n;i++) players.push({name:`Computer ${i}`, ai:true});
-      newGame('ai', {players});
+      newGame('ai', {players, timer: readTimerFromUI()});
     } else if(m === 'local'){
       online.phase = 'idle';
       const n = parseInt(document.getElementById('player-count').value);
       const players = [];
       for(let i=0;i<n;i++) players.push({name:`Giocatore ${i+1}`, ai:false});
-      newGame('local', {players});
-    } else if(m === 'host'){
-      hostGame();
-    } else if(m === 'join'){
-      showJoinModal();
-    }
+      newGame('local', {players, timer: readTimerFromUI()});
+    } else if(m === 'host'){ hostGame(); }
+    else if(m === 'join'){ showJoinModal(); }
   };
 });
 
+document.getElementById('timer-mode').onchange = function(){
+  populateTimerSeconds(this.value);
+};
+
 function showJoinModal(){
+  stopTimer();
   document.getElementById('modal').classList.remove('hidden');
   document.getElementById('mbox').innerHTML = `
     <h2>Unisciti a una partita</h2>
@@ -1402,6 +1640,7 @@ function enableControls(){
 
 function finishBoot(){
   enableControls();
+  populateTimerSeconds('none');
   newGame('ai');
   checkRoomParam();
 }
