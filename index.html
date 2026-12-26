@@ -114,9 +114,7 @@ h1{font-size:1.3rem;font-weight:700;letter-spacing:2px;color:var(--accent)}
 let DICT = new Set();
 const DICT_KEY = 'familyScrabbleDict_v1';
 
-// Dizionario di riserva (~1500 parole comuni italiane) — usato se il download non riesce
-const FALLBACK_WORDS = `a an bi bo ca ce ci co da de di do ed eh fa fe fi fo fu gi ho io la le li lo ma me mi mo mu ne no nu oh oi pa pe pi po pu re ri ro sa se si so su ta te ti to tu un va ve vi vo vu
-ace ahi aia ala ali ama ami ano api ara ari ave avo bar bel boa box bra bue bus cal can cap car che chi cin cio col con cop cor cos cot cri cro cru cui cup cur dal dam dan dar dei del dev dia dio dir dis doc dog dol dom don dop due duo eco ehi era ere ero eta eva fai fal fan far fas fat fax fed fel fem fen fer fie fig fil fin fio fir fis fit fix flu foc fog fon for fos fot fra fri fui fum fun gal gap gar gas gel gem gen geo ghe ghi gia gig gin gio gir git gol gon gor gra gri gro gru gua gui hai han hip hit hop ice ide ila ile ira ire isa ite iva lai lea lei leo lia lie lio loa lui lup mac mad mag mai mal man mar mas mat mel men mer mes mia mic mid mil mim min mio mir mis mob mod mol mon mor mos mot mua mur nei nel neo ner nib nip noc nod noi non nor not nov nua nub nuc nud num nuo nut oca ode odi off ola ole oli ora ore ori oro osa ose osi ota ove ovo pal pan par pas pat pel pen per pes pet pia pic pie pig pil pin pio pip pir pit pli poi pol pom pon pop por pot pro pub pug pul pus put qua qui quo rap ras rat rea ref rem rep res ret ria rid rif rig rim rio rip ris rit rob roc rod rog rom ros rot rub ruc rud rue rug rum run rus rut sac sag sai sal san sar sat sav sce sci sco sea sec sed sei sel sem sen ser set sia sic sil sim sin sir sit sla sle sli smo sna sne sni soa sob soc sod sog sol som son sop sor sot spa spe spi sta ste sti sua sub sud sue sug sui sul sum sun suo sup sur sus tab tac tag tai tal tam tan tap tar tas tat tav tea tec tel tem ten ter tes tia tic tie tig til tim tin tip tir tit tra tre tri tro tua tub tue tug tui tul tum tun tuo tur tut uda uff ula una une uni uno ura ure uri usa use usi uta uve vac vad vag vai val van var vas vea vec ved veg vel ven ver ves vet via vic vid vie vig vil vin vio vip vir vis vit voi vol von vor vot web zig zip zia zie zio
+const FALLBACK_WORDS = `a an bi bo ca ce ci co da de di do ed eh fa fe fi fo fu gi ho io la le li lo ma me mi mo mu ne no nu oh oi pa pe pi po pu re ri ro sa se si so su ta te ti to tu un va ve vi vo vu ace ahi aia ala ali ama ami ano api ara ari ave avo bar bel boa box bra bue bus cal can cap car che chi cin cio col con cop cor cos cot cri cro cru cui cup cur dal dam dan dar dei del dev dia dio dir dis doc dog dol dom don dop due duo eco ehi era ere ero eta eva fai fal fan far fas fat fax fed fel fem fen fer fie fig fil fin fio fir fis fit fix flu foc fog fon for fos fot fra fri fui fum fun gal gap gar gas gel gem gen geo ghe ghi gia gig gin gio gir git gol gon gor gra gri gro gru gua gui hai han hip hit hop ice ide ila ile ira ire isa ite iva lai lea lei leo lia lie lio loa lui lup mac mad mag mai mal man mar mas mat mel men mer mes mia mic mid mil mim min mio mir mis mob mod mol mon mor mos mot mua mur nei nel neo ner nib nip noc nod noi non nor not nov nua nub nuc nud num nuo nut oca ode odi off ola ole oli ora ore ori oro osa ose osi ota ove ovo pal pan par pas pat pel pen per pes pet pia pic pie pig pil pin pio pip pir pit pli poi pol pom pon pop por pot pro pub pug pul pus put qua qui quo rap ras rat rea ref rem rep res ret ria rid rif rig rim rio rip ris rit rob roc rod rog rom ros rot rub ruc rud rue rug rum run rus rut sac sag sai sal san sar sat sav sce sci sco sea sec sed sei sel sem sen ser set sia sic sil sim sin sir sit sla sle sli smo sna sne sni soa sob soc sod sog sol som son sop sor sot spa spe spi sta ste sti sua sub sud sue sug sui sul sum sun suo sup sur sus tab tac tag tai tal tam tan tap tar tas tat tav tea tec tel tem ten ter tes tia tic tie tig til tim tin tip tir tit tra tre tri tro tua tub tue tug tui tul tum tun tuo tur tut uda uff ula una une uni uno ura ure uri usa use usi uta uve vac vad vag vai val van var vas vea vec ved veg vel ven ver ves vet via vic vid vie vig vil vin vio vip vir vis vit voi vol von vor vot web zig zip zia zie zio
 acqua aglio albero alito alba alce alto alveo amaca amare amaro ambra amica amico amore ampio anche ancor andar anima anno ansia apice arco arma armi aroma asino asola aspro astro ateo atrio auto avere avido avvio azoto
 bacio bagno balla ballo banca barco bardo basso basta beato becco beffa beige bella belle belli bello birra bocca bocci bolla bolle bollo borsa bosco botte brace brama brand brave bravo brevi bruco bruma bruno buca buche buchi buco buio bulbo bullo buona buone buoni buono burro busta
 cacao caffe caldo calma calmo calvo cambio camion campo canna canta canto capra cardo carne carro carta casa case casi caso casto caval cava cave cavo cede cedro cella cenno cerca certo cervo cesto cetra cheto chiav chilo china cibo cicli cielo cigli cima cime cinto circo citro classe clima coda code codi cogli colpa colpe colpi colpo colse conch cono conti coppa coppi corea corno corpo corsa corso corte corti corto corvo cosa cose cosi costo cozza crede credi crema croce croci crudo cubo culla cuore cupo cura cure curvo
@@ -129,7 +127,7 @@ lago lama lame lampo lana lance landa largo lardo larva lasco lasso lastra lato 
 madre magia magico maglia magno magro mai maiale malaria malto mamma mancia mano mantello marcia mare margine marito marmo marrone maschera massa masso matita matrice mattina matto maturo medico medio mela melone membro memoria mente merito mese messaggio meta metodo metro mezzo mentre miele miglio migliore milione mille minestra minuto miracolo mistero misura mito mobile modo moglie molino molto momento monaco moneta montagna monte mostra motivo motore mucca mulino muro muschio musica muto
 nascere naso natura nave nebbia nemico nerbo nero nido niente nipote noce noia nome nonno nord normale nota notte novanta nove novembre nozze nube nucleo nulla numero nuoto
 oasi obbligo opera opinione oppure orario orco ordine orecchio orizzonte orologio orso ospedale ospite osso ostrica ottanta ottimo otto ottobre
-pace padella padre paese pagare pagina paglia palazzo palco palla pallido palma palude panca pane panico panna panorama pantalone papavero paradiso parete parola parte partita passaggio passare passo pasta pasto patata patto paura pausa pavimento pazienza pazzo peccato pecora pedale pelle penna pensiero pentola pepe pera pericolo periodo perla persona pesante pesca pesce peso pesto petto pezzo piacere piaga piano pianta pianura piatto piazza piccolo piede piega pila pino pinza pioggia piombo piscina pizza poesia pollo polvere pompa ponte popolo porco porto porta posa posta potente pranzo prato preda premere prendere prezzo prima principe problema processo profondo progetto promessa pronto proposito proprio prova pubblico pulce pulito punta punto quadro quale qualche quale qualcosa qualcuno quando quanto quarto quasi quattro quello questa questo
+pace padella padre paese pagare pagina paglia palazzo palco palla pallido palma palude panca pane panico panna panorama pantalone papavero paradiso parete parola parte partita passaggio passare passo pasta pasto patata patto paura pausa pavimento pazienza pazzo peccato pecora pedale pelle penna pensiero pentola pepe pera pericolo periodo perla persona pesante pesca pesce peso pesto petto pezzo piacere piaga piano pianta pianura piatto piazza piccolo piede piega pila pino pinza pioggia piombo piscina pizza poesia pollo polvere pompa ponte popolo porco porto porta posa posta potente pranzo prato preda premere prendere prezzo prima principe problema processo profondo progetto promessa pronto proposito proprio prova pubblico pulce pulito punta punto quadro quale qualche qualcosa qualcuno quando quanto quarto quasi quattro quello questa questo
 ragazzo raggio ragione rana rapa rapido raro rasa raso razione reale reame recare recente regalo regina regione regola relazione religione remo rendere repubblica ricerca ricco ricevere riconoscere ricordare ridere riempire riferimento riflettere rimanere riparare ripetere riposo riso rispondere risultato ritorno riunione riva rivista roccia romano rompere rondine rosa rosso rovere rovina rubare rumore russo
 sabato sacco sacerdote sacrificio sala salame saldo sale salire salute salvare sandalo sangue sano santo sapone sapore sarto sasso satellite sazio sbadiglio sbaglio sbarra sbucciare scacchi scadere scala scalare scalzo scambio scarpa scatola scavare scegliere scena scendere scherzo schiena schifo sci scia sciarpa scienza scimmia sciocco sciogliere scivolare scoglio scolorire scomparire scoperta scoprire scorza scrivere scuotere scuola scusa sdraiare secco secolo seconda secondo sedere sedia segale segnale segno seguire selva sembrare seme semplice sempre sensazione senso sentire senza sepolto sera sereno serie serio serpe serra servire servizio sessanta sesto seta sette settembre settimana settore severo sezione sicuro siepe sigaro silenzio simbolo sistema sito slitta smettere sofferenza soffiare soffitto soffrire soglia sogno solamente sole solito sollievo soltanto somma sonno sopra soprattutto sorpresa sorridere sorriso sorta sospiro sostenere sotto spada spago spalla sparare spazio specchio speciale spedire speranza spendere spesso spettacolo spiaggia spina spirito splendido sporco sporgere sposare spostare squadra squillo stabile staccare stadio stagione stagno stalla stampa stanza starnutire stato statua stazione stella stendere stento sterile sterzo stesso stile stima stinco stirpe stivale stomaco storia strada strato strazio stretto stringere striscia strofinare strumento studio stufa stupido stuzzicare subito succo sudare sudicio sugo sugoso suicidio sulla sullo suono superficie superare supporto supporre supremo susina svanire sveglio svenire svestire sviluppo svuotare
 tabacco tacco tacere tagliare talco talento tamburo tana tappeto tardi tasca tassa tastiera tavola tazza teatro tedesco tegola tela telefono televisione tema tempesta tempio tempo tenda tenere tennis tentare tenue tepore terapia termine terra terrazza terribile territorio terzo tesoro tessera testa testimone tetto tirare titolo toccare togliere tomba tonno tono topo torcia tordo tornare torneo toro torre torta toscano totale tovaglia traccia tradurre traffico tragedia tragitto tram trama tramonto tranquillo transito trappola trarre trattare trave treccia tremare treno triangolo tribunale triste tronco trovare trucco tubo tulipano tunica turbare turco turista turno tuta tutela tutore
@@ -166,11 +164,11 @@ async function saveDictionaryToStorage(words){
       const buf = await new Response(cs.readable).arrayBuffer();
       const b64 = arrayBufferToBase64(buf);
       localStorage.setItem(DICT_KEY, 'GZ:' + b64);
-      console.log('✓ Dizionario salvato (compresso) in localStorage:', b64.length, 'byte');
+      console.log('✓ Dizionario salvato (compresso):', b64.length, 'byte');
       return true;
     } else {
       localStorage.setItem(DICT_KEY, 'RAW:' + text);
-      console.log('✓ Dizionario salvato (non compresso) in localStorage');
+      console.log('✓ Dizionario salvato (non compresso)');
       return true;
     }
   }catch(e){
@@ -232,7 +230,7 @@ function fetchWithProgress(url, onProgress){
   return new Promise((resolve, reject)=>{
     const xhr = new XMLHttpRequest();
     xhr.open('GET', url, true);
-    xhr.timeout = 180000; // 3 minuti
+    xhr.timeout = 180000;
     xhr.onload = ()=>{
       if(xhr.status >= 200 && xhr.status < 300) resolve(xhr.responseText);
       else reject(new Error('HTTP ' + xhr.status));
@@ -304,7 +302,6 @@ function setupFilePicker(){
       DICT = new Set(words);
       updateDictionaryStatus();
       setStatus(`✓ Dizionario caricato dal file: ${DICT.size.toLocaleString('it-IT')} parole!`, 'ok');
-      console.log('✓ Dizionario dal file:', DICT.size, 'parole');
       const saved = await saveDictionaryToStorage(words);
       if(saved) setStatus(`✓ Dizionario salvato: ${DICT.size.toLocaleString('it-IT')} parole! Al prossimo avvio sarà già pronto.`, 'ok');
     }catch(err){
@@ -350,7 +347,7 @@ function buildPremiums(){
 const PREM = buildPremiums();
 
 let state = null;
-let online = {peer:null, conn:null, isHost:false, roomCode:null, connected:false};
+let online = {peer:null, conn:null, isHost:false, roomCode:null, connected:false, guestWaiting:false};
 
 function newBag(){
   const bag=[];
@@ -380,6 +377,7 @@ function newGame(mode, config){
     over: false, passCount: 0, firstMove: true
   };
   state.players.forEach(p=>{ p.rack = drawTiles(7); });
+  online.guestWaiting = false;
   render();
   setStatus(`Tocca a ${state.players[0].name}.`);
   document.querySelectorAll('#mode-bar button').forEach(b=>
@@ -594,6 +592,7 @@ function renderRack(){
     d.innerHTML=`${tile.letter}<span class="p">${tile.pts}</span>`;
     d.onclick=()=>{
       if(pl.ai) return;
+      if(online.guestWaiting) return;
       if(state.mode==='online' && !isMyTurnOnline()) return;
       if(idx !== state.current) return;
       if(pendingIdxs.has(i)) return;
@@ -635,10 +634,10 @@ function renderScores(){
 function updateButtons(){
   const isAI = state.players[state.current].ai;
   const isMyTurn = !isAI && (state.mode !== 'online' || isMyTurnOnline());
-  const canSubmit = state.pending.length>0 && isMyTurn;
+  const canSubmit = state.pending.length>0 && isMyTurn && !online.guestWaiting;
   document.getElementById('btn-submit').disabled = !canSubmit;
   ['btn-recall','btn-shuffle','btn-exchange','btn-swap','btn-pass'].forEach(id=>{
-    document.getElementById(id).disabled = !isMyTurn || isAI;
+    document.getElementById(id).disabled = !isMyTurn || isAI || online.guestWaiting;
   });
 }
 
@@ -656,6 +655,7 @@ function isMyTurnOnline(){
 
 function onCellClick(r,c){
   if(state.over) return;
+  if(online.guestWaiting) return;
   const isAI = state.players[state.current].ai;
   if(isAI) return;
   if(state.mode==='online' && !isMyTurnOnline()) return;
@@ -673,35 +673,47 @@ function onCellClick(r,c){
 
 document.getElementById('btn-submit').onclick = ()=>{
   if(state.pending.length===0) return;
+  if(online.guestWaiting) return;
   if(state.mode==='online' && !isMyTurnOnline()) return;
   if(state.mode==='online' && !online.isHost){
     const placements = state.pending.map(p=>({r:p.r, c:p.c, letter:p.tile.letter}));
     online.conn.send({type:'move', placements});
+    online.guestWaiting = true;
+    setStatus('Mossa inviata, attendo conferma...');
+    updateButtons();
     return;
   }
   const res = commitMove(state.pending);
   if(res.error){ setStatus(res.error, 'err'); return; }
   state.pending=[];
   render();
-  if(state.mode==='online') syncToGuest();
   endTurn();
 };
 
 document.getElementById('btn-recall').onclick = ()=>{
+  if(online.guestWaiting) return;
   if(state.pending.length===0) return;
   state.pending=[]; state.selected=null; render();
   setStatus('Lettere riprese in mano.');
 };
 
 document.getElementById('btn-shuffle').onclick = ()=>{
+  if(online.guestWaiting) return;
   const pl = state.players[state.current];
   for(let i=pl.rack.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pl.rack[i],pl.rack[j]]=[pl.rack[j],pl.rack[i]];}
   state.selected=null; renderRack();
 };
 
 document.getElementById('btn-pass').onclick = ()=>{
+  if(online.guestWaiting) return;
   if(state.pending.length>0){ setStatus('Riprendi prima le lettere piazzate.','err'); return; }
-  if(state.mode==='online' && !online.isHost){ online.conn.send({type:'pass'}); return; }
+  if(state.mode==='online' && !online.isHost){
+    online.conn.send({type:'pass'});
+    online.guestWaiting = true;
+    setStatus('Passaggio inviato...');
+    updateButtons();
+    return;
+  }
   state.passCount++;
   setStatus(`${state.players[state.current].name} passa il turno.`);
   if(state.passCount >= state.players.length * 2){ endGame('Partita terminata (passaggi consecutivi).'); return; }
@@ -709,7 +721,15 @@ document.getElementById('btn-pass').onclick = ()=>{
 };
 
 document.getElementById('btn-exchange').onclick = ()=>{
+  if(online.guestWaiting) return;
   if(state.pending.length>0){ setStatus('Riprendi prima le lettere piazzate.','err'); return; }
+  if(state.mode==='online' && !online.isHost){
+    online.conn.send({type:'exchange'});
+    online.guestWaiting = true;
+    setStatus('Richiesta di cambio inviata...');
+    updateButtons();
+    return;
+  }
   if(state.bag.length<3){ setStatus('Sacchetto troppo scarso per cambiare.','err'); return; }
   const pl = state.players[state.current];
   if(pl.rack.length===0) return;
@@ -719,13 +739,13 @@ document.getElementById('btn-exchange').onclick = ()=>{
   for(let i=state.bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[state.bag[i],state.bag[j]]=[state.bag[j],state.bag[i]];}
   pl.rack = newOnes;
   setStatus(`${pl.name} cambia ${n} lettere.`);
-  if(state.mode==='online') syncToGuest();
   endTurn();
 };
 
 document.getElementById('btn-swap').onclick = openSwapModal;
 
 function openSwapModal(){
+  if(online.guestWaiting) return;
   if(state.over) return;
   if(state.pending.length > 0){ setStatus('Riprendi prima le lettere piazzate.', 'err'); return; }
   const cur = state.players[state.current];
@@ -756,7 +776,11 @@ function openSwapModal(){
 
 function requestSwap(targetIdx){
   if(state.mode === 'online' && !online.isHost){
-    online.conn.send({type:'swap', target:targetIdx}); return;
+    online.conn.send({type:'swap', target:targetIdx});
+    online.guestWaiting = true;
+    setStatus('Richiesta di scambio inviata...');
+    updateButtons();
+    return;
   }
   performSwap(targetIdx);
 }
@@ -773,7 +797,6 @@ function performSwap(targetIdx){
   state.selected = null; state.pending = []; state.passCount = 0;
   setStatus(`${cur.name} ha scambiato la mano con ${target.name}.`);
   endTurn();
-  if(state.mode === 'online') syncToGuest();
 }
 
 function endTurn(){
@@ -784,6 +807,9 @@ function endTurn(){
   state.selected = null;
   render();
   setStatus(`Tocca a ${state.players[state.current].name}.`);
+  if(state.mode === 'online' && online.isHost){
+    syncToGuest();
+  }
   if(state.players[state.current].ai){ setTimeout(aiTurn, 600); }
 }
 
@@ -892,6 +918,7 @@ function genRoomCode(){
 function hostGame(){
   const code = genRoomCode();
   online.roomCode = code; online.isHost = true; online.connected = false;
+  online.guestWaiting = false;
   newGame('online', {players:[{name:'Tu',ai:false},{name:'Avversario',ai:false}]});
   document.getElementById('modal').classList.remove('hidden');
   document.getElementById('mbox').innerHTML = `
@@ -919,6 +946,7 @@ function hostGame(){
 
 function joinGame(code){
   online.roomCode = code; online.isHost = false; online.connected = false;
+  online.guestWaiting = false;
   newGame('online', {players:[{name:'Avversario',ai:false},{name:'Tu',ai:false}]});
   document.getElementById('modal').classList.remove('hidden');
   document.getElementById('mbox').innerHTML = `<h2>Connessione...</h2><p>Mi unisco alla stanza <b>${code}</b></p>`;
@@ -956,13 +984,19 @@ function syncToGuest(){
 
 function handleHostData(data){
   if(data.type==='move'){
-    if(state.current!==1) return;
+    if(state.current!==1){
+      online.conn.send({type:'error', message:'Non è il tuo turno.'});
+      return;
+    }
     const pl = state.players[1];
     const tempRack = [...pl.rack];
     const placements = [];
     for(const p of data.placements){
       const idx = tempRack.findIndex(t=>t.letter===p.letter);
-      if(idx<0){ return; }
+      if(idx<0){
+        online.conn.send({type:'error', message:'Lettera non disponibile.'});
+        return;
+      }
       placements.push({r:p.r, c:p.c, tile:tempRack[idx], rackIdx:pl.rack.indexOf(tempRack[idx])});
       tempRack.splice(idx,1);
     }
@@ -975,13 +1009,28 @@ function handleHostData(data){
     }
     state.pending=[]; render();
     setStatus(`Avversario: +${res.score} (${res.words.map(w=>w.word).join(', ')})`, 'ok');
-    endTurn(); syncToGuest();
+    endTurn();
   } else if(data.type==='pass'){
     if(state.current!==1) return;
     state.passCount++;
     setStatus('Avversario passa.');
     if(state.passCount >= state.players.length * 2){ endGame('Partita terminata.'); return; }
-    endTurn(); syncToGuest();
+    endTurn();
+  } else if(data.type==='exchange'){
+    if(state.current!==1) return;
+    if(state.bag.length<3){
+      online.conn.send({type:'error', message:'Sacchetto troppo scarso per cambiare.'});
+      return;
+    }
+    const pl = state.players[1];
+    if(pl.rack.length===0) return;
+    const n = pl.rack.length;
+    const newOnes = drawTiles(n);
+    state.bag.push(...pl.rack);
+    for(let i=state.bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[state.bag[i],state.bag[j]]=[state.bag[j],state.bag[i]];}
+    pl.rack = newOnes;
+    setStatus('Avversario cambia lettere.');
+    endTurn();
   } else if(data.type==='swap'){
     if(state.current!==1) return;
     if(data.target < 0 || data.target >= state.players.length) return;
@@ -991,6 +1040,7 @@ function handleHostData(data){
 
 function handleGuestData(data){
   if(data.type==='state'){
+    online.guestWaiting = false;
     state.board = data.board.map(row=>row.map(cell=>cell?{letter:cell.letter,pts:cell.pts}:null));
     state.players[0].score = data.scores[0];
     state.players[1].score = data.scores[1];
@@ -1000,13 +1050,16 @@ function handleGuestData(data){
     state.firstMove = data.firstMove;
     state.over = data.over;
     state.pending = [];
+    state.selected = null;
     render();
     if(data.over){ setStatus('Partita terminata.','ok'); }
     else if(state.current===1){ setStatus('Tocca a te!'); }
     else { setStatus('Tocca all\'avversario.'); }
     updateButtons();
   } else if(data.type==='error'){
+    online.guestWaiting = false;
     setStatus(data.message, 'err');
+    updateButtons();
   }
 }
 
@@ -1075,7 +1128,6 @@ window.addEventListener('load', async ()=>{
   setupFilePicker();
   disableControls();
 
-  // 1) Prova cache locale (istantaneo)
   const cached = await loadDictionaryFromStorage();
   if(cached){
     DICT = new Set(cached.map(normalizeWord));
@@ -1085,12 +1137,10 @@ window.addEventListener('load', async ()=>{
     return;
   }
 
-  // 2) Avvia subito con il fallback (gioco utilizzabile)
   loadFallbackDictionary();
   updateDictionaryStatus();
   finishBoot();
 
-  // 3) In background prova a scaricare il dizionario completo
   backgroundFetchDictionary();
 });
 </script>
