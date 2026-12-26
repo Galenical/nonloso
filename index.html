@@ -404,4 +404,516 @@ function renderRack(){
       if(pl.ai) return;
       if(state.mode==='online' && !isMyTurnOnline()) return;
       if(idx !== state.current) return;
-      if(p
+      if(pendingIdxs.has(i)) return;
+      state.selected = state.selected===i ? null : i;
+      renderRack();
+    };
+    el.appendChild(d);
+  });
+  for(let i=pl.rack.length;i<7;i++){
+    const d=document.createElement('div');
+    d.className='rtile dis';
+    el.appendChild(d);
+  }
+}
+
+function renderScores(){
+  const el=document.getElementById('scores');
+  el.innerHTML='';
+  let order;
+  if(state.mode === 'online'){
+    const myIdx = online.isHost ? 0 : 1;
+    order = [myIdx, 1 - myIdx];
+  } else {
+    order = state.players.map((_,i)=>i);
+  }
+  order.forEach(i=>{
+    const p=state.players[i];
+    const d=document.createElement('div');
+    d.className='score-row'+(i===state.current?' cur':'');
+    d.innerHTML=`<span>${p.name}${p.ai?' 🤖':''}</span><span>${p.score} pt</span>`;
+    el.appendChild(d);
+  });
+  const bagInfo=document.createElement('div');
+  bagInfo.style.cssText='font-size:.75rem;color:var(--dim);text-align:right;padding:4px 10px;';
+  bagInfo.textContent=`Sacchetto: ${state.bag.length} lettere`;
+  el.appendChild(bagInfo);
+}
+
+function updateButtons(){
+  const isAI = state.players[state.current].ai;
+  const isMyTurn = !isAI && (state.mode !== 'online' || isMyTurnOnline());
+  const canSubmit = state.pending.length>0 && isMyTurn;
+  document.getElementById('btn-submit').disabled = !canSubmit;
+  ['btn-recall','btn-shuffle','btn-exchange','btn-swap','btn-pass'].forEach(id=>{
+    document.getElementById(id).disabled = !isMyTurn || isAI;
+  });
+}
+
+function setStatus(msg, cls=''){
+  const el=document.getElementById('status');
+  el.textContent=msg;
+  el.className=cls;
+}
+
+function isMyTurnOnline(){
+  if(state.mode!=='online') return true;
+  if(!online.connected) return false;
+  return online.isHost ? state.current===0 : state.current===1;
+}
+
+function onCellClick(r,c){
+  if(state.over) return;
+  const isAI = state.players[state.current].ai;
+  if(isAI) return;
+  if(state.mode==='online' && !isMyTurnOnline()) return;
+  const idx = state.pending.findIndex(p=>p.r===r&&p.c===c);
+  if(idx>=0){
+    state.pending.splice(idx,1);
+    render(); return;
+  }
+  if(state.board[r][c]) return;
+  if(state.selected===null){ setStatus('Seleziona prima una lettera dalla mano.'); return; }
+  const pl = state.players[state.current];
+  if(state.pending.some(p=>p.rackIdx===state.selected)) return;
+  const tile = pl.rack[state.selected];
+  state.pending.push({r, c, tile, rackIdx:state.selected});
+  state.selected = null;
+  render();
+}
+
+document.getElementById('btn-submit').onclick = ()=>{
+  if(state.pending.length===0) return;
+  if(state.mode==='online' && !isMyTurnOnline()) return;
+  if(state.mode==='online' && !online.isHost){
+    const placements = state.pending.map(p=>({r:p.r, c:p.c, letter:p.tile.letter}));
+    online.conn.send({type:'move', placements});
+    return;
+  }
+  const res = commitMove(state.pending);
+  if(res.error){ setStatus(res.error, 'err'); return; }
+  state.pending=[];
+  render();
+  if(state.mode==='online') syncToGuest();
+  endTurn();
+};
+
+document.getElementById('btn-recall').onclick = ()=>{
+  if(state.pending.length===0) return;
+  state.pending=[];
+  state.selected=null;
+  render();
+  setStatus('Lettere riprese in mano.');
+};
+
+document.getElementById('btn-shuffle').onclick = ()=>{
+  const pl = state.players[state.current];
+  for(let i=pl.rack.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pl.rack[i],pl.rack[j]]=[pl.rack[j],pl.rack[i]];}
+  state.selected=null;
+  renderRack();
+};
+
+document.getElementById('btn-pass').onclick = ()=>{
+  if(state.pending.length>0){ setStatus('Riprendi prima le lettere piazzate.','err'); return; }
+  if(state.mode==='online' && !online.isHost){
+    online.conn.send({type:'pass'}); return;
+  }
+  state.passCount++;
+  setStatus(`${state.players[state.current].name} passa il turno.`);
+  if(state.passCount >= state.players.length * 2){ endGame('Partita terminata (passaggi consecutivi).'); return; }
+  endTurn();
+};
+
+document.getElementById('btn-exchange').onclick = ()=>{
+  if(state.pending.length>0){ setStatus('Riprendi prima le lettere piazzate.','err'); return; }
+  if(state.bag.length<3){ setStatus('Sacchetto troppo scarso per cambiare.','err'); return; }
+  const pl = state.players[state.current];
+  if(pl.rack.length===0) return;
+  const n = pl.rack.length;
+  const newOnes = drawTiles(n);
+  state.bag.push(...pl.rack);
+  for(let i=state.bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[state.bag[i],state.bag[j]]=[state.bag[j],state.bag[i]];}
+  pl.rack = newOnes;
+  setStatus(`${pl.name} cambia ${n} lettere.`);
+  if(state.mode==='online') syncToGuest();
+  endTurn();
+};
+
+document.getElementById('btn-swap').onclick = openSwapModal;
+
+function openSwapModal(){
+  if(state.over) return;
+  if(state.pending.length > 0){ setStatus('Riprendi prima le lettere piazzate.', 'err'); return; }
+  const cur = state.players[state.current];
+  if(cur.ai) return;
+  if(state.mode === 'online' && !isMyTurnOnline()) return;
+
+  const others = state.players
+    .map((p,i)=>({index:i, name:p.name, ai:p.ai, count:p.rack.length}))
+    .filter(p => p.index !== state.current);
+
+  if(others.length === 0) return;
+
+  const mbox = document.getElementById('mbox');
+  mbox.innerHTML = `
+    <h2>Scambia la mano</h2>
+    <p>Scambia tutte le tue ${cur.rack.length} lettere con quelle di:</p>
+    <div id="swap-options"></div>
+    <button onclick="closeModal()" style="background:#444;width:100%;margin-top:8px">Annulla</button>
+  `;
+  const opts = document.getElementById('swap-options');
+  others.forEach(o=>{
+    const b = document.createElement('button');
+    b.textContent = o.name + (o.ai ? ' 🤖' : '') + ` (${o.count} lettere)`;
+    b.style.cssText = 'width:100%;margin:4px 0;background:var(--pl);color:var(--text)';
+    if(o.count === 0){ b.disabled = true; b.style.opacity = '.4'; }
+    b.onclick = ()=>{ closeModal(); requestSwap(o.index); };
+    opts.appendChild(b);
+  });
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+function requestSwap(targetIdx){
+  if(state.mode === 'online' && !online.isHost){
+    online.conn.send({type:'swap', target:targetIdx});
+    return;
+  }
+  performSwap(targetIdx);
+}
+
+function performSwap(targetIdx){
+  if(targetIdx === state.current) return;
+  if(targetIdx < 0 || targetIdx >= state.players.length) return;
+  const cur = state.players[state.current];
+  const target = state.players[targetIdx];
+  if(target.rack.length === 0){ setStatus('Il giocatore scelto non ha lettere.','err'); return; }
+  const temp = cur.rack;
+  cur.rack = target.rack;
+  target.rack = temp;
+  state.selected = null;
+  state.pending = [];
+  state.passCount = 0;
+  setStatus(`${cur.name} ha scambiato la mano con ${target.name}.`);
+  endTurn();
+  if(state.mode === 'online') syncToGuest();
+}
+
+function endTurn(){
+  if(state.over) return;
+  const pl = state.players[state.current];
+  if(pl.rack.length===0 && state.bag.length===0){
+    endGame(`${pl.name} ha esaurito le lettere!`);
+    return;
+  }
+  state.current = (state.current + 1) % state.players.length;
+  state.selected = null;
+  render();
+  setStatus(`Tocca a ${state.players[state.current].name}.`);
+  if(state.players[state.current].ai){
+    setTimeout(aiTurn, 600);
+  }
+}
+
+function endGame(reason){
+  state.over = true;
+  state.players.forEach(p=>{
+    const remaining = p.rack.reduce((s,t)=>s+t.pts,0);
+    p.score -= remaining;
+  });
+  let best = state.players[0];
+  state.players.forEach(p=>{ if(p.score > best.score) best = p; });
+  const tied = state.players.filter(p=>p.score===best.score);
+  let msg = reason + ' ';
+  if(tied.length === 1) msg += `Vince ${best.name} (${best.score} pt)!`;
+  else msg += `Pareggio tra ${tied.map(p=>p.name).join(' e ')} (${best.score} pt)!`;
+  setStatus(msg, 'ok');
+  render();
+  if(state.mode === 'online') syncToGuest();
+}
+
+function getAnchorCells(){
+  const cells=[];
+  if(state.firstMove){ cells.push({r:7,c:7}); return cells; }
+  for(let r=0;r<15;r++) for(let c=0;c<15;c++){
+    if(state.board[r][c]) continue;
+    if(hasNeighborOnBoard(state.board, r, c)) cells.push({r,c});
+  }
+  return cells;
+}
+
+function aiTurn(){
+  if(state.over) return;
+  setStatus('Computer sta pensando...');
+  setTimeout(()=>{
+    const move = findAIMove();
+    if(!move){
+      state.passCount++;
+      setStatus('Computer passa il turno.');
+      if(state.passCount >= state.players.length * 2){ endGame('Partita terminata.'); return; }
+      state.current = (state.current + 1) % state.players.length;
+      render();
+      setStatus(`Tocca a ${state.players[state.current].name}.`);
+      if(state.players[state.current].ai) setTimeout(aiTurn, 600);
+      return;
+    }
+    const pl = state.players[state.current];
+    const placements = move.placements.map(p=>({r:p.r, c:p.c, tile:pl.rack[p.rackIdx], rackIdx:p.rackIdx}));
+    const res = commitMove(placements);
+    if(res.error){
+      state.current = (state.current + 1) % state.players.length;
+      render();
+      return;
+    }
+    state.pending=[];
+    render();
+    setStatus(`Computer: +${res.score} punti (${res.words.map(w=>w.word).join(', ')})`, 'ok');
+    endTurn();
+  }, 250);
+}
+
+function findAIMove(){
+  const pl = state.players[state.current];
+  const rack = pl.rack;
+  if(rack.length===0) return null;
+  const anchors = getAnchorCells();
+  const candidates = [];
+  const MAX_CANDIDATES = 800;
+
+  for(const {r,c} of anchors){
+    for(let ri=0; ri<rack.length; ri++){
+      if(candidates.length>=MAX_CANDIDATES) break;
+      const placements = [{r, c, tile:rack[ri], rackIdx:ri}];
+      const res = validateMove(placements.map(p=>({r:p.r,c:p.c,tile:p.tile})));
+      if(res.score!==undefined){
+        candidates.push({placements, score:res.score});
+      }
+    }
+  }
+  if(candidates.length < 250){
+    for(const {r,c} of anchors){
+      if(state.board[r][c]) continue;
+      for(let i=0;i<rack.length;i++){
+        for(let j=0;j<rack.length;j++){
+          if(i===j) continue;
+          if(candidates.length>=MAX_CANDIDATES) break;
+          for(const dir of ['H','V']){
+            const r2 = r + (dir==='V'?1:0);
+            const c2 = c + (dir==='H'?1:0);
+            if(r2>=15||c2>=15) continue;
+            if(state.board[r2][c2]) continue;
+            const placements=[
+              {r, c, tile:rack[i], rackIdx:i},
+              {r:r2, c:c2, tile:rack[j], rackIdx:j}
+            ];
+            const res = validateMove(placements.map(p=>({r:p.r,c:p.c,tile:p.tile})));
+            if(res.score!==undefined){
+              candidates.push({placements, score:res.score});
+            }
+          }
+        }
+      }
+    }
+  }
+  if(candidates.length===0) return null;
+  candidates.sort((a,b)=>b.score-a.score);
+  return candidates[0];
+}
+
+function genRoomCode(){
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s='';
+  for(let i=0;i<5;i++) s+=chars[Math.floor(Math.random()*chars.length)];
+  return s;
+}
+
+function hostGame(){
+  const code = genRoomCode();
+  online.roomCode = code;
+  online.isHost = true;
+  online.connected = false;
+  newGame('online', {players:[{name:'Tu',ai:false},{name:'Avversario',ai:false}]});
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('mbox').innerHTML = `
+    <h2>Partita online creata</h2>
+    <p>Condividi questo link con il tuo avversario:</p>
+    <p style="font-size:.75rem;word-break:break-all;background:var(--bg);padding:8px;border-radius:6px">${location.origin}${location.pathname}?room=${code}</p>
+    <p style="margin-top:12px">Oppure comunica il codice:</p>
+    <div class="code">${code}</div>
+    <p>In attesa dell'avversario<span id="dots">.</span></p>
+    <button onclick="closeModal()">Chiudi</button>
+  `;
+  const peer = new Peer('family-scrabble-'+code, {debug:0});
+  online.peer = peer;
+  peer.on('open', ()=>{ setStatus('In attesa che l\'avversario si unisca...'); });
+  peer.on('connection', (conn)=>{
+    online.conn = conn;
+    online.connected = true;
+    document.getElementById('modal').classList.add('hidden');
+    setStatus('Avversario connesso! Tocca a te.', 'ok');
+    conn.on('data', handleHostData);
+    conn.on('close', ()=>{ setStatus('Avversario disconnesso.','err'); });
+    syncToGuest();
+    render();
+  });
+  peer.on('error', (err)=>{ setStatus('Errore connessione: '+err.type, 'err'); });
+}
+
+function joinGame(code){
+  online.roomCode = code;
+  online.isHost = false;
+  online.connected = false;
+  newGame('online', {players:[{name:'Avversario',ai:false},{name:'Tu',ai:false}]});
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('mbox').innerHTML = `<h2>Connessione...</h2><p>Mi unisco alla stanza <b>${code}</b></p>`;
+  const peer = new Peer({debug:0});
+  online.peer = peer;
+  peer.on('open', ()=>{
+    const conn = peer.connect('family-scrabble-'+code, {reliable:true});
+    online.conn = conn;
+    conn.on('open', ()=>{
+      online.connected = true;
+      document.getElementById('modal').classList.add('hidden');
+      setStatus('Connesso! In attesa dell\'avversario...');
+      conn.on('data', handleGuestData);
+      conn.on('close', ()=>{ setStatus('Connessione chiusa.','err'); });
+    });
+    conn.on('error', ()=>{ setStatus('Errore connessione.','err'); });
+  });
+  peer.on('error', (err)=>{ setStatus('Errore: '+err.type,'err'); closeModal(); });
+}
+
+function syncToGuest(){
+  if(!online.conn || !online.connected) return;
+  if(!online.isHost) return;
+  const board = state.board.map(row=>row.map(cell=>cell?{letter:cell.letter,pts:cell.pts}:null));
+  online.conn.send({
+    type:'state',
+    board,
+    scores: state.players.map(p=>p.score),
+    current: state.current,
+    guestRack: state.players[1].rack,
+    bagCount: state.bag.length,
+    firstMove: state.firstMove,
+    over: state.over
+  });
+}
+
+function handleHostData(data){
+  if(data.type==='move'){
+    if(state.current!==1) return;
+    const pl = state.players[1];
+    const tempRack = [...pl.rack];
+    const placements = [];
+    for(const p of data.placements){
+      const idx = tempRack.findIndex(t=>t.letter===p.letter);
+      if(idx<0){ return; }
+      placements.push({r:p.r, c:p.c, tile:tempRack[idx], rackIdx:pl.rack.indexOf(tempRack[idx])});
+      tempRack.splice(idx,1);
+    }
+    state.pending = placements;
+    const res = commitMove(placements);
+    if(res.error){
+      state.pending=[];
+      online.conn.send({type:'error', message:res.error});
+      render();
+      return;
+    }
+    state.pending=[];
+    render();
+    setStatus(`Avversario: +${res.score} (${res.words.map(w=>w.word).join(', ')})`, 'ok');
+    endTurn();
+    syncToGuest();
+  } else if(data.type==='pass'){
+    if(state.current!==1) return;
+    state.passCount++;
+    setStatus('Avversario passa.');
+    if(state.passCount >= state.players.length * 2){ endGame('Partita terminata.'); return; }
+    endTurn();
+    syncToGuest();
+  } else if(data.type==='swap'){
+    if(state.current!==1) return;
+    if(data.target < 0 || data.target >= state.players.length) return;
+    performSwap(data.target);
+  }
+}
+
+function handleGuestData(data){
+  if(data.type==='state'){
+    state.board = data.board.map(row=>row.map(cell=>cell?{letter:cell.letter,pts:cell.pts}:null));
+    state.players[0].score = data.scores[0];
+    state.players[1].score = data.scores[1];
+    state.current = data.current;
+    state.players[1].rack = data.guestRack;
+    state.bag = new Array(data.bagCount).fill({letter:'?',pts:0});
+    state.firstMove = data.firstMove;
+    state.over = data.over;
+    state.pending = [];
+    render();
+    if(data.over){ setStatus('Partita terminata.','ok'); }
+    else if(state.current===1){ setStatus('Tocca a te!'); }
+    else { setStatus('Tocca all\'avversario.'); }
+    updateButtons();
+  } else if(data.type==='error'){
+    setStatus(data.message, 'err');
+  }
+}
+
+function closeModal(){ document.getElementById('modal').classList.add('hidden'); }
+
+document.querySelectorAll('#mode-bar button').forEach(btn=>{
+  btn.onclick = ()=>{
+    const m = btn.dataset.m;
+    closeModal();
+    if(m === 'ai'){
+      const n = parseInt(document.getElementById('player-count').value);
+      const players = [{name:'Tu', ai:false}];
+      for(let i=1;i<n;i++) players.push({name:`Computer ${i}`, ai:true});
+      newGame('ai', {players});
+    } else if(m === 'local'){
+      const n = parseInt(document.getElementById('player-count').value);
+      const players = [];
+      for(let i=0;i<n;i++) players.push({name:`Giocatore ${i+1}`, ai:false});
+      newGame('local', {players});
+    } else if(m === 'host'){
+      hostGame();
+    } else if(m === 'join'){
+      showJoinModal();
+    }
+  };
+});
+
+function showJoinModal(){
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('mbox').innerHTML = `
+    <h2>Unisciti a una partita</h2>
+    <p>Inserisci il codice stanza:</p>
+    <input id="join-code" maxlength="5" placeholder="ABCDE" autocomplete="off">
+    <button onclick="doJoin()">Unisciti</button>
+    <button onclick="closeModal()" style="background:#444">Annulla</button>
+  `;
+  document.getElementById('join-code').focus();
+}
+
+function doJoin(){
+  const code = document.getElementById('join-code').value.trim().toUpperCase();
+  if(code.length < 4) return;
+  joinGame(code);
+}
+
+document.querySelectorAll('#mode-bar button, #mode-bar select').forEach(el=>el.disabled = true);
+
+window.addEventListener('load', async ()=>{
+  setStatus('Caricamento dizionario (potrebbe richiedere qualche secondo)...');
+  await loadDictionary();
+  document.querySelectorAll('#mode-bar button, #mode-bar select').forEach(el=>el.disabled = false);
+  newGame('ai');
+  const params = new URLSearchParams(location.search);
+  const room = params.get('room');
+  if(room){
+    showJoinModal();
+    document.getElementById('join-code').value = room.toUpperCase();
+  }
+});
+</script>
+</body>
+</html>
