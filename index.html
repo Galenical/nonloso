@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
-<title>nonsogame</title>
+<title>NONSOGAME</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="nonsogame">
+<meta name="apple-mobile-web-app-title" content="NONSOGAME">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1a1a2e">
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
@@ -16,9 +16,9 @@
 html{height:100%}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.4;display:flex;flex-direction:column;height:var(--vh,100vh);overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none}
 
-/* ===== HEADER — titolo "nonsogame" + pulsanti in maiuscolo ===== */
+/* ===== HEADER — titolo NONSOGAME in maiuscolo non corsivo ===== */
 header{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--pl)}
-header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--accent);font-style:italic;text-shadow:0 0 12px rgba(233,69,96,.4);flex:0 0 auto;text-transform:none}
+header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--accent);text-shadow:0 0 12px rgba(233,69,96,.4);flex:0 0 auto;text-transform:uppercase;font-style:normal}
 #mode-bar{display:flex;flex-wrap:wrap;gap:5px;flex:1 1 auto;min-width:0;justify-content:center}
 #mode-bar button,#mode-bar select{flex:0 0 auto;background:var(--pl);color:var(--text);border:1px solid transparent;padding:7px 11px;border-radius:6px;font-size:.84rem;cursor:pointer;transition:.15s;font-family:inherit;font-weight:600}
 #mode-bar button{text-transform:uppercase;letter-spacing:.5px}
@@ -185,7 +185,7 @@ header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--acc
 </head>
 <body>
 <header>
-  <h1>nonsogame</h1>
+  <h1>NONSOGAME</h1>
   <div id="mode-bar">
     <select id="player-count" title="Numero di giocatori">
       <option value="2">2 giocatori</option>
@@ -238,49 +238,80 @@ header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--acc
 // ===== PWA MANIFEST =====
 (function setupManifest(){
   try{
-    const manifest = {name:'nonsogame',short_name:'nonsogame',description:'Gioco di parole italiano',start_url:location.origin+location.pathname,display:'fullscreen',display_override:['fullscreen','standalone','minimal-ui'],background_color:'#0f0f1a',theme_color:'#1a1a2e',orientation:'portrait'};
+    const manifest = {name:'NONSOGAME',short_name:'NONSOGAME',description:'Gioco di parole italiano',start_url:location.origin+location.pathname,display:'fullscreen',display_override:['fullscreen','standalone','minimal-ui'],background_color:'#0f0f1a',theme_color:'#1a1a2e',orientation:'portrait'};
     const url='data:application/json,'+encodeURIComponent(JSON.stringify(manifest));
     const link=document.createElement('link');link.rel='manifest';link.href=url;document.head.appendChild(link);
   }catch(e){}
 })();
 
-// ===== FULLSCREEN (fix: retry finché non riesce) =====
-function isFullscreen(){return !!(document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement||document.msFullscreenElement);}
+// ===== FULLSCREEN (fix: no doppio trigger, no falso errore) =====
+let fullscreenPending = false;
+
+function isFullscreen(){
+  return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+}
+function fullscreenSupported(){
+  const el = document.documentElement;
+  return !!(el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen || el.mozRequestFullScreen || el.msRequestFullscreen);
+}
 function enterFullscreen(){
-  const el=document.documentElement;
-  const req=el.requestFullscreen||el.webkitRequestFullscreen||el.webkitRequestFullScreen||el.mozRequestFullScreen||el.msRequestFullscreen;
-  if(!req)return Promise.reject('unsupported');
-  try{return Promise.resolve(req.call(el));}catch(e){return Promise.reject(e);}
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+  if(!req) return Promise.reject(new Error('unsupported'));
+  try{ return Promise.resolve(req.call(el)); }catch(e){ return Promise.reject(e); }
 }
 function exitFullscreen(){
-  const ex=document.exitFullscreen||document.webkitExitFullscreen||document.webkitCancelFullScreen||document.mozCancelFullScreen||document.msExitFullscreen;
-  if(!ex)return;
-  try{Promise.resolve(ex.call(document)).catch(()=>{});}catch(e){}
+  const ex = document.exitFullscreen || document.webkitExitFullscreen || document.webkitCancelFullScreen || document.mozCancelFullScreen || document.msExitFullscreen;
+  if(!ex) return;
+  try{ Promise.resolve(ex.call(document)).catch(()=>{}); }catch(e){}
 }
 function updateFullscreenButton(){
-  const btn=document.getElementById('btn-fs');
-  if(!btn)return;
-  const fs=isFullscreen();
-  btn.classList.toggle('fs-active',fs);
-  btn.title=fs?'Esci da schermo intero':'Schermo intero';
-  btn.textContent=fs?'⤓':'⛶';
+  const btn = document.getElementById('btn-fs');
+  if(!btn) return;
+  const fs = isFullscreen();
+  btn.classList.toggle('fs-active', fs);
+  btn.title = fs ? 'Esci da schermo intero' : 'Schermo intero';
+  btn.textContent = fs ? '⤓' : '⛶';
 }
-function tryAutoFullscreen(){
-  if(isFullscreen())return;
-  enterFullscreen().catch(()=>{ /* riprova al prossimo gesto */ });
+function attemptFullscreen(){
+  if(fullscreenPending || isFullscreen()) return Promise.resolve();
+  fullscreenPending = true;
+  const safety = setTimeout(()=>{ fullscreenPending = false; }, 1500);
+  return enterFullscreen()
+    .catch(()=>{})
+    .finally(()=>{
+      clearTimeout(safety);
+      fullscreenPending = false;
+    });
 }
-document.addEventListener('click',tryAutoFullscreen,{capture:true,passive:true});
-document.getElementById('btn-fs').onclick=(e)=>{
+function tryAutoFullscreen(e){
+  if(e && e.target && e.target.closest && e.target.closest('#btn-fs')) return;
+  attemptFullscreen();
+}
+
+document.addEventListener('click', tryAutoFullscreen, {capture: true, passive: true});
+
+document.getElementById('btn-fs').onclick = (e) => {
   e.stopPropagation();
-  if(isFullscreen())exitFullscreen();
-  else enterFullscreen().catch(()=>setStatus('Schermo intero non disponibile','err'));
+  if(fullscreenPending) return;
+  if(isFullscreen()){
+    exitFullscreen();
+  } else {
+    if(!fullscreenSupported()){
+      setStatus('Schermo intero non supportato su questo browser','err');
+      return;
+    }
+    attemptFullscreen();
+  }
 };
+
 ['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange'].forEach(ev=>{
-  document.addEventListener(ev,()=>{
+  document.addEventListener(ev, ()=>{
+    fullscreenPending = false;
     updateFullscreenButton();
-    if(typeof setVH==='function')setVH();
-    lastBoardSize=0;
-    if(typeof scheduleFit==='function')scheduleFit();
+    if(typeof setVH === 'function') setVH();
+    if(typeof lastBoardSize !== 'undefined') lastBoardSize = 0;
+    if(typeof scheduleFit === 'function') scheduleFit();
   });
 });
 
