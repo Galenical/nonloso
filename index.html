@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <title>Nonloso Scarabeo</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Scarabeo">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a1a2e">
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -18,7 +23,7 @@ body{
   background:var(--bg);color:var(--text);line-height:1.4;
   display:flex;flex-direction:column;height:var(--vh,100vh);overflow:hidden;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  user-select:none;
+  user-select:none;-webkit-user-select:none;
 }
 header{
   flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;
@@ -34,6 +39,8 @@ header h1{font-size:1rem;font-weight:700;letter-spacing:2px;color:var(--accent);
 }
 #mode-bar button:hover,#mode-bar button.active{background:var(--accent);color:#fff}
 #mode-bar button:disabled,#mode-bar select:disabled{opacity:.4;cursor:not-allowed}
+#btn-fs{font-size:.95rem;padding:5px 10px;line-height:1;letter-spacing:0}
+#btn-fs.fs-active{background:var(--accent);color:#fff}
 
 #score-bar{
   flex:0 0 auto;display:flex;gap:4px;padding:4px 6px;
@@ -269,6 +276,7 @@ header h1{font-size:1rem;font-weight:700;letter-spacing:2px;color:var(--accent);
   header h1{display:none}
   #mode-bar{justify-content:center}
   #mode-bar button,#mode-bar select{padding:5px 8px;font-size:.72rem}
+  #btn-fs{font-size:.88rem;padding:4px 9px}
   #score-bar{padding:3px 5px;gap:3px;min-height:30px}
   .score-pill{padding:4px 6px;font-size:.72rem}
   .score-pill .pill-score{font-size:.82rem}
@@ -325,6 +333,7 @@ header h1{font-size:1rem;font-weight:700;letter-spacing:2px;color:var(--accent);
     <button data-m="local">Locale</button>
     <button data-m="host">Crea Online</button>
     <button data-m="join">Unisciti</button>
+    <button id="btn-fs" title="Schermo intero">⛶</button>
   </div>
 </header>
 <div id="score-bar"></div>
@@ -357,6 +366,77 @@ header h1{font-size:1rem;font-weight:700;letter-spacing:2px;color:var(--accent);
 <div id="modal" class="hidden"><div class="mbox" id="mbox"></div></div>
 
 <script>
+// ===== PWA MANIFEST =====
+(function setupManifest(){
+  try{
+    const manifest = {
+      name: 'Nonloso Scarabeo',
+      short_name: 'Scarabeo',
+      description: 'Gioco di parole italiano',
+      start_url: location.origin + location.pathname,
+      display: 'fullscreen',
+      display_override: ['fullscreen','standalone','minimal-ui'],
+      background_color: '#0f0f1a',
+      theme_color: '#1a1a2e',
+      orientation: 'portrait'
+    };
+    const url = 'data:application/json,' + encodeURIComponent(JSON.stringify(manifest));
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = url;
+    document.head.appendChild(link);
+  }catch(e){ console.warn('Manifest non creato:', e); }
+})();
+
+// ===== FULLSCREEN =====
+function isFullscreen(){
+  return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+}
+function enterFullscreen(){
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+  if(!req) return Promise.reject('Fullscreen non supportato');
+  try{ return Promise.resolve(req.call(el)); }catch(e){ return Promise.reject(e); }
+}
+function exitFullscreen(){
+  const ex = document.exitFullscreen || document.webkitExitFullscreen || document.webkitCancelFullScreen || document.mozCancelFullScreen || document.msExitFullscreen;
+  if(!ex) return;
+  try{ Promise.resolve(ex.call(document)).catch(()=>{}); }catch(e){}
+}
+function updateFullscreenButton(){
+  const btn = document.getElementById('btn-fs');
+  if(!btn) return;
+  const fs = isFullscreen();
+  btn.classList.toggle('fs-active', fs);
+  btn.title = fs ? 'Esci da schermo intero' : 'Schermo intero';
+  btn.textContent = fs ? '⤓' : '⛶';
+}
+let fullscreenTried = false;
+function tryAutoFullscreen(){
+  if(fullscreenTried) return;
+  fullscreenTried = true;
+  if(!isFullscreen()){
+    enterFullscreen().catch(err => { console.log('Auto-fullscreen rifiutato:', err); });
+  }
+}
+document.addEventListener('pointerdown', tryAutoFullscreen, {capture: true, passive: true});
+document.addEventListener('click', tryAutoFullscreen, {capture: true, passive: true});
+document.addEventListener('touchstart', tryAutoFullscreen, {capture: true, passive: true});
+document.getElementById('btn-fs').onclick = (e)=>{
+  e.stopPropagation();
+  if(isFullscreen()) exitFullscreen();
+  else enterFullscreen().catch(err => setStatus('Schermo intero non disponibile','err'));
+};
+['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange'].forEach(ev=>{
+  document.addEventListener(ev, ()=>{
+    updateFullscreenButton();
+    if(typeof setVH === 'function') setVH();
+    lastBoardSize = 0;
+    if(typeof scheduleFit === 'function') scheduleFit();
+  });
+});
+
+// ===== VIEWPORT =====
 function setVH(){ document.documentElement.style.setProperty('--vh', window.innerHeight + 'px'); }
 setVH();
 
@@ -395,7 +475,6 @@ function fitBoard(){
 function scheduleFit(){ requestAnimationFrame(fitBoard); }
 window.addEventListener('resize', ()=>{ setVH(); lastBoardSize = 0; scheduleFit(); });
 window.addEventListener('orientationchange', ()=>{ setTimeout(()=>{ setVH(); lastBoardSize = 0; scheduleFit(); }, 200); });
-
 function observeBoardWrap(){
   const wrap = document.getElementById('board-wrap');
   if(!wrap) return;
@@ -412,6 +491,7 @@ function observeBoardWrap(){
   }
 }
 
+// ===== DIZIONARIO =====
 let DICT = new Set();
 const DICT_KEY = 'nonlosoScarabeoDict_v1';
 const DICT_KEY_OLD = 'familyScrabbleDict_v1';
@@ -1752,6 +1832,7 @@ function handleGuestData(data){
 function closeModal(){ document.getElementById('modal').classList.add('hidden'); }
 
 document.querySelectorAll('#mode-bar button').forEach(btn=>{
+  if(btn.id === 'btn-fs') return;
   btn.onclick = ()=>{
     const m = btn.dataset.m;
     closeModal();
@@ -1834,6 +1915,7 @@ function finishBoot(){
   checkRoomParam();
   observeBoardWrap();
   scheduleFit();
+  updateFullscreenButton();
 }
 
 window.addEventListener('load', async ()=>{
