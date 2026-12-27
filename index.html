@@ -3,57 +3,34 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
-<title>Nonloso Scarabeo</title>
+<title>nonsogame</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Scarabeo">
+<meta name="apple-mobile-web-app-title" content="nonsogame">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1a1a2e">
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{
-  --bg:#0f0f1a;--panel:#1a1a2e;--pl:#252540;--accent:#e94560;
-  --tile:#f0e0c0;--tb:#c9a876;--bbg:#1e4d3a;--bc:#2d6a4f;--bl:#40916c;
-  --text:#e0e0e0;--dim:#888;--ok:#4caf50;--no:#e53935;
-}
+:root{--bg:#0f0f1a;--panel:#1a1a2e;--pl:#252540;--accent:#e94560;--tile:#f0e0c0;--tb:#c9a876;--bbg:#1e4d3a;--bc:#2d6a4f;--bl:#40916c;--text:#e0e0e0;--dim:#888;--ok:#4caf50;--no:#e53935}
 html{height:100%}
-body{
-  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
-  background:var(--bg);color:var(--text);line-height:1.4;
-  display:flex;flex-direction:column;height:var(--vh,100vh);overflow:hidden;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  user-select:none;-webkit-user-select:none;
-}
-header{
-  flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;
-  gap:4px 8px;padding:5px 8px;background:var(--panel);
-  border-bottom:1px solid var(--pl);
-}
-header h1{font-size:1rem;font-weight:700;letter-spacing:2px;color:var(--accent);flex:0 0 auto}
-#mode-bar{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto;min-width:0;justify-content:center}
-#mode-bar button,#mode-bar select{
-  flex:0 0 auto;background:var(--pl);color:var(--text);
-  border:1px solid transparent;padding:6px 10px;border-radius:6px;
-  font-size:.78rem;cursor:pointer;transition:.15s;font-family:inherit;
-}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.4;display:flex;flex-direction:column;height:var(--vh,100vh);overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none}
+
+/* ===== HEADER — titolo "nonsogame" + pulsanti in maiuscolo ===== */
+header{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--pl)}
+header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--accent);font-style:italic;text-shadow:0 0 12px rgba(233,69,96,.4);flex:0 0 auto;text-transform:none}
+#mode-bar{display:flex;flex-wrap:wrap;gap:5px;flex:1 1 auto;min-width:0;justify-content:center}
+#mode-bar button,#mode-bar select{flex:0 0 auto;background:var(--pl);color:var(--text);border:1px solid transparent;padding:7px 11px;border-radius:6px;font-size:.84rem;cursor:pointer;transition:.15s;font-family:inherit;font-weight:600}
+#mode-bar button{text-transform:uppercase;letter-spacing:.5px}
 #mode-bar button:hover,#mode-bar button.active{background:var(--accent);color:#fff}
 #mode-bar button:disabled,#mode-bar select:disabled{opacity:.4;cursor:not-allowed}
-#btn-fs{font-size:.95rem;padding:5px 10px;line-height:1;letter-spacing:0}
+#mode-bar #btn-fs{font-size:1.05rem;padding:6px 11px;line-height:1;letter-spacing:0;text-transform:none;font-weight:600}
 #btn-fs.fs-active{background:var(--accent);color:#fff}
 
-#score-bar{
-  flex:0 0 auto;display:flex;gap:4px;padding:4px 6px;
-  background:var(--panel);border-bottom:1px solid var(--pl);
-  min-height:34px;align-items:center;
-}
+/* ===== SCORE BAR ===== */
+#score-bar{flex:0 0 auto;display:flex;gap:4px;padding:4px 6px;background:var(--panel);border-bottom:1px solid var(--pl);min-height:34px;align-items:center}
 #score-bar:empty{min-height:0;padding:0;border-bottom:none}
-.score-pill{
-  flex:1 1 0;min-width:0;display:flex;align-items:center;gap:4px;
-  padding:5px 8px;border-radius:6px;background:var(--bg);
-  font-size:.78rem;white-space:nowrap;overflow:hidden;
-  transition:background .15s,box-shadow .3s,transform .3s;
-}
+.score-pill{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:4px;padding:5px 8px;border-radius:6px;background:var(--bg);font-size:.78rem;white-space:nowrap;overflow:hidden;transition:background .15s,box-shadow .3s,transform .3s}
 .score-pill.cur{background:var(--accent);color:#fff;font-weight:700}
 .score-pill .pill-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:0 1 auto}
 .score-pill .pill-spacer{flex:1 1 auto;min-width:2px}
@@ -64,86 +41,42 @@ header h1{font-size:1rem;font-weight:700;letter-spacing:2px;color:var(--accent);
 .score-pill.cur .pill-timer.low{color:#ffe0e0}
 .score-pill .pill-timer.critical{color:#ff6b6b;font-weight:800}
 .score-pill.cur .pill-timer.critical{color:#fff}
-
-@keyframes diceRoll{
-  0%,100%{transform:translateY(0) rotate(0deg);box-shadow:none}
-  25%{transform:translateY(-3px) rotate(-3deg);box-shadow:0 4px 12px rgba(255,167,38,.7)}
-  75%{transform:translateY(-3px) rotate(3deg);box-shadow:0 4px 12px rgba(255,167,38,.7)}
-}
-.score-pill.dice-roll{
-  animation:diceRoll .35s ease-in-out 4;
-  box-shadow:0 0 14px rgba(255,167,38,.8);
-  border:2px solid #ffa726;
-}
+@keyframes diceRoll{0%,100%{transform:translateY(0) rotate(0deg);box-shadow:none}25%{transform:translateY(-3px) rotate(-3deg);box-shadow:0 4px 12px rgba(255,167,38,.7)}75%{transform:translateY(-3px) rotate(3deg);box-shadow:0 4px 12px rgba(255,167,38,.7)}}
+.score-pill.dice-roll{animation:diceRoll .35s ease-in-out 4;box-shadow:0 0 14px rgba(255,167,38,.8);border:2px solid #ffa726}
 .score-pill.dice-roll .pill-name::before{content:'🎲 '}
 
-#game-area{
-  flex:1 1 auto;min-height:0;min-width:0;
-  display:flex;flex-direction:row;gap:0;padding:0;overflow:hidden;
-}
-#board-wrap{
-  flex:1 1 auto;min-width:0;min-height:0;
-  display:flex;align-items:center;justify-content:center;overflow:hidden;
-}
-#board{
-  display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);
-  gap:1px;padding:4px;background:var(--bbg);border-radius:4px;
-  box-shadow:0 4px 20px rgba(0,0,0,.6);
-  touch-action:manipulation;flex-shrink:0;
-  aspect-ratio:1;width:100%;max-width:100%;max-height:100%;
-}
-.cell{
-  border-radius:2px;display:flex;align-items:center;justify-content:center;
-  font-weight:700;cursor:pointer;transition:background .12s;
-  position:relative;overflow:hidden;font-size:calc(var(--cell,24px) * 0.42);
-}
+/* ===== AREA GIOCO ===== */
+#game-area{flex:1 1 auto;min-height:0;min-width:0;display:flex;flex-direction:row;gap:0;padding:0;overflow:hidden}
+#board-wrap{flex:1 1 auto;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#board{display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);gap:1px;padding:4px;background:var(--bbg);border-radius:4px;box-shadow:0 4px 20px rgba(0,0,0,.6);touch-action:manipulation;flex-shrink:0;aspect-ratio:1;width:100%;max-width:100%;max-height:100%}
+.cell{border-radius:2px;display:flex;align-items:center;justify-content:center;font-weight:700;cursor:pointer;transition:background .12s;position:relative;overflow:hidden;font-size:calc(var(--cell,24px) * 0.42)}
 .cell.empty{background:var(--bc)}
 .cell.tw{background:#c0392b;color:#fff}
 .cell.dw{background:#e67e22;color:#fff}
 .cell.tl{background:#2471a3;color:#fff}
 .cell.dl{background:#48c9b0;color:#fff}
 .cell.center{background:#c0392b;color:#fff;font-size:calc(var(--cell,24px) * 0.55)}
-.cell .tile{
-  width:100%;height:100%;background:var(--tile);color:#2c1810;
-  border-radius:2px;display:flex;align-items:center;justify-content:center;
-  font-size:calc(var(--cell,24px) * 0.62);font-weight:800;
-  border:1px solid var(--tb);box-shadow:0 1px 2px rgba(0,0,0,.3);
-}
+.cell .tile{width:100%;height:100%;background:var(--tile);color:#2c1810;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:calc(var(--cell,24px) * 0.62);font-weight:800;border:1px solid var(--tb);box-shadow:0 1px 2px rgba(0,0,0,.3)}
 .cell .tile .p{position:absolute;bottom:1px;right:2px;font-size:calc(var(--cell,24px) * 0.24);font-weight:700;color:#555}
 .cell .tile.pending{background:#ffe6a0;border-color:var(--accent)}
 .cell .tile.pending.hint{background:#c8e0f0;border-color:#5a9ac0}
 .cell:not(.has):hover{background:var(--bl)}
 .cell.has{cursor:default}
 
-#sidebar{
-  flex:0 0 clamp(240px,30vw,340px);min-height:0;
-  display:flex;flex-direction:column;gap:5px;
-  overflow-y:auto;overflow-x:hidden;padding:6px;
-  background:var(--bg);border-left:1px solid var(--pl);
-}
+/* ===== SIDEBAR ===== */
+#sidebar{flex:0 0 clamp(240px,30vw,340px);min-height:0;display:flex;flex-direction:column;gap:5px;overflow-y:auto;overflow-x:hidden;padding:6px;background:var(--bg);border-left:1px solid var(--pl)}
 
-#rack-wrap{flex:0 0 auto;background:var(--panel);border-radius:8px;padding:8px}
-#rack-label{font-size:.7rem;color:var(--dim);margin-bottom:5px;text-transform:uppercase;letter-spacing:1px}
-#rack{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;min-height:40px}
-.rtile{
-  width:clamp(36px,10vw,46px);height:clamp(36px,10vw,46px);
-  background:var(--tile);color:#2c1810;border-radius:5px;
-  display:flex;align-items:center;justify-content:center;
-  font-size:clamp(.95rem,2.8vw,1.15rem);font-weight:800;
-  border:1px solid var(--tb);cursor:pointer;position:relative;
-  transition:transform .15s,box-shadow .15s;
-  box-shadow:0 2px 4px rgba(0,0,0,.3);
-}
-.rtile .p{position:absolute;bottom:2px;right:3px;font-size:clamp(.42rem,1.1vw,.52rem);color:#555;font-weight:700}
-.rtile.sel{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 4px 10px rgba(233,69,96,.5)}
+/* ===== RACK — tessere a griglia che riempiono la larghezza ===== */
+#rack-wrap{flex:0 0 auto;background:var(--panel);border-radius:8px;padding:8px 5px}
+#rack-label{font-size:.7rem;color:var(--dim);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;padding:0 3px}
+#rack{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;min-height:40px}
+.rtile{aspect-ratio:1;width:100%;background:var(--tile);color:#2c1810;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:clamp(1.2rem,4vw,1.6rem);font-weight:800;border:1px solid var(--tb);cursor:pointer;position:relative;transition:transform .15s,box-shadow .15s;box-shadow:0 2px 4px rgba(0,0,0,.3);line-height:1}
+.rtile .p{position:absolute;bottom:2px;right:4px;font-size:0.48em;color:#555;font-weight:700}
+.rtile.sel{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 4px 10px rgba(233,69,96,.5);z-index:2}
 .rtile.pending{opacity:.35;cursor:default}
 .rtile.dis{opacity:.35;cursor:default}
 
-#score-preview{
-  flex:0 0 auto;background:#152a15;border-radius:8px;
-  padding:7px 10px;font-size:.78rem;
-  border-left:4px solid var(--ok);transition:all .15s;
-}
+#score-preview{flex:0 0 auto;background:#152a15;border-radius:8px;padding:7px 10px;font-size:.78rem;border-left:4px solid var(--ok);transition:all .15s}
 #score-preview.hidden{display:none!important}
 #score-preview.warn{border-left-color:#ffa726;background:#2a2315}
 #score-preview.invalid{border-left-color:var(--no);background:#2a1515}
@@ -156,157 +89,93 @@ header h1{font-size:1rem;font-weight:700;letter-spacing:2px;color:var(--accent);
 #score-preview .preview-total b{color:var(--accent);font-size:1rem;font-weight:800}
 #score-preview .bingo{background:var(--accent);color:#fff;padding:1px 6px;border-radius:3px;font-size:.6rem;margin-left:5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;vertical-align:middle}
 
-#controls{
-  flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;
-  background:var(--panel);padding:7px;border-radius:8px;
-}
-#controls button{
-  padding:8px 4px;border-radius:6px;border:none;
-  font-size:.76rem;font-weight:600;cursor:pointer;
-  transition:.15s;font-family:inherit;min-height:34px;
-}
+/* ===== CONTROLS — pulsanti in maiuscolo e più grandi ===== */
+#controls{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:var(--panel);padding:7px;border-radius:8px}
+#controls button{padding:9px 5px;border-radius:6px;border:none;font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;cursor:pointer;transition:.15s;font-family:inherit;min-height:38px}
 #btn-submit{background:var(--ok);color:#fff}
 #btn-submit:hover:not(:disabled){background:#66bb6a}
 #controls button:disabled{background:#444!important;color:#888!important;cursor:not-allowed}
 #btn-recall,#btn-shuffle,#btn-exchange,#btn-swap{background:var(--pl);color:var(--text)}
 #btn-pass{background:#444;color:var(--text)}
-
-#btn-hint{
-  grid-column:1 / -1;
-  background:linear-gradient(135deg,#ffa726,#ff7043);
-  color:#fff;font-weight:800;font-size:.82rem;
-  letter-spacing:.3px;padding:9px 4px;
-}
+#btn-hint{grid-column:1 / -1;background:linear-gradient(135deg,#ffa726,#ff7043);color:#fff;font-weight:800;font-size:.88rem;letter-spacing:.5px;padding:10px 5px}
 #btn-hint:hover:not(:disabled){background:linear-gradient(135deg,#ffb74d,#ff8a65)}
 #btn-hint:disabled{background:linear-gradient(135deg,#333,#222)!important;color:#777!important}
 
-#status{
-  flex:0 0 auto;background:var(--panel);border-radius:8px;
-  padding:6px 10px;font-size:.76rem;color:var(--dim);min-height:30px;
-  transition:background .3s,color .3s;
-}
+#status{flex:0 0 auto;background:var(--panel);border-radius:8px;padding:6px 10px;font-size:.76rem;color:var(--dim);min-height:30px;transition:background .3s,color .3s}
 #status.err{color:var(--no)}
 #status.ok{color:var(--ok)}
-#status.toss{
-  background:linear-gradient(135deg,#3a2a15,#2a1f0a);
-  color:#ffb74d;font-weight:700;font-size:.85rem;
-  border:1px solid #ffa726;
-  animation:tossPulse 1s ease-in-out 2;
-}
-@keyframes tossPulse{
-  0%,100%{box-shadow:0 0 0 rgba(255,167,38,0)}
-  50%{box-shadow:0 0 16px rgba(255,167,38,.7)}
-}
+#status.toss{background:linear-gradient(135deg,#3a2a15,#2a1f0a);color:#ffb74d;font-weight:700;font-size:.85rem;border:1px solid #ffa726;animation:tossPulse 1s ease-in-out 2}
+@keyframes tossPulse{0%,100%{box-shadow:0 0 0 rgba(255,167,38,0)}50%{box-shadow:0 0 16px rgba(255,167,38,.7)}}
 
-#dict-status{
-  flex:0 0 auto;background:var(--panel);border-radius:8px;
-  padding:6px 10px;font-size:.68rem;text-align:center;color:var(--dim);
-  display:flex;flex-direction:column;gap:4px;align-items:center;
-}
-#dict-status button{
-  background:var(--accent);color:#fff;border:none;padding:4px 9px;
-  border-radius:5px;font-size:.68rem;font-weight:600;cursor:pointer;font-family:inherit;
-}
+#dict-status{flex:0 0 auto;background:var(--panel);border-radius:8px;padding:6px 10px;font-size:.68rem;text-align:center;color:var(--dim);display:flex;flex-direction:column;gap:4px;align-items:center}
+#dict-status button{background:var(--accent);color:#fff;border:none;padding:5px 10px;border-radius:5px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.3px;cursor:pointer;font-family:inherit}
 #dict-status button.alt{background:var(--pl);color:var(--text)}
 
-.modal{
-  position:fixed;inset:0;background:rgba(0,0,0,.85);
-  display:flex;align-items:center;justify-content:center;z-index:1000;
-  padding:16px;overflow-y:auto;
-}
-.mbox{
-  background:var(--panel);padding:22px;border-radius:12px;
-  max-width:500px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.7);
-}
-.mbox h2{margin-bottom:12px;color:var(--accent);font-size:1.05rem}
+/* ===== MODALI ===== */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px;overflow-y:auto}
+.mbox{background:var(--panel);padding:22px;border-radius:12px;max-width:500px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.mbox h2{margin-bottom:12px;color:var(--accent);font-size:1.1rem}
 .mbox p{margin-bottom:10px;color:var(--dim);font-size:.86rem}
-.mbox input,.mbox select{
-  width:100%;padding:11px;border-radius:6px;border:1px solid var(--pl);
-  background:var(--bg);color:var(--text);font-size:1rem;margin-bottom:10px;font-family:inherit;
-}
+.mbox input,.mbox select{width:100%;padding:11px;border-radius:6px;border:1px solid var(--pl);background:var(--bg);color:var(--text);font-size:1rem;margin-bottom:10px;font-family:inherit}
 .mbox input.code-in{text-transform:uppercase;letter-spacing:3px;text-align:center;font-weight:700}
-.mbox .code{
-  font-size:1.5rem;font-weight:800;letter-spacing:6px;color:var(--accent);
-  text-align:center;padding:10px;background:var(--bg);border-radius:6px;
-  margin:8px 0;user-select:all;
-}
-.mbox button{
-  background:var(--accent);color:#fff;border:none;padding:10px 18px;
-  border-radius:6px;font-size:.88rem;font-weight:600;cursor:pointer;
-  margin-right:6px;margin-top:4px;font-family:inherit;
-}
+.mbox .code{font-size:1.5rem;font-weight:800;letter-spacing:6px;color:var(--accent);text-align:center;padding:10px;background:var(--bg);border-radius:6px;margin:8px 0;user-select:all}
+.mbox button{background:var(--accent);color:#fff;border:none;padding:11px 20px;border-radius:6px;font-size:.9rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;cursor:pointer;margin-right:6px;margin-top:4px;font-family:inherit}
 .mbox button.ghost{background:#444}
-.slot{
-  display:flex;justify-content:space-between;align-items:center;
-  padding:9px 10px;background:var(--bg);border-radius:6px;
-  font-size:.82rem;gap:8px;margin-bottom:5px;
-}
+.slot{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;background:var(--bg);border-radius:6px;font-size:.82rem;gap:8px;margin-bottom:5px}
 .slot.waiting{color:var(--dim)}
 .slot .slot-actions{display:flex;gap:5px;align-items:center;flex-shrink:0}
-.slot button{
-  background:var(--accent);color:#fff;border:none;padding:4px 9px;
-  border-radius:4px;font-size:.7rem;cursor:pointer;font-family:inherit;margin:0;
-}
+.slot button{background:var(--accent);color:#fff;border:none;padding:5px 10px;border-radius:4px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.3px;cursor:pointer;font-family:inherit;margin:0}
 .slot .dot{color:var(--ok);font-weight:700}
-.link-box{
-  font-size:.7rem;word-break:break-all;background:var(--bg);
-  padding:7px;border-radius:5px;margin-top:5px;color:var(--dim);
-  user-select:all;font-family:monospace;
-}
-.timer-info{
-  padding:7px 10px;background:var(--bg);border-radius:5px;
-  font-size:.76rem;color:var(--dim);text-align:center;margin:6px 0;
-}
+.link-box{font-size:.7rem;word-break:break-all;background:var(--bg);padding:7px;border-radius:5px;margin-top:5px;color:var(--dim);user-select:all;font-family:monospace}
+.timer-info{padding:7px 10px;background:var(--bg);border-radius:5px;font-size:.76rem;color:var(--dim);text-align:center;margin:6px 0}
 .hidden{display:none!important}
 
+/* ===== PORTRAIT MOBILE / TABLET ===== */
 @media (orientation:portrait) and (max-width:1199px){
   #game-area{flex-direction:column}
   #board-wrap{flex:0 0 auto;width:100%;padding:0}
   #board{border-radius:0;box-shadow:none;padding:0;background:var(--bbg)}
   .cell{border-radius:1px}
   .cell .tile{border-radius:1px}
-  #sidebar{
-    flex:1 1 auto;min-height:0;overflow-y:auto;
-    border-left:none;border-top:1px solid var(--pl);
-    padding:6px;
-  }
+  #sidebar{flex:1 1 auto;min-height:0;overflow-y:auto;border-left:none;border-top:1px solid var(--pl);padding:5px}
 }
+
+/* ===== MOBILE COMPATTO ===== */
 @media (max-width:700px){
-  header{padding:5px 8px;gap:3px 6px}
-  header h1{display:none}
-  #mode-bar{justify-content:center}
-  #mode-bar button,#mode-bar select{padding:5px 8px;font-size:.72rem}
-  #btn-fs{font-size:.88rem;padding:4px 9px}
+  header{flex-direction:column;align-items:center;gap:5px;padding:6px 8px}
+  header h1{font-size:1.1rem;letter-spacing:2px;text-align:center}
+  #mode-bar{width:100%;justify-content:center}
+  #mode-bar button{padding:6px 9px;font-size:.76rem}
+  #mode-bar select{padding:6px 9px;font-size:.74rem}
+  #mode-bar #btn-fs{padding:5px 10px;font-size:.95rem}
   #score-bar{padding:3px 5px;gap:3px;min-height:30px}
   .score-pill{padding:4px 6px;font-size:.72rem}
   .score-pill .pill-score{font-size:.82rem}
   .score-pill .pill-timer{font-size:.62rem}
-  #sidebar{gap:4px;padding:5px}
-  #rack-wrap{padding:7px}
-  #rack-label{font-size:.62rem;margin-bottom:4px}
+  #sidebar{gap:4px;padding:4px}
+  #rack-wrap{padding:6px 4px}
+  #rack-label{font-size:.62rem;margin-bottom:4px;padding:0 2px}
+  #rack{gap:3px}
   #score-preview{padding:6px 8px;font-size:.74rem}
   #score-preview .preview-word{font-size:.8rem}
   #controls{padding:5px;gap:4px}
-  #controls button{padding:7px 3px;font-size:.7rem;min-height:32px}
-  #btn-hint{font-size:.74rem;padding:8px 4px}
+  #controls button{padding:8px 3px;font-size:.76rem;min-height:34px}
+  #btn-hint{font-size:.8rem;padding:9px 4px}
   #status{padding:5px 9px;font-size:.72rem;min-height:26px}
   #status.toss{font-size:.78rem}
   #dict-status{padding:5px 8px;font-size:.66rem}
 }
+
+/* ===== BLOCCO LANDSCAPE SU CELLULARE ===== */
 @media (orientation:landscape) and (max-height:500px){
   body > *{display:none!important}
-  body::after{
-    content:'📱 Ruota il dispositivo in verticale per giocare';
-    position:fixed;inset:0;background:var(--bg);color:var(--accent);
-    display:flex;align-items:center;justify-content:center;
-    font-size:1.3rem;font-weight:700;text-align:center;padding:20px;
-    z-index:9999;
-    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
-  }
+  body::after{content:'📱 Ruota il dispositivo in verticale per giocare';position:fixed;inset:0;background:var(--bg);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:700;text-align:center;padding:20px;z-index:9999;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif}
 }
+
+/* ===== TABLET LANDSCAPE / DESKTOP ===== */
 @media (min-width:900px) and (orientation:landscape){
   #controls{display:flex;flex-wrap:wrap}
-  #controls button{flex:1 1 auto;min-width:80px}
+  #controls button{flex:1 1 auto;min-width:90px}
   #btn-hint{flex:1 1 100%}
 }
 @media (min-width:1400px){
@@ -316,7 +185,7 @@ header h1{font-size:1rem;font-weight:700;letter-spacing:2px;color:var(--accent);
 </head>
 <body>
 <header>
-  <h1>NONLOSO SCARABEO</h1>
+  <h1>nonsogame</h1>
   <div id="mode-bar">
     <select id="player-count" title="Numero di giocatori">
       <option value="2">2 giocatori</option>
@@ -369,237 +238,193 @@ header h1{font-size:1rem;font-weight:700;letter-spacing:2px;color:var(--accent);
 // ===== PWA MANIFEST =====
 (function setupManifest(){
   try{
-    const manifest = {
-      name: 'Nonloso Scarabeo',
-      short_name: 'Scarabeo',
-      description: 'Gioco di parole italiano',
-      start_url: location.origin + location.pathname,
-      display: 'fullscreen',
-      display_override: ['fullscreen','standalone','minimal-ui'],
-      background_color: '#0f0f1a',
-      theme_color: '#1a1a2e',
-      orientation: 'portrait'
-    };
-    const url = 'data:application/json,' + encodeURIComponent(JSON.stringify(manifest));
-    const link = document.createElement('link');
-    link.rel = 'manifest';
-    link.href = url;
-    document.head.appendChild(link);
-  }catch(e){ console.warn('Manifest non creato:', e); }
+    const manifest = {name:'nonsogame',short_name:'nonsogame',description:'Gioco di parole italiano',start_url:location.origin+location.pathname,display:'fullscreen',display_override:['fullscreen','standalone','minimal-ui'],background_color:'#0f0f1a',theme_color:'#1a1a2e',orientation:'portrait'};
+    const url='data:application/json,'+encodeURIComponent(JSON.stringify(manifest));
+    const link=document.createElement('link');link.rel='manifest';link.href=url;document.head.appendChild(link);
+  }catch(e){}
 })();
 
-// ===== FULLSCREEN =====
-function isFullscreen(){
-  return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
-}
+// ===== FULLSCREEN (fix: retry finché non riesce) =====
+function isFullscreen(){return !!(document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement||document.msFullscreenElement);}
 function enterFullscreen(){
-  const el = document.documentElement;
-  const req = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen || el.mozRequestFullScreen || el.msRequestFullscreen;
-  if(!req) return Promise.reject('Fullscreen non supportato');
-  try{ return Promise.resolve(req.call(el)); }catch(e){ return Promise.reject(e); }
+  const el=document.documentElement;
+  const req=el.requestFullscreen||el.webkitRequestFullscreen||el.webkitRequestFullScreen||el.mozRequestFullScreen||el.msRequestFullscreen;
+  if(!req)return Promise.reject('unsupported');
+  try{return Promise.resolve(req.call(el));}catch(e){return Promise.reject(e);}
 }
 function exitFullscreen(){
-  const ex = document.exitFullscreen || document.webkitExitFullscreen || document.webkitCancelFullScreen || document.mozCancelFullScreen || document.msExitFullscreen;
-  if(!ex) return;
-  try{ Promise.resolve(ex.call(document)).catch(()=>{}); }catch(e){}
+  const ex=document.exitFullscreen||document.webkitExitFullscreen||document.webkitCancelFullScreen||document.mozCancelFullScreen||document.msExitFullscreen;
+  if(!ex)return;
+  try{Promise.resolve(ex.call(document)).catch(()=>{});}catch(e){}
 }
 function updateFullscreenButton(){
-  const btn = document.getElementById('btn-fs');
-  if(!btn) return;
-  const fs = isFullscreen();
-  btn.classList.toggle('fs-active', fs);
-  btn.title = fs ? 'Esci da schermo intero' : 'Schermo intero';
-  btn.textContent = fs ? '⤓' : '⛶';
+  const btn=document.getElementById('btn-fs');
+  if(!btn)return;
+  const fs=isFullscreen();
+  btn.classList.toggle('fs-active',fs);
+  btn.title=fs?'Esci da schermo intero':'Schermo intero';
+  btn.textContent=fs?'⤓':'⛶';
 }
-let fullscreenTried = false;
 function tryAutoFullscreen(){
-  if(fullscreenTried) return;
-  fullscreenTried = true;
-  if(!isFullscreen()){
-    enterFullscreen().catch(err => { console.log('Auto-fullscreen rifiutato:', err); });
-  }
+  if(isFullscreen())return;
+  enterFullscreen().catch(()=>{ /* riprova al prossimo gesto */ });
 }
-document.addEventListener('pointerdown', tryAutoFullscreen, {capture: true, passive: true});
-document.addEventListener('click', tryAutoFullscreen, {capture: true, passive: true});
-document.addEventListener('touchstart', tryAutoFullscreen, {capture: true, passive: true});
-document.getElementById('btn-fs').onclick = (e)=>{
+document.addEventListener('click',tryAutoFullscreen,{capture:true,passive:true});
+document.getElementById('btn-fs').onclick=(e)=>{
   e.stopPropagation();
-  if(isFullscreen()) exitFullscreen();
-  else enterFullscreen().catch(err => setStatus('Schermo intero non disponibile','err'));
+  if(isFullscreen())exitFullscreen();
+  else enterFullscreen().catch(()=>setStatus('Schermo intero non disponibile','err'));
 };
 ['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange'].forEach(ev=>{
-  document.addEventListener(ev, ()=>{
+  document.addEventListener(ev,()=>{
     updateFullscreenButton();
-    if(typeof setVH === 'function') setVH();
-    lastBoardSize = 0;
-    if(typeof scheduleFit === 'function') scheduleFit();
+    if(typeof setVH==='function')setVH();
+    lastBoardSize=0;
+    if(typeof scheduleFit==='function')scheduleFit();
   });
 });
 
 // ===== VIEWPORT =====
-function setVH(){ document.documentElement.style.setProperty('--vh', window.innerHeight + 'px'); }
+function setVH(){document.documentElement.style.setProperty('--vh',window.innerHeight+'px');}
 setVH();
 
-let lastBoardSize = 0;
+let lastBoardSize=0;
 function fitBoard(){
-  const wrap = document.getElementById('board-wrap');
-  const board = document.getElementById('board');
-  const header = document.querySelector('header');
-  const scoreBar = document.getElementById('score-bar');
-  if(!wrap || !board) return;
-  const r = wrap.getBoundingClientRect();
-  if(r.width < 40) return;
-  const isPortrait = window.matchMedia('(orientation: portrait) and (max-width: 1199px)').matches;
+  const wrap=document.getElementById('board-wrap');
+  const board=document.getElementById('board');
+  const header=document.querySelector('header');
+  const scoreBar=document.getElementById('score-bar');
+  if(!wrap||!board)return;
+  const r=wrap.getBoundingClientRect();
+  if(r.width<40)return;
+  const isPortrait=window.matchMedia('(orientation: portrait) and (max-width: 1199px)').matches;
   let S;
   if(isPortrait){
-    const hH = header ? header.offsetHeight : 0;
-    const sH = scoreBar ? scoreBar.offsetHeight : 0;
-    const availableH = window.innerHeight - hH - sH;
-    const sidebarMin = 180;
-    const maxBoardH = Math.max(150, availableH - sidebarMin);
-    S = Math.floor(Math.min(r.width, maxBoardH));
+    const hH=header?header.offsetHeight:0;
+    const sH=scoreBar?scoreBar.offsetHeight:0;
+    const availableH=window.innerHeight-hH-sH;
+    const sidebarMin=180;
+    const maxBoardH=Math.max(150,availableH-sidebarMin);
+    S=Math.floor(Math.min(r.width,maxBoardH));
   } else {
-    S = Math.floor(Math.min(r.width, r.height));
+    S=Math.floor(Math.min(r.width,r.height));
   }
-  if(S < 80) return;
-  if(S === lastBoardSize) return;
-  lastBoardSize = S;
-  board.style.width = S + 'px';
-  board.style.height = S + 'px';
-  const cs = getComputedStyle(board);
-  const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
-  const gapPx = (parseFloat(cs.gap) || 1);
-  const cell = (S - padX - gapPx * 14) / 15;
-  if(cell > 0) board.style.setProperty('--cell', cell + 'px');
+  if(S<80)return;
+  if(S===lastBoardSize)return;
+  lastBoardSize=S;
+  board.style.width=S+'px';
+  board.style.height=S+'px';
+  const cs=getComputedStyle(board);
+  const padX=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
+  const gapPx=(parseFloat(cs.gap)||1);
+  const cell=(S-padX-gapPx*14)/15;
+  if(cell>0)board.style.setProperty('--cell',cell+'px');
 }
-function scheduleFit(){ requestAnimationFrame(fitBoard); }
-window.addEventListener('resize', ()=>{ setVH(); lastBoardSize = 0; scheduleFit(); });
-window.addEventListener('orientationchange', ()=>{ setTimeout(()=>{ setVH(); lastBoardSize = 0; scheduleFit(); }, 200); });
+function scheduleFit(){requestAnimationFrame(fitBoard);}
+window.addEventListener('resize',()=>{setVH();lastBoardSize=0;scheduleFit();});
+window.addEventListener('orientationchange',()=>{setTimeout(()=>{setVH();lastBoardSize=0;scheduleFit();},200);});
 function observeBoardWrap(){
-  const wrap = document.getElementById('board-wrap');
-  if(!wrap) return;
-  if(typeof ResizeObserver !== 'undefined'){
-    const ro = new ResizeObserver(()=>{ lastBoardSize = 0; scheduleFit(); });
+  const wrap=document.getElementById('board-wrap');
+  if(!wrap)return;
+  if(typeof ResizeObserver!=='undefined'){
+    const ro=new ResizeObserver(()=>{lastBoardSize=0;scheduleFit();});
     ro.observe(wrap);
   }
-  const header = document.querySelector('header');
-  const scoreBar = document.getElementById('score-bar');
-  if(typeof ResizeObserver !== 'undefined'){
-    const ro2 = new ResizeObserver(()=>{ lastBoardSize = 0; scheduleFit(); });
-    if(header) ro2.observe(header);
-    if(scoreBar) ro2.observe(scoreBar);
+  const header=document.querySelector('header');
+  const scoreBar=document.getElementById('score-bar');
+  if(typeof ResizeObserver!=='undefined'){
+    const ro2=new ResizeObserver(()=>{lastBoardSize=0;scheduleFit();});
+    if(header)ro2.observe(header);
+    if(scoreBar)ro2.observe(scoreBar);
   }
 }
 
 // ===== DIZIONARIO =====
-let DICT = new Set();
-const DICT_KEY = 'nonlosoScarabeoDict_v1';
-const DICT_KEY_OLD = 'familyScrabbleDict_v1';
+let DICT=new Set();
+const DICT_KEY='nonlosoScarabeoDict_v1';
+const DICT_KEY_OLD='familyScrabbleDict_v1';
+const FALLBACK_WORDS=`a an bi bo ca ce ci co da de di do ed eh fa fe fi fo fu gi ho io la le li lo ma me mi mo mu ne no nu oh oi pa pe pi po pu re ri ro sa se si so su ta te ti to tu un va ve vi vo vu ace ahi aia ala ali ama ami ano api ara ari ave avo bar bel boa box bra bue bus cal can cap car che chi cin cio col con cop cor cos cot cri cro cru cui cup cur dal dam dan dar dei del dev dia dio dir dis doc dog dol dom don dop due duo eco ehi era ere ero eta eva fai fal fan far fas fat fax fed fel fem fen fer fie fig fil fin fio fir fis fit fix flu foc fog fon for fos fot fra fri fui fum fun gal gap gar gas gel gem gen geo ghe ghi gia gig gin gio gir git gol gon gor gra gri gro gru gua gui hai han hip hit hop ice ide ila ile ira ire isa ite iva lai lea lei leo lia lie lio loa lui lup mac mad mag mai mal man mar mas mat mel men mer mes mia mic mid mil mim min mio mir mis mob mod mol mon mor mos mot mua mur nei nel neo ner nib nip noc nod noi non nor not nov nua nub nuc nud num nuo nut oca ode odi off ola ole oli ora ore ori oro osa ose osi ota ove ovo pal pan par pas pat pel pen per pes pet pia pic pie pig pil pin pio pip pir pit pli poi pol pom pon pop por pot pro pub pug pul pus put qua qui quo rap ras rat rea ref rem rep res ret ria rid rif rig rim rio rip ris rit rob roc rod rog rom ros rot rub ruc rud rue rug rum run rus rut sac sag sai sal san sar sat sav sce sci sco sea sec sed sei sel sem sen ser set sia sic sil sim sin sir sit sla sle sli smo sna sne sni soa sob soc sod sog sol som son sop sor sot spa spe spi sta ste sti sua sub sud sue sug sui sul sum sun suo sup sur sus tab tac tag tai tal tam tan tap tar tas tat tav tea tec tel tem ten ter tes tia tic tie tig til tim tin tip tir tit tra tre tri tro tua tub tue tug tui tul tum tun tuo tur tut uda uff ula una une uni uno ura ure uri usa use usi uta uve vac vad vag vai val van var vas vea vec ved veg vel ven ver ves vet via vic vid vie vig vil vin vio vip vir vis vit voi vol von vor vot web zig zip zia zie zio acqua aglio albero alito alba alce alto alveo amaca amare amaro ambra amica amico amore ampio anche ancor andar anima anno ansia apice arco arma armi aroma asino asola aspro astro ateo atrio auto avere avido avvio azoto bacio bagno balla ballo banca barco bardo basso basta beato becco beffa beige bella belle belli bello birra bocca bocci bolla bolle bollo borsa bosco botte brace brama brand brave bravo brevi bruco bruma bruno buca buche buchi buco buio bulbo bullo buona buone buoni buono burro busta cacao caffe caldo calma calmo calvo cambio camion campo canna canta canto capra cardo carne carro carta casa case casi caso casto caval cava cave cavo cede cedro cella cenno cerca certo cervo cesto cetra cheto chiav chilo china cibo cicli cielo cigli cima cime cinto circo citro classe clima coda code codi cogli colpa colpe colpi colpo colse conch cono conti coppa coppi corea corno corpo corsa corso corte corti corto corvo cosa cose cosi costo cozza crede credi crema croce croci crudo cubo culla cuore cupo cura cure curvo dado dalia dama dame danni danno dardi dare dati dato debba debbo degno denti devo diano dieci difes diga dighe dinne disco disse divi docce doga doge dogma dolce dolci dolo dona doni dono dopo dorme dormi dorso dosa dose dotta dotte dotti dotto duca duchi duna duolo duomo duri duro ebano ebreo ecco edema edera edile edito esame esile esito esodo essere estro etico etnia evento evita evito faccia facile faggio falco fallo fame fama fango fanno fante farsa fascia fasci fasto fata fate fatica fatto fauna fede fella ferie fermo feroce ferro festa fetta fiaba fibra ficca fiche fichi fieno fiera figlio figura fila file fili filo finale fioco fiore fiume fless fogli folla folle fondo fonti forca forno forse forte forza fossa fosso frase frate fredd fuga fumo fune fungo fuoco furbo furia fusto futuro gabbia gaio gala gale gallo gamba gambe ganci gara garbo gatto gelo gemma gene genio gente genti germe gesso gesto getta getto ghiro giacca giaco giada gigli gioia giova gira giri giro gita gite giura giusto globo gocce gola gole gonna grado grano grida grido grigi gruppo guida guado gusto idea idee idolo imita indice invio inno isola lago lama lame lampo lana lance landa largo lardo larva lasco lasso lastra lato latte lava lavo leale lega leghe legno lei lembo lente lento lenza leone lepre leso lessi letto leve leva libra liceo lido lieve lilla lima limbo lime limiti limo linea linfa lingua lino lira lirica liscio lite litro livido loco lode logica lotto luce lucido luglio lumaca lume luna lunghi luogo lupo lurido lusso madre magia magico maglia magno magro mai maiale malaria malto mamma mancia mano mantello marcia mare margine marito marmo marrone maschera massa masso matita matrice mattina matto maturo medico medio mela melone membro memoria mente merito mese messaggio meta metodo metro mezzo mentre miele miglio migliore milione mille minestra minuto miracolo mistero misura mito mobile modo moglie molino molto momento monaco moneta montagna monte mostra motivo motore mucca mulino muro muschio musica muto nascere naso natura nave nebbia nemico nerbo nero nido niente nipote noce noia nome nonno nord normale nota notte novanta nove novembre nozze nube nucleo nulla numero nuoto oasi obbligo opera opinione oppure orario orco ordine orecchio orizzonte orologio orso ospedale ospite osso ostrica ottanta ottimo otto ottobre pace padella padre paese pagare pagina paglia palazzo palco palla pallido palma palude panca pane panico panna panorama pantalone papavero paradiso parete parola parte partita passaggio passare passo pasta pasto patata patto paura pausa pavimento pazienza pazzo peccato pecora pedale pelle penna pensiero pentola pepe pera pericolo periodo perla persona pesante pesca pesce peso pesto petto pezzo piacere piaga piano pianta pianura piatto piazza piccolo piede piega pila pino pinza pioggia piombo piscina pizza poesia pollo polvere pompa ponte popolo porco porto porta posa posta potente pranzo prato preda premere prendere prezzo prima principe problema processo profondo progetto promessa pronto proposito proprio prova pubblico pulce pulito punta punto quadro quale qualche qualcosa qualcuno quando quanto quarto quasi quattro quello questa questo ragazzo raggio ragione rana rapa rapido raro rasa raso razione reale reame recare recente regalo regina regione regola relazione religione remo rendere repubblica ricerca ricco ricevere riconoscere ricordare ridere riempire riferimento riflettere rimanere riparare ripetere riposo riso rispondere risultato ritorno riunione riva rivista roccia romano rompere rondine rosa rosso rovere rovina rubare rumore russo sabato sacco sacerdote sacrificio sala salame saldo sale salire salute salvare sandalo sangue sano santo sapone sapore sarto sasso satellite sazio sbadiglio sbaglio sbarra sbucciare scacchi scadere scala scalare scalzo scambio scarpa scatola scavare scegliere scena scendere scherzo schiena schifo sci scia sciarpa scienza scimmia sciocco sciogliere scivolare scoglio scolorire scomparire scoperta scoprire scorza scrivere scuotere scuola scusa sdraiare secco secolo seconda secondo sedere sedia segale segnale segno seguire selva sembrare seme semplice sempre sensazione senso sentire senza sepolto sera sereno serie serio serpe serra servire servizio sessanta sesto seta sette settembre settimana settore severo sezione sicuro siepe sigaro silenzio simbolo sistema sito slitta smettere sofferenza soffiare soffitto soffrire soglia sogno solamente sole solito sollievo soltanto somma sonno sopra soprattutto sorpresa sorridere sorriso sorta sospiro sostenere sotto spada spago spalla sparare spazio specchio speciale spedire speranza spendere spesso spettacolo spiaggia spina spirito splendido sporco sporgere sposare spostare squadra squillo stabile staccare stadio stagione stagno stalla stampa stanza starnutire stato statua stazione stella stendere stento sterile sterzo stesso stile stima stinco stirpe stivale stomaco storia strada strato strazio stretto stringere striscia strofinare strumento studio stufa stupido stuzzicare subito succo sudare sudicio sugo sugoso suicidio sulla sullo suono superficie superare supporto supporre supremo susina svanire sveglio svenire svestire sviluppo svuotare tabacco tacco tacere tagliare talco talento tamburo tana tappeto tardi tasca tassa tastiera tavola tazza teatro tedesco tegola tela telefono televisione tema tempesta tempio tempo tenda tenere tennis tentare tenue tepore terapia termine terra terrazza terribile territorio terzo tesoro tessera testa testimone tetto tirare titolo toccare togliere tomba tonno tono topo torcia tordo tornare torneo toro torre torta toscano totale tovaglia traccia tradurre traffico tragedia tragitto tram trama tramonto tranquillo transito trappola trarre trattare trave treccia tremare treno triangolo tribunale triste tronco trovare trucco tubo tulipano tunica turbare turco turista turno tuta tutela tutore uccello uccidere ufficio uguale ulivo ultimo umano umido umile umore unghia unico unione universo unto uomo uovo urbano urgente usanza usare uscire usuale utensile utile utilizzare vacanza vacca valere valigia valle valore valuta vano vapore vario vasca vaso vecchio vedere veglia veleno veloce vena vendere venire venti vento verbo verde verdura vergogna verificare verme vero versare verso vertice vescovo vespa vestire veterano vetrina vetro vetta viaggio vicino vittoria video vietare vigile vigneto villa vino viola violino virtu viso vista vita vite vittima vivere vivo vocale voce volare volere volgere volo volonta voltare volto volume vortice vostro votare voto vulcano zitto zolla zona zoppo zucca zucchero zuppa`.trim();
 
-const FALLBACK_WORDS = `a an bi bo ca ce ci co da de di do ed eh fa fe fi fo fu gi ho io la le li lo ma me mi mo mu ne no nu oh oi pa pe pi po pu re ri ro sa se si so su ta te ti to tu un va ve vi vo vu
-ace ahi aia ala ali ama ami ano api ara ari ave avo bar bel boa box bra bue bus cal can cap car che chi cin cio col con cop cor cos cot cri cro cru cui cup cur dal dam dan dar dei del dev dia dio dir dis doc dog dol dom don dop due duo eco ehi era ere ero eta eva fai fal fan far fas fat fax fed fel fem fen fer fie fig fil fin fio fir fis fit fix flu foc fog fon for fos fot fra fri fui fum fun gal gap gar gas gel gem gen geo ghe ghi gia gig gin gio gir git gol gon gor gra gri gro gru gua gui hai han hip hit hop ice ide ila ile ira ire isa ite iva lai lea lei leo lia lie lio loa lui lup mac mad mag mai mal man mar mas mat mel men mer mes mia mic mid mil mim min mio mir mis mob mod mol mon mor mos mot mua mur nei nel neo ner nib nip noc nod noi non nor not nov nua nub nuc nud num nuo nut oca ode odi off ola ole oli ora ore ori oro osa ose osi ota ove ovo pal pan par pas pat pel pen per pes pet pia pic pie pig pil pin pio pip pir pit pli poi pol pom pon pop por pot pro pub pug pul pus put qua qui quo rap ras rat rea ref rem rep res ret ria rid rif rig rim rio rip ris rit rob roc rod rog rom ros rot rub ruc rud rue rug rum run rus rut sac sag sai sal san sar sat sav sce sci sco sea sec sed sei sel sem sen ser set sia sic sil sim sin sir sit sla sle sli smo sna sne sni soa sob soc sod sog sol som son sop sor sot spa spe spi sta ste sti sua sub sud sue sug sui sul sum sun suo sup sur sus tab tac tag tai tal tam tan tap tar tas tat tav tea tec tel tem ten ter tes tia tic tie tig til tim tin tip tir tit tra tre tri tro tua tub tue tug tui tul tum tun tuo tur tut uda uff ula una une uni uno ura ure uri usa use usi uta uve vac vad vag vai val van var vas vea vec ved veg vel ven ver ves vet via vic vid vie vig vil vin vio vip vir vis vit voi vol von vor vot web zig zip zia zie zio
-acqua aglio albero alito alba alce alto alveo amaca amare amaro ambra amica amico amore ampio anche ancor andar anima anno ansia apice arco arma armi aroma asino asola aspro astro ateo atrio auto avere avido avvio azoto
-bacio bagno balla ballo banca barco bardo basso basta beato becco beffa beige bella belle belli bello birra bocca bocci bolla bolle bollo borsa bosco botte brace brama brand brave bravo brevi bruco bruma bruno buca buche buchi buco buio bulbo bullo buona buone buoni buono burro busta
-cacao caffe caldo calma calmo calvo cambio camion campo canna canta canto capra cardo carne carro carta casa case casi caso casto caval cava cave cavo cede cedro cella cenno cerca certo cervo cesto cetra cheto chiav chilo china cibo cicli cielo cigli cima cime cinto circo citro classe clima coda code codi cogli colpa colpe colpi colpo colse conch cono conti coppa coppi corea corno corpo corsa corso corte corti corto corvo cosa cose cosi costo cozza crede credi crema croce croci crudo cubo culla cuore cupo cura cure curvo
-dado dalia dama dame danni danno dardi dare dati dato debba debbo degno denti devo diano dieci difes diga dighe dinne disco disse divi docce doga doge dogma dolce dolci dolo dona doni dono dopo dorme dormi dorso dosa dose dotta dotte dotti dotto duca duchi duna duolo duomo duri duro
-ebano ebreo ecco edema edera edile edito esame esile esito esodo essere estro etico etnia evento evita evito
-faccia facile faggio falco fallo fame fama fango fanno fante farsa fascia fasci fasto fata fate fatica fatto fauna fede fella ferie fermo feroce ferro festa fetta fiaba fibra ficca fiche fichi fieno fiera figlio figura fila file fili filo finale fioco fiore fiume fless fogli folla folle fondo fonti forca forno forse forte forza fossa fosso frase frate fredd fuga fumo fune fungo fuoco furbo furia fusto futuro
-gabbia gaio gala gale gallo gamba gambe ganci gara garbo gatto gelo gemma gene genio gente genti germe gesso gesto getta getto ghiro giacca giaco giada gigli gioia giova gira giri giro gita gite giura giusto globo gocce gola gole gonna grado grano grida grido grigi gruppo guida guado gusto
-idea idee idolo imita indice invio inno isola
-lago lama lame lampo lana lance landa largo lardo larva lasco lasso lastra lato latte lava lavo leale lega leghe legno lei lembo lente lento lenza leone lepre leso lessi letto leve leva libra liceo lido lieve lilla lima limbo lime limiti limo linea linfa lingua lino lira lirica liscio lite litro livido loco lode logica lotto luce lucido luglio lumaca lume luna lunghi luogo lupo lurido lusso
-madre magia magico maglia magno magro mai maiale malaria malto mamma mancia mano mantello marcia mare margine marito marmo marrone maschera massa masso matita matrice mattina matto maturo medico medio mela melone membro memoria mente merito mese messaggio meta metodo metro mezzo mentre miele miglio migliore milione mille minestra minuto miracolo mistero misura mito mobile modo moglie molino molto momento monaco moneta montagna monte mostra motivo motore mucca mulino muro muschio musica muto
-nascere naso natura nave nebbia nemico nerbo nero nido niente nipote noce noia nome nonno nord normale nota notte novanta nove novembre nozze nube nucleo nulla numero nuoto
-oasi obbligo opera opinione oppure orario orco ordine orecchio orizzonte orologio orso ospedale ospite osso ostrica ottanta ottimo otto ottobre
-pace padella padre paese pagare pagina paglia palazzo palco palla pallido palma palude panca pane panico panna panorama pantalone papavero paradiso parete parola parte partita passaggio passare passo pasta pasto patata patto paura pausa pavimento pazienza pazzo peccato pecora pedale pelle penna pensiero pentola pepe pera pericolo periodo perla persona pesante pesca pesce peso pesto petto pezzo piacere piaga piano pianta pianura piatto piazza piccolo piede piega pila pino pinza pioggia piombo piscina pizza poesia pollo polvere pompa ponte popolo porco porto porta posa posta potente pranzo prato preda premere prendere prezzo prima principe problema processo profondo progetto promessa pronto proposito proprio prova pubblico pulce pulito punta punto quadro quale qualche qualcosa qualcuno quando quanto quarto quasi quattro quello questa questo
-ragazzo raggio ragione rana rapa rapido raro rasa raso razione reale reame recare recente regalo regina regione regola relazione religione remo rendere repubblica ricerca ricco ricevere riconoscere ricordare ridere riempire riferimento riflettere rimanere riparare ripetere riposo riso rispondere risultato ritorno riunione riva rivista roccia romano rompere rondine rosa rosso rovere rovina rubare rumore russo
-sabato sacco sacerdote sacrificio sala salame saldo sale salire salute salvare sandalo sangue sano santo sapone sapore sarto sasso satellite sazio sbadiglio sbaglio sbarra sbucciare scacchi scadere scala scalare scalzo scambio scarpa scatola scavare scegliere scena scendere scherzo schiena schifo sci scia sciarpa scienza scimmia sciocco sciogliere scivolare scoglio scolorire scomparire scoperta scoprire scorza scrivere scuotere scuola scusa sdraiare secco secolo seconda secondo sedere sedia segale segnale segno seguire selva sembrare seme semplice sempre sensazione senso sentire senza sepolto sera sereno serie serio serpe serra servire servizio sessanta sesto seta sette settembre settimana settore severo sezione sicuro siepe sigaro silenzio simbolo sistema sito slitta smettere sofferenza soffiare soffitto soffrire soglia sogno solamente sole solito sollievo soltanto somma sonno sopra soprattutto sorpresa sorridere sorriso sorta sospiro sostenere sotto spada spago spalla sparare spazio specchio speciale spedire speranza spendere spesso spettacolo spiaggia spina spirito splendido sporco sporgere sposare spostare squadra squillo stabile staccare stadio stagione stagno stalla stampa stanza starnutire stato statua stazione stella stendere stento sterile sterzo stesso stile stima stinco stirpe stivale stomaco storia strada strato strazio stretto stringere striscia strofinare strumento studio stufa stupido stuzzicare subito succo sudare sudicio sugo sugoso suicidio sulla sullo suono superficie superare supporto supporre supremo susina svanire sveglio svenire svestire sviluppo svuotare
-tabacco tacco tacere tagliare talco talento tamburo tana tappeto tardi tasca tassa tastiera tavola tazza teatro tedesco tegola tela telefono televisione tema tempesta tempio tempo tenda tenere tennis tentare tenue tepore terapia termine terra terrazza terribile territorio terzo tesoro tessera testa testimone tetto tirare titolo toccare togliere tomba tonno tono topo torcia tordo tornare torneo toro torre torta toscano totale tovaglia traccia tradurre traffico tragedia tragitto tram trama tramonto tranquillo transito trappola trarre trattare trave treccia tremare treno triangolo tribunale triste tronco trovare trucco tubo tulipano tunica turbare turco turista turno tuta tutela tutore
-uccello uccidere ufficio uguale ulivo ultimo umano umido umile umore unghia unico unione universo unto uomo uovo urbano urgente usanza usare uscire usuale utensile utile utilizzare
-vacanza vacca valere valigia valle valore valuta vano vapore vario vasca vaso vecchio vedere veglia veleno veloce vena vendere venire venti vento verbo verde verdura vergogna verificare verme vero versare verso vertice vescovo vespa vestire veterano vetrina vetro vetta viaggio vicino vittoria video vietare vigile vigneto villa vino viola violino virtu viso vista vita vite vittima vivere vivo vocale voce volare volere volgere volo volonta voltare volto volume vortice vostro votare voto vulcano
-zitto zolla zona zoppo zucca zucchero zuppa`.trim();
-
-function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function normalizeWord(w){ try{ return w.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(); } catch(e){ return w.toLowerCase().trim(); } }
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function normalizeWord(w){try{return w.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();}catch(e){return w.toLowerCase().trim();}}
 function copyText(text){
   if(navigator.clipboard){
-    navigator.clipboard.writeText(text).then(()=>setStatus('Link copiato negli appunti!', 'ok')).catch(()=>fallbackCopy(text));
-  } else fallbackCopy(text);
+    navigator.clipboard.writeText(text).then(()=>setStatus('Link copiato negli appunti!','ok')).catch(()=>fallbackCopy(text));
+  }else fallbackCopy(text);
 }
 function fallbackCopy(text){
-  const ta = document.createElement('textarea');
-  ta.value = text; document.body.appendChild(ta); ta.select();
-  try{ document.execCommand('copy'); setStatus('Link copiato!', 'ok'); }catch(_){}
+  const ta=document.createElement('textarea');
+  ta.value=text;document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');setStatus('Link copiato!','ok');}catch(_){}
   document.body.removeChild(ta);
 }
 
-function arrayBufferToBase64(buf){ const bytes = new Uint8Array(buf); let b=''; for(let i=0;i<bytes.length;i++) b += String.fromCharCode(bytes[i]); return btoa(b); }
-function base64ToArrayBuffer(b64){ const bin = atob(b64); const bytes = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i); return bytes.buffer; }
+function arrayBufferToBase64(buf){const bytes=new Uint8Array(buf);let b='';for(let i=0;i<bytes.length;i++)b+=String.fromCharCode(bytes[i]);return btoa(b);}
+function base64ToArrayBuffer(b64){const bin=atob(b64);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return bytes.buffer;}
 async function saveDictionaryToStorage(words){
   try{
-    const text = words.join('\n');
-    if(typeof CompressionStream !== 'undefined'){
-      const cs = new CompressionStream('gzip');
-      const writer = cs.writable.getWriter();
-      writer.write(new TextEncoder().encode(text)); writer.close();
-      const buf = await new Response(cs.readable).arrayBuffer();
-      localStorage.setItem(DICT_KEY, 'GZ:' + arrayBufferToBase64(buf));
+    const text=words.join('\n');
+    if(typeof CompressionStream!=='undefined'){
+      const cs=new CompressionStream('gzip');
+      const writer=cs.writable.getWriter();
+      writer.write(new TextEncoder().encode(text));writer.close();
+      const buf=await new Response(cs.readable).arrayBuffer();
+      localStorage.setItem(DICT_KEY,'GZ:'+arrayBufferToBase64(buf));
       return true;
-    } else { localStorage.setItem(DICT_KEY, 'RAW:' + text); return true; }
-  }catch(e){ return false; }
+    }else{localStorage.setItem(DICT_KEY,'RAW:'+text);return true;}
+  }catch(e){return false;}
 }
 async function loadDictionaryFromStorage(){
-  for(const key of [DICT_KEY, DICT_KEY_OLD]){
+  for(const key of [DICT_KEY,DICT_KEY_OLD]){
     try{
-      const stored = localStorage.getItem(key);
-      if(!stored) continue;
+      const stored=localStorage.getItem(key);
+      if(!stored)continue;
       let text;
       if(stored.startsWith('GZ:')){
-        const buf = base64ToArrayBuffer(stored.slice(3));
-        const ds = new DecompressionStream('gzip');
-        const writer = ds.writable.getWriter();
-        writer.write(new Uint8Array(buf)); writer.close();
-        text = await new Response(ds.readable).text();
-      } else if(stored.startsWith('RAW:')){ text = stored.slice(4); }
+        const buf=base64ToArrayBuffer(stored.slice(3));
+        const ds=new DecompressionStream('gzip');
+        const writer=ds.writable.getWriter();
+        writer.write(new Uint8Array(buf));writer.close();
+        text=await new Response(ds.readable).text();
+      }else if(stored.startsWith('RAW:')){text=stored.slice(4);}
       else continue;
-      const words = text.split('\n').filter(Boolean);
-      if(words.length < 5000) continue;
+      const words=text.split('\n').filter(Boolean);
+      if(words.length<5000)continue;
       return words;
-    }catch(e){ continue; }
+    }catch(e){continue;}
   }
   return null;
 }
-function loadFallbackDictionary(){
-  DICT = new Set(FALLBACK_WORDS.toLowerCase().split(/\s+/).filter(Boolean).map(normalizeWord));
-}
+function loadFallbackDictionary(){DICT=new Set(FALLBACK_WORDS.toLowerCase().split(/\s+/).filter(Boolean).map(normalizeWord));}
 function updateDictionaryStatus(){
-  const info = document.getElementById('dict-info');
-  const btnLoad = document.getElementById('btn-load-dict');
-  const btnSave = document.getElementById('btn-save-dict');
-  if(!info) return;
-  const n = DICT.size;
-  if(n > 5000){
-    info.textContent = `📚 Dizionario: ${n.toLocaleString('it-IT')} parole`;
-    info.style.color = 'var(--ok)';
-    btnLoad.style.display = 'none'; btnSave.style.display = 'inline-block';
-  } else {
-    info.textContent = `⚠️ Dizionario ridotto: ${n} parole`;
-    info.style.color = 'var(--no)';
-    btnLoad.style.display = 'inline-block'; btnSave.style.display = 'none';
+  const info=document.getElementById('dict-info');
+  const btnLoad=document.getElementById('btn-load-dict');
+  const btnSave=document.getElementById('btn-save-dict');
+  if(!info)return;
+  const n=DICT.size;
+  if(n>5000){
+    info.textContent=`📚 Dizionario: ${n.toLocaleString('it-IT')} parole`;
+    info.style.color='var(--ok)';
+    btnLoad.style.display='none';btnSave.style.display='inline-block';
+  }else{
+    info.textContent=`⚠️ Dizionario ridotto: ${n} parole`;
+    info.style.color='var(--no)';
+    btnLoad.style.display='inline-block';btnSave.style.display='none';
   }
 }
-function fetchWithProgress(url, onProgress){
-  return new Promise((resolve, reject)=>{
-    const xhr = new XMLHttpRequest();
-    xhr.open('GET', url, true); xhr.timeout = 180000;
-    xhr.onload = ()=>{ if(xhr.status >= 200 && xhr.status < 300) resolve(xhr.responseText); else reject(new Error('HTTP ' + xhr.status)); };
-    xhr.onerror = ()=>reject(new Error('Errore rete'));
-    xhr.ontimeout = ()=>reject(new Error('Timeout'));
-    xhr.onprogress = (e)=>{ if(e.lengthComputable && onProgress){ try{ onProgress(e.loaded, e.total); }catch(_){} } };
+function fetchWithProgress(url,onProgress){
+  return new Promise((resolve,reject)=>{
+    const xhr=new XMLHttpRequest();
+    xhr.open('GET',url,true);xhr.timeout=180000;
+    xhr.onload=()=>{if(xhr.status>=200&&xhr.status<300)resolve(xhr.responseText);else reject(new Error('HTTP '+xhr.status));};
+    xhr.onerror=()=>reject(new Error('Errore rete'));
+    xhr.ontimeout=()=>reject(new Error('Timeout'));
+    xhr.onprogress=(e)=>{if(e.lengthComputable&&onProgress){try{onProgress(e.loaded,e.total);}catch(_){}}};
     xhr.send();
   });
 }
 async function backgroundFetchDictionary(){
-  const sources = [
+  const sources=[
     '280000_parole_italiane.txt',
     'https://cdn.jsdelivr.net/gh/napolux/paroleitaliane@master/paroleitaliane/280000_parole_italiane.txt',
     'https://raw.githubusercontent.com/napolux/paroleitaliane/master/paroleitaliane/280000_parole_italiane.txt',
@@ -611,61 +436,62 @@ async function backgroundFetchDictionary(){
   ];
   for(const url of sources){
     try{
-      const text = await fetchWithProgress(url, (loaded, total)=>{
-        if(DICT.size < 5000){
-          const info = document.getElementById('dict-info');
-          if(info) info.textContent = `⬇️ Scaricamento dizionario... ${Math.round(loaded/1024)} KB / ${Math.round(total/1024)} KB`;
+      const text=await fetchWithProgress(url,(loaded,total)=>{
+        if(DICT.size<5000){
+          const info=document.getElementById('dict-info');
+          if(info)info.textContent=`⬇️ Scaricamento dizionario... ${Math.round(loaded/1024)} KB / ${Math.round(total/1024)} KB`;
         }
       });
-      const clean = text.replace(/^\uFEFF/, '');
-      const words = clean.split(/\r?\n/).map(normalizeWord).filter(w=>w.length>0);
-      if(words.length < 5000) throw new Error('Solo ' + words.length + ' parole');
-      if(words.some(w=>w.includes('<') || w.includes('&'))) throw new Error('File non valido');
-      DICT = new Set(words);
+      const clean=text.replace(/^\uFEFF/,'');
+      const words=clean.split(/\r?\n/).map(normalizeWord).filter(w=>w.length>0);
+      if(words.length<5000)throw new Error('Solo '+words.length+' parole');
+      if(words.some(w=>w.includes('<')||w.includes('&')))throw new Error('File non valido');
+      DICT=new Set(words);
       updateDictionaryStatus();
-      setStatus(`✓ Dizionario completo (${DICT.size.toLocaleString('it-IT')} parole)`, 'ok');
+      setStatus(`✓ Dizionario completo (${DICT.size.toLocaleString('it-IT')} parole)`,'ok');
       await saveDictionaryToStorage(words);
       return true;
-    }catch(err){ console.warn('✗ Fonte fallita:', url, '-', err.message); }
+    }catch(err){console.warn('✗ Fonte fallita:',url,'-',err.message);}
   }
   updateDictionaryStatus();
   return false;
 }
 function setupFilePicker(){
-  const btn = document.getElementById('btn-load-dict');
-  const input = document.getElementById('dict-file-input');
-  btn.onclick = ()=>input.click();
-  input.onchange = async (e)=>{
-    const file = e.target.files[0];
-    if(!file) return;
+  const btn=document.getElementById('btn-load-dict');
+  const input=document.getElementById('dict-file-input');
+  btn.onclick=()=>input.click();
+  input.onchange=async(e)=>{
+    const file=e.target.files[0];
+    if(!file)return;
     try{
       setStatus('Lettura file dizionario...');
-      const text = await file.text();
-      const clean = text.replace(/^\uFEFF/, '');
-      const words = clean.split(/\r?\n/).map(normalizeWord).filter(w=>w.length>0);
-      if(words.length < 100) throw new Error('Il file sembra vuoto o non valido');
-      DICT = new Set(words);
+      const text=await file.text();
+      const clean=text.replace(/^\uFEFF/,'');
+      const words=clean.split(/\r?\n/).map(normalizeWord).filter(w=>w.length>0);
+      if(words.length<100)throw new Error('Il file sembra vuoto o non valido');
+      DICT=new Set(words);
       updateDictionaryStatus();
       await saveDictionaryToStorage(words);
-      setStatus(`✓ Dizionario caricato: ${DICT.size.toLocaleString('it-IT')} parole!`, 'ok');
-    }catch(err){ setStatus('Errore lettura file: ' + err.message, 'err'); }
+      setStatus(`✓ Dizionario caricato: ${DICT.size.toLocaleString('it-IT')} parole!`,'ok');
+    }catch(err){setStatus('Errore lettura file: '+err.message,'err');}
   };
 }
-document.getElementById('btn-save-dict').onclick = ()=>{
-  const text = Array.from(DICT).sort().join('\n');
-  const blob = new Blob([text], {type: 'text/plain'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = '280000_parole_italiane.txt';
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+document.getElementById('btn-save-dict').onclick=()=>{
+  const text=Array.from(DICT).sort().join('\n');
+  const blob=new Blob([text],{type:'text/plain'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='280000_parole_italiane.txt';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  setStatus('File scaricato!', 'ok');
+  setStatus('File scaricato!','ok');
 };
 
-const TILE_COUNTS = {A:14,B:3,C:6,D:3,E:11,F:3,G:3,H:3,I:12,L:5,M:5,N:6,O:16,P:5,Q:1,R:6,S:10,T:8,U:5,V:3,Z:2};
-const TILE_PTS    = {A:1,B:5,C:2,D:5,E:1,F:5,G:8,H:8,I:1,L:3,M:3,N:3,O:1,P:5,Q:10,R:2,S:2,T:2,U:3,V:8,Z:8};
+// ===== COSTANTI =====
+const TILE_COUNTS={A:14,B:3,C:6,D:3,E:11,F:3,G:3,H:3,I:12,L:5,M:5,N:6,O:16,P:5,Q:1,R:6,S:10,T:8,U:5,V:3,Z:2};
+const TILE_PTS={A:1,B:5,C:2,D:5,E:1,F:5,G:8,H:8,I:1,L:3,M:3,N:3,O:1,P:5,Q:10,R:2,S:2,T:2,U:3,V:8,Z:8};
 function buildPremiums(){
-  const p = Array.from({length:15},()=>Array(15).fill(null));
+  const p=Array.from({length:15},()=>Array(15).fill(null));
   const tw=[[0,0],[0,7],[0,14],[7,0],[7,14],[14,0],[14,7],[14,14]];
   const dw=[[1,1],[2,2],[3,3],[4,4],[10,10],[11,11],[12,12],[13,13],[1,13],[2,12],[3,11],[4,10],[10,4],[11,3],[12,2],[13,1],[7,7]];
   const tl=[[1,5],[1,9],[5,1],[5,5],[5,9],[5,13],[9,1],[9,5],[9,9],[9,13],[13,5],[13,9]];
@@ -677,845 +503,773 @@ function buildPremiums(){
   p[7][7]='CENTER';
   return p;
 }
-const PREM = buildPremiums();
+const PREM=buildPremiums();
 
-let state = null;
-let online = {
-  peer: null, conn: null, isHost: false, roomCode: null,
-  connected: false, mySlot: null, guests: {}, guestWaiting: false,
-  phase: 'idle', totalPlayers: 2, hostName: 'Tu', slotToIndex: {},
-  timerCfg: {mode: 'none', seconds: 60}
-};
-let tossTimer = null;
+let state=null;
+let online={peer:null,conn:null,isHost:false,roomCode:null,connected:false,mySlot:null,guests:{},guestWaiting:false,phase:'idle',totalPlayers:2,hostName:'Tu',slotToIndex:{},timerCfg:{mode:'none',seconds:60}};
+let tossTimer=null;
 
+// ===== TIMER =====
 function readTimerFromUI(){
-  const modeEl = document.getElementById('timer-mode');
-  const secEl = document.getElementById('timer-seconds');
-  return { mode: modeEl ? modeEl.value : 'none', seconds: secEl && secEl.value ? parseInt(secEl.value) : 60 };
+  const modeEl=document.getElementById('timer-mode');
+  const secEl=document.getElementById('timer-seconds');
+  return {mode:modeEl?modeEl.value:'none',seconds:secEl&&secEl.value?parseInt(secEl.value):60};
 }
 function populateTimerSeconds(mode){
-  const sel = document.getElementById('timer-seconds');
-  if(!sel) return;
-  sel.innerHTML = '';
-  if(mode === 'none'){ sel.disabled = true; sel.style.display = 'none'; return; }
-  sel.style.display = ''; sel.disabled = false;
-  const options = mode === 'permove' ? [30, 60, 90, 120, 180, 240, 300] : [180, 300, 450, 600, 900, 1200, 1800, 2400, 3600];
-  options.forEach(s=>{
-    const o = document.createElement('option');
-    o.value = s; o.textContent = formatTimeLabel(s);
-    sel.appendChild(o);
-  });
+  const sel=document.getElementById('timer-seconds');
+  if(!sel)return;
+  sel.innerHTML='';
+  if(mode==='none'){sel.disabled=true;sel.style.display='none';return;}
+  sel.style.display='';sel.disabled=false;
+  const options=mode==='permove'?[30,60,90,120,180,240,300]:[180,300,450,600,900,1200,1800,2400,3600];
+  options.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=formatTimeLabel(s);sel.appendChild(o);});
 }
 function formatTimeLabel(sec){
-  if(sec < 60) return sec + 's';
-  const m = Math.floor(sec / 60), r = sec % 60;
-  return r === 0 ? m + ' min' : m + 'm ' + r + 's';
+  if(sec<60)return sec+'s';
+  const m=Math.floor(sec/60),r=sec%60;
+  return r===0?m+' min':m+'m '+r+'s';
 }
 function formatTime(sec){
-  if(sec === null || sec === undefined) return '--:--';
-  const s = Math.max(0, Math.ceil(sec));
-  const m = Math.floor(s / 60), r = s % 60;
-  return m + ':' + r.toString().padStart(2, '0');
+  if(sec===null||sec===undefined)return '--:--';
+  const s=Math.max(0,Math.ceil(sec));
+  const m=Math.floor(s/60),r=s%60;
+  return m+':'+r.toString().padStart(2,'0');
 }
 function describeTimer(tcfg){
-  if(!tcfg || tcfg.mode === 'none') return 'Nessun timer';
-  const lbl = formatTimeLabel(tcfg.seconds);
-  if(tcfg.mode === 'permove') return lbl + ' per mossa';
-  if(tcfg.mode === 'total') return lbl + ' totali a testa';
+  if(!tcfg||tcfg.mode==='none')return 'Nessun timer';
+  const lbl=formatTimeLabel(tcfg.seconds);
+  if(tcfg.mode==='permove')return lbl+' per mossa';
+  if(tcfg.mode==='total')return lbl+' totali a testa';
   return 'Nessun timer';
 }
 function getRemainingTime(playerIdx){
-  if(!state || !state.timerMode || state.timerMode === 'none') return null;
-  const now = Date.now();
-  const elapsed = Math.max(0, (now - (state.turnStartTime || now)) / 1000);
-  if(state.timerMode === 'permove'){
-    if(playerIdx === state.current) return Math.max(0, state.timePerPlayer - elapsed);
+  if(!state||!state.timerMode||state.timerMode==='none')return null;
+  const now=Date.now();
+  const elapsed=Math.max(0,(now-(state.turnStartTime||now))/1000);
+  if(state.timerMode==='permove'){
+    if(playerIdx===state.current)return Math.max(0,state.timePerPlayer-elapsed);
     return state.timePerPlayer;
   }
-  if(state.timerMode === 'total'){
-    const bank = (state.playerTime && state.playerTime[playerIdx]) || 0;
-    if(playerIdx === state.current) return Math.max(0, bank - elapsed);
+  if(state.timerMode==='total'){
+    const bank=(state.playerTime&&state.playerTime[playerIdx])||0;
+    if(playerIdx===state.current)return Math.max(0,bank-elapsed);
     return bank;
   }
   return null;
 }
 function startTimer(){
   stopTimer();
-  if(!state) return;
-  if(state.mode === 'online' && online.phase !== 'playing') return;
-  if(!state.timerMode || state.timerMode === 'none') return;
-  state.timerInterval = setInterval(tickTimer, 250);
+  if(!state)return;
+  if(state.mode==='online'&&online.phase!=='playing')return;
+  if(!state.timerMode||state.timerMode==='none')return;
+  state.timerInterval=setInterval(tickTimer,250);
   updateTimerDisplay();
 }
-function stopTimer(){
-  if(state && state.timerInterval){ clearInterval(state.timerInterval); state.timerInterval = null; }
-}
+function stopTimer(){if(state&&state.timerInterval){clearInterval(state.timerInterval);state.timerInterval=null;}}
 function tickTimer(){
-  if(!state || state.over){ stopTimer(); return; }
-  if(state.mode === 'online' && online.phase !== 'playing') return;
-  if(!state.timerMode || state.timerMode === 'none') return;
-  const rem = getRemainingTime(state.current);
-  if(rem !== null && rem <= 0){
-    if(state.mode === 'online'){ if(online.isHost) handleTimeout(); }
+  if(!state||state.over){stopTimer();return;}
+  if(state.mode==='online'&&online.phase!=='playing')return;
+  if(!state.timerMode||state.timerMode==='none')return;
+  const rem=getRemainingTime(state.current);
+  if(rem!==null&&rem<=0){
+    if(state.mode==='online'){if(online.isHost)handleTimeout();}
     else handleTimeout();
   }
   updateTimerDisplay();
 }
 function handleTimeout(){
-  if(!state || state.over) return;
-  if(online.guestWaiting) return;
-  const pl = state.players[state.current];
-  if(!pl) return;
-  if(state.timerMode === 'permove'){
-    setStatus(`⏱ Tempo scaduto per ${pl.name}: passa il turno.`, 'err');
+  if(!state||state.over)return;
+  if(online.guestWaiting)return;
+  const pl=state.players[state.current];
+  if(!pl)return;
+  if(state.timerMode==='permove'){
+    setStatus(`⏱ Tempo scaduto per ${pl.name}: passa il turno.`,'err');
     state.passCount++;
-    if(state.passCount >= state.players.length * 2){ endGame('Partita terminata (passaggi consecutivi).'); return; }
+    if(state.passCount>=state.players.length*2){endGame('Partita terminata (passaggi consecutivi).');return;}
     endTurn();
-  } else if(state.timerMode === 'total'){
-    endGame(`⏱ Tempo scaduto per ${pl.name}!`, true);
+  }else if(state.timerMode==='total'){
+    endGame(`⏱ Tempo scaduto per ${pl.name}!`,true);
   }
 }
 function updateTimerDisplay(){
-  document.querySelectorAll('[data-timer-idx]').forEach(el => {
-    const i = parseInt(el.dataset.timerIdx);
-    const rem = getRemainingTime(i);
-    el.textContent = formatTime(rem);
-    el.className = 'pill-timer';
-    if(rem !== null){
-      if(rem <= 10) el.classList.add('critical');
-      else if(rem <= 30) el.classList.add('low');
+  document.querySelectorAll('[data-timer-idx]').forEach(el=>{
+    const i=parseInt(el.dataset.timerIdx);
+    const rem=getRemainingTime(i);
+    el.textContent=formatTime(rem);
+    el.className='pill-timer';
+    if(rem!==null){
+      if(rem<=10)el.classList.add('critical');
+      else if(rem<=30)el.classList.add('low');
     }
   });
 }
 
+// ===== CORE GIOCO =====
 function newBag(){
-  const bag = [];
+  const bag=[];
   for(const [l,n] of Object.entries(TILE_COUNTS)){
-    for(let i=0;i<n;i++) bag.push({letter:l, pts:TILE_PTS[l]});
+    for(let i=0;i<n;i++)bag.push({letter:l,pts:TILE_PTS[l]});
   }
-  for(let i=bag.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [bag[i],bag[j]]=[bag[j],bag[i]]; }
+  for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}
   return bag;
 }
 function drawTiles(n){
-  const drawn = [];
-  for(let i=0;i<n && state.bag.length>0;i++) drawn.push(state.bag.pop());
+  const drawn=[];
+  for(let i=0;i<n&&state.bag.length>0;i++)drawn.push(state.bag.pop());
   return drawn;
 }
-
-function pickRandomStarter(players){
-  return Math.floor(Math.random() * players.length);
-}
-
-function newGame(mode, config){
+function pickRandomStarter(players){return Math.floor(Math.random()*players.length);}
+function newGame(mode,config){
   stopTimer();
-  if(tossTimer){ clearTimeout(tossTimer); tossTimer = null; }
-  const playerConfigs = config && config.players
-    ? config.players
-    : mode === 'ai'
-      ? [{name:'Tu', ai:false}, {name:'Computer', ai:true}]
-      : [{name:'Giocatore 1', ai:false}, {name:'Giocatore 2', ai:false}];
-  const tcfg = (config && config.timer) ? config.timer : readTimerFromUI();
-  const starterIdx = pickRandomStarter(playerConfigs);
-  state = {
-    board: Array.from({length:15},()=>Array(15).fill(null)),
-    bag: newBag(),
-    players: playerConfigs.map(p=>({name:p.name, rack:[], score:0, ai:p.ai})),
-    current: starterIdx, pending: [], selected: null, mode,
-    over: false, passCount: 0, firstMove: true,
-    timerMode: tcfg.mode || 'none',
-    timePerPlayer: tcfg.seconds || 60,
-    playerTime: playerConfigs.map(()=>tcfg.seconds||60),
-    turnStartTime: Date.now(),
-    timerInterval: null,
-    hintUsed: false,
-    tossDone: false
+  if(tossTimer){clearTimeout(tossTimer);tossTimer=null;}
+  const playerConfigs=config&&config.players?config.players:mode==='ai'?[{name:'Tu',ai:false},{name:'Computer',ai:true}]:[{name:'Giocatore 1',ai:false},{name:'Giocatore 2',ai:false}];
+  const tcfg=(config&&config.timer)?config.timer:readTimerFromUI();
+  const starterIdx=pickRandomStarter(playerConfigs);
+  state={
+    board:Array.from({length:15},()=>Array(15).fill(null)),
+    bag:newBag(),
+    players:playerConfigs.map(p=>({name:p.name,rack:[],score:0,ai:p.ai})),
+    current:starterIdx,pending:[],selected:null,mode,
+    over:false,passCount:0,firstMove:true,
+    timerMode:tcfg.mode||'none',
+    timePerPlayer:tcfg.seconds||60,
+    playerTime:playerConfigs.map(()=>tcfg.seconds||60),
+    turnStartTime:Date.now(),
+    timerInterval:null,
+    hintUsed:false,
+    tossDone:false
   };
-  state.players.forEach(p=>{ p.rack = drawTiles(7); });
-  online.guestWaiting = false;
+  state.players.forEach(p=>{p.rack=drawTiles(7);});
+  online.guestWaiting=false;
   render();
-  const starter = state.players[starterIdx];
-  const timerNote = state.timerMode !== 'none' ? ` · ${describeTimer(tcfg)}` : '';
-  setStatus(`🎲 Sorteggio in corso...`, 'toss');
+  const starter=state.players[starterIdx];
+  const timerNote=state.timerMode!=='none'?` · ${describeTimer(tcfg)}`:'';
+  setStatus(`🎲 Sorteggio in corso...`,'toss');
   renderScoreBar();
   setTimeout(()=>{
-    if(!state || state.over) return;
-    const pills = document.querySelectorAll('.score-pill');
-    let targetPill = null;
-    const order = getScoreOrder();
-    const posInOrder = order.indexOf(starterIdx);
-    if(posInOrder >= 0 && pills[posInOrder]) targetPill = pills[posInOrder];
-    if(targetPill) targetPill.classList.add('dice-roll');
-    setStatus(`🎲 Sorteggio: inizia ${starter.name}!${timerNote}`, 'toss');
-  }, 400);
-  tossTimer = setTimeout(()=>{
-    if(!state || state.over) return;
-    state.tossDone = true;
+    if(!state||state.over)return;
+    const pills=document.querySelectorAll('.score-pill');
+    let targetPill=null;
+    const order=getScoreOrder();
+    const posInOrder=order.indexOf(starterIdx);
+    if(posInOrder>=0&&pills[posInOrder])targetPill=pills[posInOrder];
+    if(targetPill)targetPill.classList.add('dice-roll');
+    setStatus(`🎲 Sorteggio: inizia ${starter.name}!${timerNote}`,'toss');
+  },400);
+  tossTimer=setTimeout(()=>{
+    if(!state||state.over)return;
+    state.tossDone=true;
     setStatus(`Tocca a ${state.players[state.current].name}.${timerNote}`);
-    if(state.players[state.current].ai){ setTimeout(aiTurn, 600); }
-  }, 2200);
-  document.querySelectorAll('#mode-bar button').forEach(b=> b.classList.toggle('active', b.dataset.m===mode));
+    if(state.players[state.current].ai){setTimeout(aiTurn,600);}
+  },2200);
+  document.querySelectorAll('#mode-bar button').forEach(b=>b.classList.toggle('active',b.dataset.m===mode));
   startTimer();
   scheduleFit();
 }
 
-function hasNeighborOnBoard(board, r, c){
-  const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+function hasNeighborOnBoard(board,r,c){
+  const dirs=[[-1,0],[1,0],[0,-1],[0,1]];
   for(const [dr,dc] of dirs){
-    const nr = r+dr, nc = c+dc;
-    if(nr>=0 && nr<15 && nc>=0 && nc<15 && board[nr][nc]) return true;
+    const nr=r+dr,nc=c+dc;
+    if(nr>=0&&nr<15&&nc>=0&&nc<15&&board[nr][nc])return true;
   }
   return false;
 }
-function findAllWords(board, placements, dir){
-  const words = [];
-  if(dir === 'H'){
-    const row = placements[0].r;
-    let minC = Math.min(...placements.map(p=>p.c)), maxC = Math.max(...placements.map(p=>p.c));
-    while(minC>0 && board[row][minC-1]) minC--;
-    while(maxC<14 && board[row][maxC+1]) maxC++;
-    const cells = []; let w = '';
-    for(let c=minC;c<=maxC;c++){ cells.push({r:row,c}); w += board[row][c].letter; }
-    if(w.length >= 2) words.push({word:w, cells});
-  } else {
-    const col = placements[0].c;
-    let minR = Math.min(...placements.map(p=>p.r)), maxR = Math.max(...placements.map(p=>p.r));
-    while(minR>0 && board[minR-1][col]) minR--;
-    while(maxR<14 && board[maxR+1][col]) maxR++;
-    const cells = []; let w = '';
-    for(let r=minR;r<=maxR;r++){ cells.push({r,c:col}); w += board[r][col].letter; }
-    if(w.length >= 2) words.push({word:w, cells});
+function findAllWords(board,placements,dir){
+  const words=[];
+  if(dir==='H'){
+    const row=placements[0].r;
+    let minC=Math.min(...placements.map(p=>p.c)),maxC=Math.max(...placements.map(p=>p.c));
+    while(minC>0&&board[row][minC-1])minC--;
+    while(maxC<14&&board[row][maxC+1])maxC++;
+    const cells=[];let w='';
+    for(let c=minC;c<=maxC;c++){cells.push({r:row,c});w+=board[row][c].letter;}
+    if(w.length>=2)words.push({word:w,cells});
+  }else{
+    const col=placements[0].c;
+    let minR=Math.min(...placements.map(p=>p.r)),maxR=Math.max(...placements.map(p=>p.r));
+    while(minR>0&&board[minR-1][col])minR--;
+    while(maxR<14&&board[maxR+1][col])maxR++;
+    const cells=[];let w='';
+    for(let r=minR;r<=maxR;r++){cells.push({r,c:col});w+=board[r][col].letter;}
+    if(w.length>=2)words.push({word:w,cells});
   }
   for(const p of placements){
-    if(dir === 'H'){
-      let minR = p.r, maxR = p.r;
-      while(minR>0 && board[minR-1][p.c]) minR--;
-      while(maxR<14 && board[maxR+1][p.c]) maxR++;
-      if(maxR-minR >= 1){
-        const cells = []; let w = '';
-        for(let r=minR;r<=maxR;r++){ cells.push({r,c:p.c}); w += board[r][p.c].letter; }
-        words.push({word:w, cells});
+    if(dir==='H'){
+      let minR=p.r,maxR=p.r;
+      while(minR>0&&board[minR-1][p.c])minR--;
+      while(maxR<14&&board[maxR+1][p.c])maxR++;
+      if(maxR-minR>=1){
+        const cells=[];let w='';
+        for(let r=minR;r<=maxR;r++){cells.push({r,c:p.c});w+=board[r][p.c].letter;}
+        words.push({word:w,cells});
       }
-    } else {
-      let minC = p.c, maxC = p.c;
-      while(minC>0 && board[p.r][minC-1]) minC--;
-      while(maxC<14 && board[p.r][maxC+1]) maxC++;
-      if(maxC-minC >= 1){
-        const cells = []; let w = '';
-        for(let c=minC;c<=maxC;c++){ cells.push({r:p.r,c}); w += board[p.r][c].letter; }
-        words.push({word:w, cells});
+    }else{
+      let minC=p.c,maxC=p.c;
+      while(minC>0&&board[p.r][minC-1])minC--;
+      while(maxC<14&&board[p.r][maxC+1])maxC++;
+      if(maxC-minC>=1){
+        const cells=[];let w='';
+        for(let c=minC;c<=maxC;c++){cells.push({r:p.r,c});w+=board[p.r][c].letter;}
+        words.push({word:w,cells});
       }
     }
   }
   return words;
 }
 function analyzeMove(placements){
-  if(placements.length === 0) return {score:0, words:[], invalidWords:[], error:null, bingo:false};
-  let dir = null;
-  if(placements.length > 1){
-    const sameRow = placements.every(p=>p.r===placements[0].r);
-    const sameCol = placements.every(p=>p.c===placements[0].c);
-    if(!sameRow && !sameCol) return {error:'Le lettere devono essere allineate.', score:0, words:[], invalidWords:[], bingo:false};
-    dir = sameRow ? 'H' : 'V';
-  } else dir = 'H';
-  const seen = new Set();
+  if(placements.length===0)return {score:0,words:[],invalidWords:[],error:null,bingo:false};
+  let dir=null;
+  if(placements.length>1){
+    const sameRow=placements.every(p=>p.r===placements[0].r);
+    const sameCol=placements.every(p=>p.c===placements[0].c);
+    if(!sameRow&&!sameCol)return {error:'Le lettere devono essere allineate.',score:0,words:[],invalidWords:[],bingo:false};
+    dir=sameRow?'H':'V';
+  }else dir='H';
+  const seen=new Set();
   for(const p of placements){
-    if(p.r<0 || p.r>=15 || p.c<0 || p.c>=15) return {error:'Fuori dal tabellone.', score:0, words:[], invalidWords:[], bingo:false};
-    if(state.board[p.r][p.c]) return {error:'Cella già occupata.', score:0, words:[], invalidWords:[], bingo:false};
-    const k = p.r+','+p.c;
-    if(seen.has(k)) return {error:'Due lettere sulla stessa cella.', score:0, words:[], invalidWords:[], bingo:false};
+    if(p.r<0||p.r>=15||p.c<0||p.c>=15)return {error:'Fuori dal tabellone.',score:0,words:[],invalidWords:[],bingo:false};
+    if(state.board[p.r][p.c])return {error:'Cella già occupata.',score:0,words:[],invalidWords:[],bingo:false};
+    const k=p.r+','+p.c;
+    if(seen.has(k))return {error:'Due lettere sulla stessa cella.',score:0,words:[],invalidWords:[],bingo:false};
     seen.add(k);
   }
   if(state.firstMove){
-    if(!placements.some(p=>p.r===7 && p.c===7))
-      return {error:'La prima parola deve coprire la casella centrale (★).', score:0, words:[], invalidWords:[], bingo:false};
-  } else {
-    if(!placements.some(p=>hasNeighborOnBoard(state.board, p.r, p.c)))
-      return {error:'La parola deve collegarsi a quelle esistenti.', score:0, words:[], invalidWords:[], bingo:false};
+    if(!placements.some(p=>p.r===7&&p.c===7))return {error:'La prima parola deve coprire la casella centrale (★).',score:0,words:[],invalidWords:[],bingo:false};
+  }else{
+    if(!placements.some(p=>hasNeighborOnBoard(state.board,p.r,p.c)))return {error:'La parola deve collegarsi a quelle esistenti.',score:0,words:[],invalidWords:[],bingo:false};
   }
-  for(const p of placements) state.board[p.r][p.c] = {letter:p.tile.letter, pts:p.tile.pts};
+  for(const p of placements)state.board[p.r][p.c]={letter:p.tile.letter,pts:p.tile.pts};
   let allWords;
-  if(placements.length === 1){
-    const hW = findAllWords(state.board, placements, 'H');
-    const vW = findAllWords(state.board, placements, 'V');
-    const seenW = new Set(); const dedup = [];
-    for(const w of [...hW, ...vW]){
-      if(w.word.length < 2) continue;
-      const key = w.word + ':' + w.cells.map(c=>c.r+','+c.c).sort().join('|');
-      if(!seenW.has(key)){ seenW.add(key); dedup.push(w); }
+  if(placements.length===1){
+    const hW=findAllWords(state.board,placements,'H');
+    const vW=findAllWords(state.board,placements,'V');
+    const seenW=new Set();const dedup=[];
+    for(const w of [...hW,...vW]){
+      if(w.word.length<2)continue;
+      const key=w.word+':'+w.cells.map(c=>c.r+','+c.c).sort().join('|');
+      if(!seenW.has(key)){seenW.add(key);dedup.push(w);}
     }
-    allWords = dedup;
-  } else allWords = findAllWords(state.board, placements, dir);
-  let score = 0;
-  const invalidWords = [];
-  const validWords = [];
+    allWords=dedup;
+  }else allWords=findAllWords(state.board,placements,dir);
+  let score=0;
+  const invalidWords=[];
+  const validWords=[];
   for(const w of allWords){
-    if(w.word.length < 2) continue;
-    let wScore = 0, wMult = 1;
+    if(w.word.length<2)continue;
+    let wScore=0,wMult=1;
     for(const cell of w.cells){
-      const isNew = seen.has(cell.r+','+cell.c);
-      const tile = state.board[cell.r][cell.c];
-      let ts = tile.pts;
+      const isNew=seen.has(cell.r+','+cell.c);
+      const tile=state.board[cell.r][cell.c];
+      let ts=tile.pts;
       if(isNew){
-        const prem = PREM[cell.r][cell.c];
-        if(prem === 'TL') ts *= 3;
-        else if(prem === 'DL') ts *= 2;
-        else if(prem === 'TW') wMult *= 3;
-        else if(prem === 'DW') wMult *= 2;
-        else if(prem === 'CENTER') wMult *= 2;
+        const prem=PREM[cell.r][cell.c];
+        if(prem==='TL')ts*=3;
+        else if(prem==='DL')ts*=2;
+        else if(prem==='TW')wMult*=3;
+        else if(prem==='DW')wMult*=2;
+        else if(prem==='CENTER')wMult*=2;
       }
-      wScore += ts;
+      wScore+=ts;
     }
-    const wordScore = wScore * wMult;
-    const valid = DICT.has(normalizeWord(w.word));
-    validWords.push({word:w.word, cells:w.cells, score:wordScore, valid});
-    if(!valid) invalidWords.push(w.word);
-    score += wordScore;
+    const wordScore=wScore*wMult;
+    const valid=DICT.has(normalizeWord(w.word));
+    validWords.push({word:w.word,cells:w.cells,score:wordScore,valid});
+    if(!valid)invalidWords.push(w.word);
+    score+=wordScore;
   }
-  const bingo = placements.length === 7;
-  if(bingo) score += 50;
-  if(validWords.length === 0){
-    for(const p of placements) state.board[p.r][p.c] = null;
-    return {error:'Nessuna parola valida.', score:0, words:[], invalidWords:[], bingo:false};
+  const bingo=placements.length===7;
+  if(bingo)score+=50;
+  if(validWords.length===0){
+    for(const p of placements)state.board[p.r][p.c]=null;
+    return {error:'Nessuna parola valida.',score:0,words:[],invalidWords:[],bingo:false};
   }
-  for(const p of placements) state.board[p.r][p.c] = null;
-  return {score, words:validWords, invalidWords, error:null, bingo};
+  for(const p of placements)state.board[p.r][p.c]=null;
+  return {score,words:validWords,invalidWords,error:null,bingo};
 }
 function validateMove(placements){
-  const res = analyzeMove(placements);
-  if(res.error) return {error:res.error};
-  if(res.invalidWords.length > 0) return {error:`"${res.invalidWords[0]}" non è nel dizionario.`};
-  return {score:res.score, words:res.words};
+  const res=analyzeMove(placements);
+  if(res.error)return {error:res.error};
+  if(res.invalidWords.length>0)return {error:`"${res.invalidWords[0]}" non è nel dizionario.`};
+  return {score:res.score,words:res.words};
 }
 function commitMove(placements){
-  const res = validateMove(placements);
-  if(res.error) return res;
-  for(const p of placements) state.board[p.r][p.c] = {letter:p.tile.letter, pts:p.tile.pts};
-  const usedIdx = new Set(placements.map(p=>p.rackIdx));
-  const pl = state.players[state.current];
-  pl.rack = pl.rack.filter((_,i)=>!usedIdx.has(i));
-  pl.score += res.score;
-  state.firstMove = false;
-  state.passCount = 0;
-  const newTiles = drawTiles(7 - pl.rack.length);
-  pl.rack = [...pl.rack, ...newTiles];
-  const wordsStr = res.words.map(w=>w.word).join(', ');
-  setStatus(`+${res.score} punti! (${wordsStr})`, 'ok');
-  return {ok:true, score:res.score, words:res.words};
+  const res=validateMove(placements);
+  if(res.error)return res;
+  for(const p of placements)state.board[p.r][p.c]={letter:p.tile.letter,pts:p.tile.pts};
+  const usedIdx=new Set(placements.map(p=>p.rackIdx));
+  const pl=state.players[state.current];
+  pl.rack=pl.rack.filter((_,i)=>!usedIdx.has(i));
+  pl.score+=res.score;
+  state.firstMove=false;
+  state.passCount=0;
+  const newTiles=drawTiles(7-pl.rack.length);
+  pl.rack=[...pl.rack,...newTiles];
+  const wordsStr=res.words.map(w=>w.word).join(', ');
+  setStatus(`+${res.score} punti! (${wordsStr})`,'ok');
+  return {ok:true,score:res.score,words:res.words};
 }
-
 function getScoreOrder(){
-  if(!state) return [];
-  if(state.mode === 'online'){
-    const myIdx = online.mySlot !== null ? online.mySlot : 0;
-    const order = [];
-    if(myIdx < state.players.length) order.push(myIdx);
-    for(let i=0;i<state.players.length;i++) if(i !== myIdx) order.push(i);
+  if(!state)return [];
+  if(state.mode==='online'){
+    const myIdx=online.mySlot!==null?online.mySlot:0;
+    const order=[];
+    if(myIdx<state.players.length)order.push(myIdx);
+    for(let i=0;i<state.players.length;i++)if(i!==myIdx)order.push(i);
     return order;
   }
   return state.players.map((_,i)=>i);
 }
 
+// ===== RENDER =====
 function render(){
   renderBoard();
   renderRack();
   renderScoreBar();
-  const analysis = state && state.pending.length > 0 ? analyzeMove(state.pending) : null;
+  const analysis=state&&state.pending.length>0?analyzeMove(state.pending):null;
   updateScorePreview(analysis);
   updateButtons();
 }
-
 function renderBoard(){
-  const el = document.getElementById('board');
-  el.innerHTML = '';
+  const el=document.getElementById('board');
+  el.innerHTML='';
   for(let r=0;r<15;r++){
     for(let c=0;c<15;c++){
-      const d = document.createElement('div');
-      d.className = 'cell'; d.dataset.r = r; d.dataset.c = c;
-      const tile = state ? state.board[r][c] : null;
-      const pendingTile = state ? state.pending.find(p=>p.r===r && p.c===c) : null;
+      const d=document.createElement('div');
+      d.className='cell';d.dataset.r=r;d.dataset.c=c;
+      const tile=state?state.board[r][c]:null;
+      const pendingTile=state?state.pending.find(p=>p.r===r&&p.c===c):null;
       if(tile){
         d.classList.add('has');
-        const t = document.createElement('div');
-        t.className = 'tile';
-        t.innerHTML = `${tile.letter}<span class="p">${tile.pts}</span>`;
+        const t=document.createElement('div');
+        t.className='tile';
+        t.innerHTML=`${tile.letter}<span class="p">${tile.pts}</span>`;
         d.appendChild(t);
-      } else if(pendingTile){
+      }else if(pendingTile){
         d.classList.add('has');
-        const t = document.createElement('div');
-        t.className = 'tile pending' + (pendingTile.fromHint ? ' hint' : '');
-        t.innerHTML = `${pendingTile.tile.letter}<span class="p">${pendingTile.tile.pts}</span>`;
+        const t=document.createElement('div');
+        t.className='tile pending'+(pendingTile.fromHint?' hint':'');
+        t.innerHTML=`${pendingTile.tile.letter}<span class="p">${pendingTile.tile.pts}</span>`;
         d.appendChild(t);
-      } else {
-        const prem = PREM[r][c];
-        if(prem === 'CENTER'){ d.classList.add('center'); d.textContent = '★'; }
-        else if(prem === 'TW'){ d.classList.add('tw'); d.textContent = '3×'; }
-        else if(prem === 'DW'){ d.classList.add('dw'); d.textContent = '2×'; }
-        else if(prem === 'TL'){ d.classList.add('tl'); d.textContent = '3L'; }
-        else if(prem === 'DL'){ d.classList.add('dl'); d.textContent = '2L'; }
+      }else{
+        const prem=PREM[r][c];
+        if(prem==='CENTER'){d.classList.add('center');d.textContent='★';}
+        else if(prem==='TW'){d.classList.add('tw');d.textContent='3×';}
+        else if(prem==='DW'){d.classList.add('dw');d.textContent='2×';}
+        else if(prem==='TL'){d.classList.add('tl');d.textContent='3L';}
+        else if(prem==='DL'){d.classList.add('dl');d.textContent='2L';}
         else d.classList.add('empty');
       }
-      d.onclick = ()=>onCellClick(r,c);
+      d.onclick=()=>onCellClick(r,c);
       el.appendChild(d);
     }
   }
 }
-
 function renderRack(){
-  const el = document.getElementById('rack');
-  const lbl = document.getElementById('rack-label');
-  if(!state){ lbl.textContent = 'In attesa...'; el.innerHTML = ''; return; }
-  if(state.mode === 'online' && online.phase === 'lobby'){
-    lbl.textContent = 'In attesa che la partita inizi...'; el.innerHTML = ''; return;
-  }
+  const el=document.getElementById('rack');
+  const lbl=document.getElementById('rack-label');
+  if(!state){lbl.textContent='In attesa...';el.innerHTML='';return;}
+  if(state.mode==='online'&&online.phase==='lobby'){lbl.textContent='In attesa che la partita inizi...';el.innerHTML='';return;}
   let idx;
-  if(state.mode === 'online') idx = online.mySlot !== null ? online.mySlot : 0;
-  else idx = state.current;
-  const pl = state.players[idx];
-  if(!pl){ lbl.textContent = 'In attesa...'; el.innerHTML = ''; return; }
-  if(pl.ai){ lbl.textContent = `${pl.name} sta giocando...`; el.innerHTML = ''; return; }
-  const isMyTurn = state.mode !== 'online' || isMyTurnOnline();
-  const pendingIdxs = new Set(state.pending.map(p=>p.rackIdx));
-  lbl.textContent = `Mano di ${pl.name} — ${pl.rack.length - pendingIdxs.size} lettere · 🎲 ${state.bag.length}` + (isMyTurn ? '' : ' (attendi)');
-  el.innerHTML = '';
+  if(state.mode==='online')idx=online.mySlot!==null?online.mySlot:0;
+  else idx=state.current;
+  const pl=state.players[idx];
+  if(!pl){lbl.textContent='In attesa...';el.innerHTML='';return;}
+  if(pl.ai){lbl.textContent=`${pl.name} sta giocando...`;el.innerHTML='';return;}
+  const isMyTurn=state.mode!=='online'||isMyTurnOnline();
+  const pendingIdxs=new Set(state.pending.map(p=>p.rackIdx));
+  lbl.textContent=`Mano di ${pl.name} — ${pl.rack.length-pendingIdxs.size} lettere · 🎲 ${state.bag.length}`+(isMyTurn?'':' (attendi)');
+  el.innerHTML='';
   pl.rack.forEach((tile,i)=>{
-    const d = document.createElement('div');
-    d.className = 'rtile';
-    if(pendingIdxs.has(i)) d.classList.add('pending');
-    if(state.selected === i) d.classList.add('sel');
-    d.innerHTML = `${tile.letter}<span class="p">${tile.pts}</span>`;
-    d.onclick = ()=>{
-      if(pl.ai) return;
-      if(online.guestWaiting) return;
-      if(state.mode === 'online' && !isMyTurnOnline()) return;
-      if(idx !== state.current) return;
-      if(pendingIdxs.has(i)) return;
-      if(!state.tossDone && state.mode !== 'online') return;
-      state.selected = state.selected === i ? null : i;
+    const d=document.createElement('div');
+    d.className='rtile';
+    if(pendingIdxs.has(i))d.classList.add('pending');
+    if(state.selected===i)d.classList.add('sel');
+    d.innerHTML=`${tile.letter}<span class="p">${tile.pts}</span>`;
+    d.onclick=()=>{
+      if(pl.ai)return;
+      if(online.guestWaiting)return;
+      if(state.mode==='online'&&!isMyTurnOnline())return;
+      if(idx!==state.current)return;
+      if(pendingIdxs.has(i))return;
+      if(!state.tossDone&&state.mode!=='online')return;
+      state.selected=state.selected===i?null:i;
       renderRack();
     };
     el.appendChild(d);
   });
   for(let i=pl.rack.length;i<7;i++){
-    const d = document.createElement('div');
-    d.className = 'rtile dis';
+    const d=document.createElement('div');
+    d.className='rtile dis';
     el.appendChild(d);
   }
 }
-
 function renderScoreBar(){
-  const el = document.getElementById('score-bar');
-  el.innerHTML = '';
-  if(!state) return;
-  const order = getScoreOrder();
+  const el=document.getElementById('score-bar');
+  el.innerHTML='';
+  if(!state)return;
+  const order=getScoreOrder();
   order.forEach(i=>{
-    const p = state.players[i];
-    if(!p) return;
-    const isCur = i === state.current;
-    const pill = document.createElement('div');
-    pill.className = 'score-pill' + (isCur ? ' cur' : '');
-    let timerHtml = '';
-    if(state.timerMode && state.timerMode !== 'none'){
-      const rem = getRemainingTime(i);
-      let cls = 'pill-timer';
-      if(rem !== null){
-        if(rem <= 10) cls += ' critical';
-        else if(rem <= 30) cls += ' low';
+    const p=state.players[i];
+    if(!p)return;
+    const isCur=i===state.current;
+    const pill=document.createElement('div');
+    pill.className='score-pill'+(isCur?' cur':'');
+    let timerHtml='';
+    if(state.timerMode&&state.timerMode!=='none'){
+      const rem=getRemainingTime(i);
+      let cls='pill-timer';
+      if(rem!==null){
+        if(rem<=10)cls+=' critical';
+        else if(rem<=30)cls+=' low';
       }
-      timerHtml = `<span class="${cls}" data-timer-idx="${i}">${formatTime(rem)}</span>`;
+      timerHtml=`<span class="${cls}" data-timer-idx="${i}">${formatTime(rem)}</span>`;
     }
-    pill.innerHTML = `<span class="pill-name">${escapeHtml(p.name)}${p.ai?' 🤖':''}</span>${timerHtml}<span class="pill-spacer"></span><span class="pill-score">${p.score}</span>`;
+    pill.innerHTML=`<span class="pill-name">${escapeHtml(p.name)}${p.ai?' 🤖':''}</span>${timerHtml}<span class="pill-spacer"></span><span class="pill-score">${p.score}</span>`;
     el.appendChild(pill);
   });
 }
-
 function updateScorePreview(analysis){
-  const el = document.getElementById('score-preview');
-  if(!el) return;
-  if(!analysis){ el.classList.add('hidden'); el.innerHTML = ''; return; }
+  const el=document.getElementById('score-preview');
+  if(!el)return;
+  if(!analysis){el.classList.add('hidden');el.innerHTML='';return;}
   el.classList.remove('hidden');
   if(analysis.error){
-    el.className = 'invalid';
-    el.innerHTML = `<div class="preview-msg">⚠️ ${escapeHtml(analysis.error)}</div>`;
+    el.className='invalid';
+    el.innerHTML=`<div class="preview-msg">⚠️ ${escapeHtml(analysis.error)}</div>`;
     return;
   }
-  const hasInvalid = analysis.invalidWords.length > 0;
-  el.className = hasInvalid ? 'warn' : '';
-  let html = '';
-  if(hasInvalid){
-    html += `<div class="preview-msg">⚠️ Parola non nel dizionario: ${escapeHtml(analysis.invalidWords.join(', '))}</div>`;
-  }
-  html += '<div class="preview-words">';
-  for(const w of analysis.words){
-    html += `<div class="preview-word">${escapeHtml(w.word.toUpperCase())}<span class="preview-pts">+${w.score}</span>${w.valid ? '' : '<span class="invalid-mark">✗</span>'}</div>`;
-  }
-  html += '</div>';
-  html += `<div class="preview-total">Totale: <b>+${analysis.score}</b> pt`;
-  if(analysis.bingo) html += '<span class="bingo">Bingo +50</span>';
-  html += '</div>';
-  el.innerHTML = html;
+  const hasInvalid=analysis.invalidWords.length>0;
+  el.className=hasInvalid?'warn':'';
+  let html='';
+  if(hasInvalid)html+=`<div class="preview-msg">⚠️ Parola non nel dizionario: ${escapeHtml(analysis.invalidWords.join(', '))}</div>`;
+  html+='<div class="preview-words">';
+  for(const w of analysis.words)html+=`<div class="preview-word">${escapeHtml(w.word.toUpperCase())}<span class="preview-pts">+${w.score}</span>${w.valid?'':'<span class="invalid-mark">✗</span>'}</div>`;
+  html+='</div>';
+  html+=`<div class="preview-total">Totale: <b>+${analysis.score}</b> pt`;
+  if(analysis.bingo)html+='<span class="bingo">Bingo +50</span>';
+  html+='</div>';
+  el.innerHTML=html;
 }
-
 function updateButtons(){
-  const ids = ['btn-submit','btn-recall','btn-shuffle','btn-exchange','btn-swap','btn-pass','btn-hint'];
-  if(!state || online.guestWaiting || state.over){
-    ids.forEach(id=>document.getElementById(id).disabled = true);
-    updateHintText();
-    return;
-  }
-  if(state.mode === 'online' && online.phase === 'lobby'){
-    ids.forEach(id=>document.getElementById(id).disabled = true);
-    updateHintText();
-    return;
-  }
-  const isAI = state.players[state.current] && state.players[state.current].ai;
-  const isMyTurn = state.mode !== 'online' ? !isAI : isMyTurnOnline();
-  const tossBlocking = !state.tossDone && state.mode !== 'online';
-  const canSubmit = state.pending.length > 0 && isMyTurn && !tossBlocking;
-  document.getElementById('btn-submit').disabled = !canSubmit;
-  ['btn-recall','btn-shuffle','btn-exchange','btn-swap','btn-pass'].forEach(id=>{
-    document.getElementById(id).disabled = !isMyTurn || isAI || tossBlocking;
-  });
-  const canHint = isMyTurn && !isAI && state.pending.length === 0 && !state.hintUsed && !tossBlocking;
-  document.getElementById('btn-hint').disabled = !canHint;
+  const ids=['btn-submit','btn-recall','btn-shuffle','btn-exchange','btn-swap','btn-pass','btn-hint'];
+  if(!state||online.guestWaiting||state.over){ids.forEach(id=>document.getElementById(id).disabled=true);updateHintText();return;}
+  if(state.mode==='online'&&online.phase==='lobby'){ids.forEach(id=>document.getElementById(id).disabled=true);updateHintText();return;}
+  const isAI=state.players[state.current]&&state.players[state.current].ai;
+  const isMyTurn=state.mode!=='online'?!isAI:isMyTurnOnline();
+  const tossBlocking=!state.tossDone&&state.mode!=='online';
+  const canSubmit=state.pending.length>0&&isMyTurn&&!tossBlocking;
+  document.getElementById('btn-submit').disabled=!canSubmit;
+  ['btn-recall','btn-shuffle','btn-exchange','btn-swap','btn-pass'].forEach(id=>{document.getElementById(id).disabled=!isMyTurn||isAI||tossBlocking;});
+  const canHint=isMyTurn&&!isAI&&state.pending.length===0&&!state.hintUsed&&!tossBlocking;
+  document.getElementById('btn-hint').disabled=!canHint;
   updateHintText();
 }
-
 function updateHintText(){
-  const btn = document.getElementById('btn-hint');
-  if(!btn) return;
-  if(state && state.hintUsed){
-    btn.textContent = '💡 Suggerimento usato';
-  } else {
-    btn.textContent = '💡 Super Suggerimento';
-  }
+  const btn=document.getElementById('btn-hint');
+  if(!btn)return;
+  if(state&&state.hintUsed)btn.textContent='💡 Suggerimento usato';
+  else btn.textContent='💡 Super Suggerimento';
 }
-
-function setStatus(msg, cls=''){
-  const el = document.getElementById('status');
-  el.textContent = msg; el.className = cls;
-}
-
+function setStatus(msg,cls=''){const el=document.getElementById('status');el.textContent=msg;el.className=cls;}
 function isMyTurnOnline(){
-  if(!state || state.mode !== 'online') return true;
-  if(!online.connected) return false;
-  if(online.mySlot === null) return false;
-  return state.current === online.mySlot;
+  if(!state||state.mode!=='online')return true;
+  if(!online.connected)return false;
+  if(online.mySlot===null)return false;
+  return state.current===online.mySlot;
 }
 
+// ===== INTERAZIONI =====
 function onCellClick(r,c){
-  if(!state || state.over) return;
-  if(online.guestWaiting) return;
-  if(state.mode === 'online' && online.phase === 'lobby') return;
-  if(!state.tossDone && state.mode !== 'online') return;
-  const isAI = state.players[state.current] && state.players[state.current].ai;
-  if(isAI) return;
-  if(state.mode === 'online' && !isMyTurnOnline()) return;
-  const idx = state.pending.findIndex(p=>p.r===r && p.c===c);
-  if(idx >= 0){ state.pending.splice(idx,1); render(); return; }
-  if(state.board[r][c]) return;
-  if(state.selected === null){ setStatus('Seleziona prima una lettera dalla mano.'); return; }
-  const pl = state.players[state.current];
-  if(state.pending.some(p=>p.rackIdx===state.selected)) return;
-  const tile = pl.rack[state.selected];
-  state.pending.push({r, c, tile, rackIdx: state.selected});
-  state.selected = null;
+  if(!state||state.over)return;
+  if(online.guestWaiting)return;
+  if(state.mode==='online'&&online.phase==='lobby')return;
+  if(!state.tossDone&&state.mode!=='online')return;
+  const isAI=state.players[state.current]&&state.players[state.current].ai;
+  if(isAI)return;
+  if(state.mode==='online'&&!isMyTurnOnline())return;
+  const idx=state.pending.findIndex(p=>p.r===r&&p.c===c);
+  if(idx>=0){state.pending.splice(idx,1);render();return;}
+  if(state.board[r][c])return;
+  if(state.selected===null){setStatus('Seleziona prima una lettera dalla mano.');return;}
+  const pl=state.players[state.current];
+  if(state.pending.some(p=>p.rackIdx===state.selected))return;
+  const tile=pl.rack[state.selected];
+  state.pending.push({r,c,tile,rackIdx:state.selected});
+  state.selected=null;
   render();
 }
 
-document.getElementById('btn-submit').onclick = ()=>{
-  if(!state || state.pending.length===0 || online.guestWaiting) return;
-  if(!state.tossDone && state.mode !== 'online') return;
-  if(state.mode==='online' && !isMyTurnOnline()) return;
-  if(state.mode==='online' && !online.isHost){
-    const placements = state.pending.map(p=>({r:p.r, c:p.c, letter:p.tile.letter}));
-    online.conn.send({type:'move', placements});
-    online.guestWaiting = true;
-    setStatus('Mossa inviata...'); updateButtons();
+document.getElementById('btn-submit').onclick=()=>{
+  if(!state||state.pending.length===0||online.guestWaiting)return;
+  if(!state.tossDone&&state.mode!=='online')return;
+  if(state.mode==='online'&&!isMyTurnOnline())return;
+  if(state.mode==='online'&&!online.isHost){
+    const placements=state.pending.map(p=>({r:p.r,c:p.c,letter:p.tile.letter}));
+    online.conn.send({type:'move',placements});
+    online.guestWaiting=true;
+    setStatus('Mossa inviata...');updateButtons();
     return;
   }
-  const res = commitMove(state.pending);
-  if(res.error){ setStatus(res.error, 'err'); return; }
-  state.pending = [];
+  const res=commitMove(state.pending);
+  if(res.error){setStatus(res.error,'err');return;}
+  state.pending=[];
   render();
   endTurn();
 };
-
-document.getElementById('btn-recall').onclick = ()=>{
-  if(online.guestWaiting || !state) return;
-  if(state.pending.length === 0) return;
-  state.pending = []; state.selected = null; render();
+document.getElementById('btn-recall').onclick=()=>{
+  if(online.guestWaiting||!state)return;
+  if(state.pending.length===0)return;
+  state.pending=[];state.selected=null;render();
   setStatus('Lettere riprese in mano.');
 };
-
-document.getElementById('btn-shuffle').onclick = ()=>{
-  if(online.guestWaiting || !state) return;
-  const pl = state.players[state.current];
-  for(let i=pl.rack.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [pl.rack[i],pl.rack[j]]=[pl.rack[j],pl.rack[i]]; }
-  state.selected = null; renderRack();
+document.getElementById('btn-shuffle').onclick=()=>{
+  if(online.guestWaiting||!state)return;
+  const pl=state.players[state.current];
+  for(let i=pl.rack.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pl.rack[i],pl.rack[j]]=[pl.rack[j],pl.rack[i]];}
+  state.selected=null;renderRack();
 };
-
-document.getElementById('btn-pass').onclick = ()=>{
-  if(online.guestWaiting || !state) return;
-  if(state.pending.length > 0){ setStatus('Riprendi prima le lettere piazzate.','err'); return; }
-  if(state.mode === 'online' && !online.isHost){
+document.getElementById('btn-pass').onclick=()=>{
+  if(online.guestWaiting||!state)return;
+  if(state.pending.length>0){setStatus('Riprendi prima le lettere piazzate.','err');return;}
+  if(state.mode==='online'&&!online.isHost){
     online.conn.send({type:'pass'});
-    online.guestWaiting = true;
-    setStatus('Passaggio inviato...'); updateButtons();
+    online.guestWaiting=true;
+    setStatus('Passaggio inviato...');updateButtons();
     return;
   }
   state.passCount++;
   setStatus(`${state.players[state.current].name} passa.`);
-  if(state.passCount >= state.players.length * 2){ endGame('Partita terminata (passaggi consecutivi).'); return; }
+  if(state.passCount>=state.players.length*2){endGame('Partita terminata (passaggi consecutivi).');return;}
   endTurn();
 };
-
-document.getElementById('btn-exchange').onclick = ()=>{
-  if(online.guestWaiting || !state) return;
-  if(state.pending.length > 0){ setStatus('Riprendi prima le lettere piazzate.','err'); return; }
-  if(state.mode === 'online' && !online.isHost){
+document.getElementById('btn-exchange').onclick=()=>{
+  if(online.guestWaiting||!state)return;
+  if(state.pending.length>0){setStatus('Riprendi prima le lettere piazzate.','err');return;}
+  if(state.mode==='online'&&!online.isHost){
     online.conn.send({type:'exchange'});
-    online.guestWaiting = true;
-    setStatus('Cambio inviato...'); updateButtons();
+    online.guestWaiting=true;
+    setStatus('Cambio inviato...');updateButtons();
     return;
   }
-  if(state.bag.length < 3){ setStatus('Sacchetto troppo scarso per cambiare.','err'); return; }
-  const pl = state.players[state.current];
-  if(pl.rack.length === 0) return;
-  const n = pl.rack.length;
-  const newOnes = drawTiles(n);
+  if(state.bag.length<3){setStatus('Sacchetto troppo scarso per cambiare.','err');return;}
+  const pl=state.players[state.current];
+  if(pl.rack.length===0)return;
+  const n=pl.rack.length;
+  const newOnes=drawTiles(n);
   state.bag.push(...pl.rack);
-  for(let i=state.bag.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [state.bag[i],state.bag[j]]=[state.bag[j],state.bag[i]]; }
-  pl.rack = newOnes;
+  for(let i=state.bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[state.bag[i],state.bag[j]]=[state.bag[j],state.bag[i]];}
+  pl.rack=newOnes;
   setStatus(`${pl.name} cambia ${n} lettere.`);
   endTurn();
 };
-
-document.getElementById('btn-swap').onclick = openSwapModal;
-
+document.getElementById('btn-swap').onclick=openSwapModal;
 function openSwapModal(){
-  if(online.guestWaiting || !state || state.over) return;
-  if(state.pending.length > 0){ setStatus('Riprendi prima le lettere piazzate.', 'err'); return; }
-  const cur = state.players[state.current];
-  if(!cur || cur.ai) return;
-  if(state.mode === 'online' && !isMyTurnOnline()) return;
-  const others = state.players
-    .map((p,i)=>({index:i, name:p.name, ai:p.ai, count:p.rack.length}))
-    .filter(p => p.index !== state.current);
-  if(others.length === 0) return;
-  const mbox = document.getElementById('mbox');
-  mbox.innerHTML = `<h2>Scambia la mano</h2><p>Scambia tutte le tue ${cur.rack.length} lettere con quelle di:</p><div id="swap-options"></div><button onclick="closeModal()" class="ghost" style="width:100%;margin-top:8px">Annulla</button>`;
-  const opts = document.getElementById('swap-options');
+  if(online.guestWaiting||!state||state.over)return;
+  if(state.pending.length>0){setStatus('Riprendi prima le lettere piazzate.','err');return;}
+  const cur=state.players[state.current];
+  if(!cur||cur.ai)return;
+  if(state.mode==='online'&&!isMyTurnOnline())return;
+  const others=state.players.map((p,i)=>({index:i,name:p.name,ai:p.ai,count:p.rack.length})).filter(p=>p.index!==state.current);
+  if(others.length===0)return;
+  const mbox=document.getElementById('mbox');
+  mbox.innerHTML=`<h2>Scambia la mano</h2><p>Scambia tutte le tue ${cur.rack.length} lettere con quelle di:</p><div id="swap-options"></div><button onclick="closeModal()" class="ghost" style="width:100%;margin-top:8px">Annulla</button>`;
+  const opts=document.getElementById('swap-options');
   others.forEach(o=>{
-    const b = document.createElement('button');
-    b.textContent = `${o.name}${o.ai?' 🤖':''} (${o.count} lettere)`;
-    b.style.cssText = 'width:100%;margin:4px 0;background:var(--pl);color:var(--text)';
-    if(o.count === 0){ b.disabled = true; b.style.opacity = '.4'; }
-    b.onclick = ()=>{ closeModal(); requestSwap(o.index); };
+    const b=document.createElement('button');
+    b.textContent=`${o.name}${o.ai?' 🤖':''} (${o.count} lettere)`;
+    b.style.cssText='width:100%;margin:4px 0;background:var(--pl);color:var(--text)';
+    if(o.count===0){b.disabled=true;b.style.opacity='.4';}
+    b.onclick=()=>{closeModal();requestSwap(o.index);};
     opts.appendChild(b);
   });
   document.getElementById('modal').classList.remove('hidden');
 }
-
 function requestSwap(targetIdx){
-  if(state.mode === 'online' && !online.isHost){
-    online.conn.send({type:'swap', target:targetIdx});
-    online.guestWaiting = true;
-    setStatus('Scambio inviato...'); updateButtons();
+  if(state.mode==='online'&&!online.isHost){
+    online.conn.send({type:'swap',target:targetIdx});
+    online.guestWaiting=true;
+    setStatus('Scambio inviato...');updateButtons();
     return;
   }
   performSwap(targetIdx);
 }
-
 function performSwap(targetIdx){
-  if(targetIdx === state.current) return;
-  if(targetIdx < 0 || targetIdx >= state.players.length) return;
-  const cur = state.players[state.current];
-  const target = state.players[targetIdx];
-  if(target.rack.length === 0){ setStatus('Il giocatore scelto non ha lettere.','err'); return; }
-  const temp = cur.rack; cur.rack = target.rack; target.rack = temp;
-  state.selected = null; state.pending = []; state.passCount = 0;
+  if(targetIdx===state.current)return;
+  if(targetIdx<0||targetIdx>=state.players.length)return;
+  const cur=state.players[state.current];
+  const target=state.players[targetIdx];
+  if(target.rack.length===0){setStatus('Il giocatore scelto non ha lettere.','err');return;}
+  const temp=cur.rack;cur.rack=target.rack;target.rack=temp;
+  state.selected=null;state.pending=[];state.passCount=0;
   setStatus(`${cur.name} ha scambiato la mano con ${target.name}.`);
   endTurn();
 }
-
-document.getElementById('btn-hint').onclick = ()=>{
-  if(!state || state.over || online.guestWaiting) return;
-  if(state.pending.length > 0){ setStatus('Riprendi prima le lettere piazzate.', 'err'); return; }
-  if(state.hintUsed){ setStatus('💡 Suggerimento già usato in questa partita.', 'err'); return; }
-  const isAI = state.players[state.current] && state.players[state.current].ai;
-  if(isAI) return;
-  if(state.mode === 'online' && !isMyTurnOnline()) return;
-  if(state.mode === 'online' && online.phase === 'lobby') return;
-  if(!state.tossDone && state.mode !== 'online') return;
-  if(!confirm('💡 Usare il SUPER SUGGERIMENTO?\n\nIl computer calcolerà la mossa migliore per te.\nPuoi usarlo UNA SOLA VOLTA per partita.')) return;
-  const btn = document.getElementById('btn-hint');
-  btn.disabled = true;
-  btn.textContent = '💡 Calcolo in corso...';
+document.getElementById('btn-hint').onclick=()=>{
+  if(!state||state.over||online.guestWaiting)return;
+  if(state.pending.length>0){setStatus('Riprendi prima le lettere piazzate.','err');return;}
+  if(state.hintUsed){setStatus('💡 Suggerimento già usato in questa partita.','err');return;}
+  const isAI=state.players[state.current]&&state.players[state.current].ai;
+  if(isAI)return;
+  if(state.mode==='online'&&!isMyTurnOnline())return;
+  if(state.mode==='online'&&online.phase==='lobby')return;
+  if(!state.tossDone&&state.mode!=='online')return;
+  if(!confirm('💡 Usare il SUPER SUGGERIMENTO?\n\nIl computer calcolerà la mossa migliore per te.\nPuoi usarlo UNA SOLA VOLTA per partita.'))return;
+  const btn=document.getElementById('btn-hint');
+  btn.disabled=true;
+  btn.textContent='💡 Calcolo in corso...';
   setStatus('💡 Il computer sta cercando la mossa migliore...');
   setTimeout(()=>{
     try{
-      const move = findAIMove();
-      if(!move || !move.placements || move.placements.length === 0){
-        setStatus('Nessuna parola trovata dal computer con la tua mano.', 'err');
-        btn.disabled = false;
-        updateHintText();
-        return;
+      const move=findAIMove();
+      if(!move||!move.placements||move.placements.length===0){
+        setStatus('Nessuna parola trovata dal computer con la tua mano.','err');
+        btn.disabled=false;updateHintText();return;
       }
-      const pl = state.players[state.current];
-      state.pending = move.placements.map(p=>({
-        r: p.r, c: p.c,
-        tile: pl.rack[p.rackIdx],
-        rackIdx: p.rackIdx,
-        fromHint: true
-      }));
-      state.selected = null;
-      state.hintUsed = true;
+      const pl=state.players[state.current];
+      state.pending=move.placements.map(p=>({r:p.r,c:p.c,tile:pl.rack[p.rackIdx],rackIdx:p.rackIdx,fromHint:true}));
+      state.selected=null;
+      state.hintUsed=true;
       render();
-      setStatus(`💡 Suggerimento: +${move.score} punti! Conferma o modifica la mossa.`, 'ok');
-      if(state.mode === 'online'){
-        if(online.isHost){ syncToAllGuests(); }
-        else { online.conn.send({type: 'hintUsed'}); }
-      }
-    } catch(err){
-      console.error('Errore hint:', err);
-      setStatus('Errore nel calcolo del suggerimento.', 'err');
-      btn.disabled = false;
-      updateHintText();
+      setStatus(`💡 Suggerimento: +${move.score} punti! Conferma o modifica la mossa.`,'ok');
+      if(state.mode==='online'){if(online.isHost)syncToAllGuests();else online.conn.send({type:'hintUsed'});}
+    }catch(err){
+      console.error('Errore hint:',err);
+      setStatus('Errore nel calcolo del suggerimento.','err');
+      btn.disabled=false;updateHintText();
     }
-  }, 100);
+  },100);
 };
 
 function endTurn(){
-  if(!state || state.over) return;
-  const pl = state.players[state.current];
-  if(state.timerMode === 'total'){
-    const elapsed = (Date.now() - state.turnStartTime) / 1000;
-    state.playerTime[state.current] = Math.max(0, (state.playerTime[state.current] || 0) - elapsed);
-    if(state.playerTime[state.current] <= 0){ endGame(`⏱ Tempo scaduto per ${pl.name}!`, true); return; }
+  if(!state||state.over)return;
+  const pl=state.players[state.current];
+  if(state.timerMode==='total'){
+    const elapsed=(Date.now()-state.turnStartTime)/1000;
+    state.playerTime[state.current]=Math.max(0,(state.playerTime[state.current]||0)-elapsed);
+    if(state.playerTime[state.current]<=0){endGame(`⏱ Tempo scaduto per ${pl.name}!`,true);return;}
   }
-  if(pl.rack.length===0 && state.bag.length===0){ endGame(`${pl.name} ha esaurito le lettere!`); return; }
-  state.pending = [];
-  state.current = (state.current + 1) % state.players.length;
-  state.turnStartTime = Date.now();
-  state.selected = null;
+  if(pl.rack.length===0&&state.bag.length===0){endGame(`${pl.name} ha esaurito le lettere!`);return;}
+  state.pending=[];
+  state.current=(state.current+1)%state.players.length;
+  state.turnStartTime=Date.now();
+  state.selected=null;
   render();
   setStatus(`Tocca a ${state.players[state.current].name}.`);
-  if(state.mode === 'online' && online.isHost) syncToAllGuests();
-  if(state.players[state.current].ai) setTimeout(aiTurn, 600);
+  if(state.mode==='online'&&online.isHost)syncToAllGuests();
+  if(state.players[state.current].ai)setTimeout(aiTurn,600);
 }
-
-function endGame(reason, skipTileDeduction){
-  if(!state) return;
-  state.over = true;
+function endGame(reason,skipTileDeduction){
+  if(!state)return;
+  state.over=true;
   stopTimer();
-  if(tossTimer){ clearTimeout(tossTimer); tossTimer = null; }
+  if(tossTimer){clearTimeout(tossTimer);tossTimer=null;}
   if(!skipTileDeduction){
     state.players.forEach(p=>{
-      const remaining = p.rack.reduce((s,t)=>s+t.pts, 0);
-      p.score -= remaining;
+      const remaining=p.rack.reduce((s,t)=>s+t.pts,0);
+      p.score-=remaining;
     });
   }
-  let best = state.players[0];
-  state.players.forEach(p=>{ if(p.score > best.score) best = p; });
-  const tied = state.players.filter(p=>p.score === best.score);
-  let msg = reason + ' ';
-  if(tied.length === 1) msg += `Vince ${best.name} (${best.score} pt)!`;
-  else msg += `Pareggio tra ${tied.map(p=>p.name).join(' e ')} (${best.score} pt)!`;
-  setStatus(msg, 'ok');
+  let best=state.players[0];
+  state.players.forEach(p=>{if(p.score>best.score)best=p;});
+  const tied=state.players.filter(p=>p.score===best.score);
+  let msg=reason+' ';
+  if(tied.length===1)msg+=`Vince ${best.name} (${best.score} pt)!`;
+  else msg+=`Pareggio tra ${tied.map(p=>p.name).join(' e ')} (${best.score} pt)!`;
+  setStatus(msg,'ok');
   render();
-  if(state.mode === 'online' && online.isHost) syncToAllGuests();
+  if(state.mode==='online'&&online.isHost)syncToAllGuests();
 }
 
+// ===== AI =====
 function getAnchorCells(){
-  const cells = [];
-  if(state.firstMove){ cells.push({r:7,c:7}); return cells; }
-  for(let r=0;r<15;r++) for(let c=0;c<15;c++){
-    if(state.board[r][c]) continue;
-    if(hasNeighborOnBoard(state.board, r, c)) cells.push({r,c});
+  const cells=[];
+  if(state.firstMove){cells.push({r:7,c:7});return cells;}
+  for(let r=0;r<15;r++)for(let c=0;c<15;c++){
+    if(state.board[r][c])continue;
+    if(hasNeighborOnBoard(state.board,r,c))cells.push({r,c});
   }
   return cells;
 }
 function aiTurn(){
-  if(!state || state.over) return;
+  if(!state||state.over)return;
   setStatus('Computer sta pensando...');
   setTimeout(()=>{
-    const move = findAIMove();
+    const move=findAIMove();
     if(!move){
       state.passCount++;
       setStatus('Computer passa.');
-      if(state.passCount >= state.players.length * 2){ endGame('Partita terminata.'); return; }
-      if(state.timerMode === 'total'){
-        const elapsed = (Date.now() - state.turnStartTime) / 1000;
-        state.playerTime[state.current] = Math.max(0, (state.playerTime[state.current] || 0) - elapsed);
+      if(state.passCount>=state.players.length*2){endGame('Partita terminata.');return;}
+      if(state.timerMode==='total'){
+        const elapsed=(Date.now()-state.turnStartTime)/1000;
+        state.playerTime[state.current]=Math.max(0,(state.playerTime[state.current]||0)-elapsed);
       }
-      state.pending = [];
-      state.current = (state.current + 1) % state.players.length;
-      state.turnStartTime = Date.now();
+      state.pending=[];
+      state.current=(state.current+1)%state.players.length;
+      state.turnStartTime=Date.now();
       render();
       setStatus(`Tocca a ${state.players[state.current].name}.`);
-      if(state.players[state.current].ai) setTimeout(aiTurn, 600);
+      if(state.players[state.current].ai)setTimeout(aiTurn,600);
       return;
     }
-    const pl = state.players[state.current];
-    const placements = move.placements.map(p=>({r:p.r, c:p.c, tile:pl.rack[p.rackIdx], rackIdx:p.rackIdx}));
-    const res = commitMove(placements);
-    if(res.error){ state.pending = []; state.current = (state.current + 1) % state.players.length; state.turnStartTime = Date.now(); render(); return; }
-    state.pending = []; render();
-    setStatus(`Computer: +${res.score} (${res.words.map(w=>w.word).join(', ')})`, 'ok');
+    const pl=state.players[state.current];
+    const placements=move.placements.map(p=>({r:p.r,c:p.c,tile:pl.rack[p.rackIdx],rackIdx:p.rackIdx}));
+    const res=commitMove(placements);
+    if(res.error){state.pending=[];state.current=(state.current+1)%state.players.length;state.turnStartTime=Date.now();render();return;}
+    state.pending=[];render();
+    setStatus(`Computer: +${res.score} (${res.words.map(w=>w.word).join(', ')})`,'ok');
     endTurn();
-  }, 250);
+  },250);
 }
 function findAIMove(){
-  const pl = state.players[state.current];
-  const rack = pl.rack;
-  if(rack.length===0) return null;
-  const anchors = getAnchorCells();
-  const candidates = [];
-  const MAX = 800;
+  const pl=state.players[state.current];
+  const rack=pl.rack;
+  if(rack.length===0)return null;
+  const anchors=getAnchorCells();
+  const candidates=[];
+  const MAX=800;
   for(const {r,c} of anchors){
     for(let ri=0;ri<rack.length;ri++){
-      if(candidates.length >= MAX) break;
-      const placements = [{r, c, tile:rack[ri], rackIdx:ri}];
-      const res = validateMove(placements.map(p=>({r:p.r,c:p.c,tile:p.tile})));
-      if(res.score !== undefined) candidates.push({placements, score:res.score});
+      if(candidates.length>=MAX)break;
+      const placements=[{r,c,tile:rack[ri],rackIdx:ri}];
+      const res=validateMove(placements.map(p=>({r:p.r,c:p.c,tile:p.tile})));
+      if(res.score!==undefined)candidates.push({placements,score:res.score});
     }
   }
-  if(candidates.length < 250){
+  if(candidates.length<250){
     for(const {r,c} of anchors){
-      if(state.board[r][c]) continue;
-      for(let i=0;i<rack.length;i++) for(let j=0;j<rack.length;j++){
-        if(i===j) continue;
-        if(candidates.length >= MAX) break;
+      if(state.board[r][c])continue;
+      for(let i=0;i<rack.length;i++)for(let j=0;j<rack.length;j++){
+        if(i===j)continue;
+        if(candidates.length>=MAX)break;
         for(const dir of ['H','V']){
-          const r2 = r + (dir==='V'?1:0), c2 = c + (dir==='H'?1:0);
-          if(r2>=15 || c2>=15) continue;
-          if(state.board[r2][c2]) continue;
-          const placements = [
-            {r, c, tile:rack[i], rackIdx:i},
-            {r:r2, c:c2, tile:rack[j], rackIdx:j}
-          ];
-          const res = validateMove(placements.map(p=>({r:p.r,c:p.c,tile:p.tile})));
-          if(res.score !== undefined) candidates.push({placements, score:res.score});
+          const r2=r+(dir==='V'?1:0),c2=c+(dir==='H'?1:0);
+          if(r2>=15||c2>=15)continue;
+          if(state.board[r2][c2])continue;
+          const placements=[{r,c,tile:rack[i],rackIdx:i},{r:r2,c:c2,tile:rack[j],rackIdx:j}];
+          const res=validateMove(placements.map(p=>({r:p.r,c:p.c,tile:p.tile})));
+          if(res.score!==undefined)candidates.push({placements,score:res.score});
         }
       }
     }
   }
-  if(candidates.length===0) return null;
+  if(candidates.length===0)return null;
   candidates.sort((a,b)=>b.score-a.score);
   return candidates[0];
 }
 
+// ===== ONLINE =====
 function genRoomCode(){
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let s = '';
-  for(let i=0;i<5;i++) s += chars[Math.floor(Math.random()*chars.length)];
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s='';
+  for(let i=0;i<5;i++)s+=chars[Math.floor(Math.random()*chars.length)];
   return s;
 }
 function hostGame(){
   stopTimer();
   document.getElementById('modal').classList.remove('hidden');
-  const tcfg = readTimerFromUI();
-  document.getElementById('mbox').innerHTML = `
+  const tcfg=readTimerFromUI();
+  document.getElementById('mbox').innerHTML=`
     <h2>Crea partita online</h2>
     <p>Il tuo nome:</p>
     <input id="host-name" placeholder="Es. Mario" maxlength="20" value="Tu">
@@ -1531,71 +1285,60 @@ function hostGame(){
   document.getElementById('host-name').focus();
 }
 function confirmHostSetup(){
-  const name = document.getElementById('host-name').value.trim() || 'Tu';
-  const total = parseInt(document.getElementById('host-total').value);
-  const timer = readTimerFromUI();
-  createRoom(name, total, timer);
+  const name=document.getElementById('host-name').value.trim()||'Tu';
+  const total=parseInt(document.getElementById('host-total').value);
+  const timer=readTimerFromUI();
+  createRoom(name,total,timer);
 }
-function createRoom(hostName, totalPlayers, timer){
-  online = {
-    peer: null, conn: null, isHost: true, roomCode: null,
-    connected: false, mySlot: 0, guests: {}, guestWaiting: false,
-    phase: 'lobby', totalPlayers: totalPlayers, hostName: hostName, slotToIndex: {},
-    timerCfg: timer || {mode: 'none', seconds: 60}
-  };
-  state = {
-    board: Array.from({length:15},()=>Array(15).fill(null)),
-    bag: [], players: [], current: 0, pending: [], selected: null,
-    mode: 'online', over: false, passCount: 0, firstMove: true,
-    timerMode: 'none', timePerPlayer: 60, playerTime: [], turnStartTime: Date.now(), timerInterval: null,
-    hintUsed: false, tossDone: false
-  };
-  document.querySelectorAll('#mode-bar button').forEach(b=> b.classList.toggle('active', b.dataset.m==='online'));
+function createRoom(hostName,totalPlayers,timer){
+  online={peer:null,conn:null,isHost:true,roomCode:null,connected:false,mySlot:0,guests:{},guestWaiting:false,phase:'lobby',totalPlayers:totalPlayers,hostName:hostName,slotToIndex:{},timerCfg:timer||{mode:'none',seconds:60}};
+  state={board:Array.from({length:15},()=>Array(15).fill(null)),bag:[],players:[],current:0,pending:[],selected:null,mode:'online',over:false,passCount:0,firstMove:true,timerMode:'none',timePerPlayer:60,playerTime:[],turnStartTime:Date.now(),timerInterval:null,hintUsed:false,tossDone:false};
+  document.querySelectorAll('#mode-bar button').forEach(b=>{if(b.dataset.m)b.classList.toggle('active',b.dataset.m==='online');});
   render();
-  tryCreatePeer(hostName, totalPlayers, 0);
+  tryCreatePeer(hostName,totalPlayers,0);
 }
-function tryCreatePeer(hostName, totalPlayers, attempt){
-  const code = genRoomCode();
-  online.roomCode = code;
-  const peerId = 'nonloso-scarabeo-' + code;
-  const peer = new Peer(peerId, {debug: 0});
-  online.peer = peer;
-  peer.on('open', ()=>{
-    online.connected = true;
-    setStatus('Sala creata! Condividi i link d\'invito.', 'ok');
+function tryCreatePeer(hostName,totalPlayers,attempt){
+  const code=genRoomCode();
+  online.roomCode=code;
+  const peerId='nonloso-scarabeo-'+code;
+  const peer=new Peer(peerId,{debug:0});
+  online.peer=peer;
+  peer.on('open',()=>{
+    online.connected=true;
+    setStatus('Sala creata! Condividi i link d\'invito.','ok');
     renderHostLobbyModal();
   });
-  peer.on('error', (err)=>{
-    if(err.type === 'unavailable-id' && attempt < 5){
-      try{ peer.destroy(); }catch(_){}
-      tryCreatePeer(hostName, totalPlayers, attempt + 1);
-    } else setStatus('Errore connessione: ' + err.type, 'err');
+  peer.on('error',(err)=>{
+    if(err.type==='unavailable-id'&&attempt<5){
+      try{peer.destroy();}catch(_){}
+      tryCreatePeer(hostName,totalPlayers,attempt+1);
+    }else setStatus('Errore connessione: '+err.type,'err');
   });
-  peer.on('connection', (conn)=>{
-    conn.on('data', (data)=>handleHostData(conn, data));
-    conn.on('close', ()=>handleGuestDisconnect(conn));
-    conn.on('error', (err)=>{ console.warn('Errore connessione guest:', err); });
+  peer.on('connection',(conn)=>{
+    conn.on('data',(data)=>handleHostData(conn,data));
+    conn.on('close',()=>handleGuestDisconnect(conn));
+    conn.on('error',(err)=>{console.warn('Errore connessione guest:',err);});
   });
 }
 function renderHostLobbyModal(){
-  if(!online.isHost || online.phase !== 'lobby') return;
-  const code = online.roomCode;
-  const baseUrl = location.origin + location.pathname;
-  let slotsHtml = `<div class="slot"><span><b>1. ${escapeHtml(online.hostName)}</b> (tu)</span><span class="dot">✓ Pronto</span></div>`;
+  if(!online.isHost||online.phase!=='lobby')return;
+  const code=online.roomCode;
+  const baseUrl=location.origin+location.pathname;
+  let slotsHtml=`<div class="slot"><span><b>1. ${escapeHtml(online.hostName)}</b> (tu)</span><span class="dot">✓ Pronto</span></div>`;
   for(let i=1;i<online.totalPlayers;i++){
-    const g = online.guests[i];
-    const connected = g && g.connected;
-    const link = `${baseUrl}?room=${code}&p=${i}`;
+    const g=online.guests[i];
+    const connected=g&&g.connected;
+    const link=`${baseUrl}?room=${code}&p=${i}`;
     if(connected){
-      slotsHtml += `<div class="slot"><span><b>${i+1}. ${escapeHtml(g.name)}</b></span><span class="dot">✓ Connesso</span></div>`;
-    } else {
-      slotsHtml += `<div class="slot waiting"><span>${i+1}. In attesa...</span><div class="slot-actions"><button onclick="copyText('${link}')">📋 Copia link</button></div></div>`;
+      slotsHtml+=`<div class="slot"><span><b>${i+1}. ${escapeHtml(g.name)}</b></span><span class="dot">✓ Connesso</span></div>`;
+    }else{
+      slotsHtml+=`<div class="slot waiting"><span>${i+1}. In attesa...</span><div class="slot-actions"><button onclick="copyText('${link}')">📋 Copia link</button></div></div>`;
     }
   }
-  const connectedCount = 1 + Object.keys(online.guests).filter(k=>online.guests[k].connected).length;
-  const canStart = connectedCount >= 2;
-  const exampleLink = `${baseUrl}?room=${code}&p=1`;
-  document.getElementById('mbox').innerHTML = `
+  const connectedCount=1+Object.keys(online.guests).filter(k=>online.guests[k].connected).length;
+  const canStart=connectedCount>=2;
+  const exampleLink=`${baseUrl}?room=${code}&p=1`;
+  document.getElementById('mbox').innerHTML=`
     <h2>Sala d'attesa</h2>
     <p>Codice stanza: <span style="font-size:1.2rem;letter-spacing:4px;color:var(--accent);font-weight:800">${code}</span></p>
     <div class="timer-info">⏱ Timer: <b>${describeTimer(online.timerCfg)}</b><br>🎲 All'avvio sorteggio casuale di chi inizia</div>
@@ -1606,258 +1349,240 @@ function renderHostLobbyModal(){
     <button onclick="closeModal()" class="ghost" style="width:100%;margin-top:8px">Chiudi</button>`;
 }
 function startOnlineGame(){
-  if(!online.isHost || online.phase !== 'lobby') return;
-  const slots = [0];
-  for(let i=1;i<online.totalPlayers;i++) if(online.guests[i] && online.guests[i].connected) slots.push(i);
-  if(slots.length < 2){ setStatus('Serve almeno un avversario connesso!', 'err'); return; }
-  online.slotToIndex = {};
-  slots.forEach((slot,i)=> online.slotToIndex[slot] = i);
-  const players = slots.map(slot=> ({name: slot === 0 ? online.hostName : online.guests[slot].name, ai: false}));
-  online.phase = 'playing';
-  online.mySlot = 0;
-  newGame('online', {players, timer: online.timerCfg});
-  state.tossDone = true;
+  if(!online.isHost||online.phase!=='lobby')return;
+  const slots=[0];
+  for(let i=1;i<online.totalPlayers;i++)if(online.guests[i]&&online.guests[i].connected)slots.push(i);
+  if(slots.length<2){setStatus('Serve almeno un avversario connesso!','err');return;}
+  online.slotToIndex={};
+  slots.forEach((slot,i)=>online.slotToIndex[slot]=i);
+  const players=slots.map(slot=>({name:slot===0?online.hostName:online.guests[slot].name,ai:false}));
+  online.phase='playing';
+  online.mySlot=0;
+  newGame('online',{players,timer:online.timerCfg});
+  state.tossDone=true;
   syncToAllGuests();
   closeModal();
   render();
-  setStatus(`🎲 Sorteggio: inizia ${state.players[state.current].name}!`, 'toss');
-  const pills = document.querySelectorAll('.score-pill');
-  const order = getScoreOrder();
-  const posInOrder = order.indexOf(state.current);
-  if(posInOrder >= 0 && pills[posInOrder]) pills[posInOrder].classList.add('dice-roll');
+  setStatus(`🎲 Sorteggio: inizia ${state.players[state.current].name}!`,'toss');
+  const pills=document.querySelectorAll('.score-pill');
+  const order=getScoreOrder();
+  const posInOrder=order.indexOf(state.current);
+  if(posInOrder>=0&&pills[posInOrder])pills[posInOrder].classList.add('dice-roll');
   setTimeout(()=>{
-    if(!state || state.over) return;
-    const timerNote = state.timerMode !== 'none' ? ` · ${describeTimer({mode: state.timerMode, seconds: state.timePerPlayer})}` : '';
+    if(!state||state.over)return;
+    const timerNote=state.timerMode!=='none'?` · ${describeTimer({mode:state.timerMode,seconds:state.timePerPlayer})}`:'';
     setStatus(`Tocca a ${state.players[state.current].name}.${timerNote}`);
-  }, 2200);
+  },2200);
   render();
 }
 function handleGuestDisconnect(conn){
   for(const slot in online.guests){
-    if(online.guests[slot].conn === conn){
-      const g = online.guests[slot];
-      g.connected = false;
-      if(online.phase === 'playing'){ endGame(`${g.name} si è disconnesso!`, true); syncToAllGuests(); }
+    if(online.guests[slot].conn===conn){
+      const g=online.guests[slot];
+      g.connected=false;
+      if(online.phase==='playing'){endGame(`${g.name} si è disconnesso!`,true);syncToAllGuests();}
       else renderHostLobbyModal();
       return;
     }
   }
 }
-function handleHostData(conn, data){
-  if(data.type === 'hello'){
-    const slot = data.slot;
-    if(slot < 1 || slot >= online.totalPlayers){ conn.send({type:'error', message:'Slot non valido.'}); return; }
-    if(online.guests[slot] && online.guests[slot].connected){ conn.send({type:'error', message:'Slot già occupato.'}); return; }
-    online.guests[slot] = {conn, connected: true, name: data.name || ('Giocatore ' + (slot+1))};
-    conn.send({type:'welcome', myIndex: slot});
-    setStatus(`${online.guests[slot].name} è entrato come Giocatore ${slot+1}!`, 'ok');
-    if(online.phase === 'lobby'){ document.getElementById('modal').classList.remove('hidden'); renderHostLobbyModal(); }
+function handleHostData(conn,data){
+  if(data.type==='hello'){
+    const slot=data.slot;
+    if(slot<1||slot>=online.totalPlayers){conn.send({type:'error',message:'Slot non valido.'});return;}
+    if(online.guests[slot]&&online.guests[slot].connected){conn.send({type:'error',message:'Slot già occupato.'});return;}
+    online.guests[slot]={conn,connected:true,name:data.name||('Giocatore '+(slot+1))};
+    conn.send({type:'welcome',myIndex:slot});
+    setStatus(`${online.guests[slot].name} è entrato come Giocatore ${slot+1}!`,'ok');
+    if(online.phase==='lobby'){document.getElementById('modal').classList.remove('hidden');renderHostLobbyModal();}
     return;
   }
-  let slot = null;
-  for(const s in online.guests) if(online.guests[s].conn === conn){ slot = parseInt(s); break; }
-  if(slot === null){ conn.send({type:'error', message:'Connessione non riconosciuta.'}); return; }
-  if(online.phase !== 'playing') return;
-  const newIndex = online.slotToIndex[slot];
-  if(newIndex === undefined) return;
-  if(state.current !== newIndex){ conn.send({type:'error', message:'Non è il tuo turno.'}); return; }
-  if(data.type === 'move'){
-    const pl = state.players[newIndex];
-    const usedIndices = new Set();
-    const placements = [];
+  let slot=null;
+  for(const s in online.guests)if(online.guests[s].conn===conn){slot=parseInt(s);break;}
+  if(slot===null){conn.send({type:'error',message:'Connessione non riconosciuta.'});return;}
+  if(online.phase!=='playing')return;
+  const newIndex=online.slotToIndex[slot];
+  if(newIndex===undefined)return;
+  if(state.current!==newIndex){conn.send({type:'error',message:'Non è il tuo turno.'});return;}
+  if(data.type==='move'){
+    const pl=state.players[newIndex];
+    const usedIndices=new Set();
+    const placements=[];
     for(const p of data.placements){
-      let foundIdx = -1;
+      let foundIdx=-1;
       for(let i=0;i<pl.rack.length;i++){
-        if(!usedIndices.has(i) && pl.rack[i].letter === p.letter){ foundIdx = i; break; }
+        if(!usedIndices.has(i)&&pl.rack[i].letter===p.letter){foundIdx=i;break;}
       }
-      if(foundIdx < 0){ conn.send({type:'error', message:'Lettera non disponibile.'}); return; }
+      if(foundIdx<0){conn.send({type:'error',message:'Lettera non disponibile.'});return;}
       usedIndices.add(foundIdx);
-      placements.push({r:p.r, c:p.c, tile:pl.rack[foundIdx], rackIdx: foundIdx});
+      placements.push({r:p.r,c:p.c,tile:pl.rack[foundIdx],rackIdx:foundIdx});
     }
-    state.pending = placements;
-    const res = commitMove(placements);
-    if(res.error){ state.pending = []; conn.send({type:'error', message: res.error}); render(); return; }
-    state.pending = []; render();
-    setStatus(`${pl.name}: +${res.score} (${res.words.map(w=>w.word).join(', ')})`, 'ok');
+    state.pending=placements;
+    const res=commitMove(placements);
+    if(res.error){state.pending=[];conn.send({type:'error',message:res.error});render();return;}
+    state.pending=[];render();
+    setStatus(`${pl.name}: +${res.score} (${res.words.map(w=>w.word).join(', ')})`,'ok');
     endTurn();
-  } else if(data.type === 'pass'){
+  }else if(data.type==='pass'){
     state.passCount++;
     setStatus(`${state.players[newIndex].name} passa.`);
-    if(state.passCount >= state.players.length * 2){ endGame('Partita terminata.'); return; }
+    if(state.passCount>=state.players.length*2){endGame('Partita terminata.');return;}
     endTurn();
-  } else if(data.type === 'exchange'){
-    if(state.bag.length < 3){ conn.send({type:'error', message:'Sacchetto troppo scarso.'}); return; }
-    const pl = state.players[newIndex];
-    if(pl.rack.length === 0) return;
-    const n = pl.rack.length;
-    const newOnes = drawTiles(n);
+  }else if(data.type==='exchange'){
+    if(state.bag.length<3){conn.send({type:'error',message:'Sacchetto troppo scarso.'});return;}
+    const pl=state.players[newIndex];
+    if(pl.rack.length===0)return;
+    const n=pl.rack.length;
+    const newOnes=drawTiles(n);
     state.bag.push(...pl.rack);
-    for(let i=state.bag.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [state.bag[i],state.bag[j]]=[state.bag[j],state.bag[i]]; }
-    pl.rack = newOnes;
+    for(let i=state.bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[state.bag[i],state.bag[j]]=[state.bag[j],state.bag[i]];}
+    pl.rack=newOnes;
     setStatus(`${pl.name} cambia ${n} lettere.`);
     endTurn();
-  } else if(data.type === 'swap'){
-    if(data.target < 0 || data.target >= state.players.length) return;
+  }else if(data.type==='swap'){
+    if(data.target<0||data.target>=state.players.length)return;
     performSwap(data.target);
-  } else if(data.type === 'hintUsed'){
-    if(!state.hintUsed){
-      state.hintUsed = true;
-      render();
-      syncToAllGuests();
-    }
+  }else if(data.type==='hintUsed'){
+    if(!state.hintUsed){state.hintUsed=true;render();syncToAllGuests();}
   }
 }
 function syncToAllGuests(){
-  if(!online.isHost || online.phase !== 'playing' || !state) return;
-  const board = state.board.map(row=>row.map(cell=>cell?{letter:cell.letter,pts:cell.pts}:null));
-  let remainingNow = null;
-  const cur = state.current;
-  if(state.timerMode === 'permove') remainingNow = Math.max(0, state.timePerPlayer - (Date.now() - state.turnStartTime) / 1000);
-  else if(state.timerMode === 'total') remainingNow = Math.max(0, (state.playerTime[cur] || 0) - (Date.now() - state.turnStartTime) / 1000);
+  if(!online.isHost||online.phase!=='playing'||!state)return;
+  const board=state.board.map(row=>row.map(cell=>cell?{letter:cell.letter,pts:cell.pts}:null));
+  let remainingNow=null;
+  const cur=state.current;
+  if(state.timerMode==='permove')remainingNow=Math.max(0,state.timePerPlayer-(Date.now()-state.turnStartTime)/1000);
+  else if(state.timerMode==='total')remainingNow=Math.max(0,(state.playerTime[cur]||0)-(Date.now()-state.turnStartTime)/1000);
   for(const slot in online.guests){
-    const g = online.guests[slot];
-    if(!g.connected || !g.conn) continue;
-    const newIndex = online.slotToIndex[slot];
-    if(newIndex === undefined) continue;
-    const myRack = state.players[newIndex] ? state.players[newIndex].rack : [];
+    const g=online.guests[slot];
+    if(!g.connected||!g.conn)continue;
+    const newIndex=online.slotToIndex[slot];
+    if(newIndex===undefined)continue;
+    const myRack=state.players[newIndex]?state.players[newIndex].rack:[];
     g.conn.send({
-      type: 'state', board: board,
-      names: state.players.map(p=>p.name),
-      scores: state.players.map(p=>p.score),
-      current: state.current,
-      myIndex: newIndex, myRack: myRack,
-      bagCount: state.bag.length, firstMove: state.firstMove, over: state.over,
-      timerMode: state.timerMode, timePerPlayer: state.timePerPlayer,
-      playerTime: state.playerTime, remainingNow: remainingNow,
-      hintUsed: state.hintUsed
+      type:'state',board:board,
+      names:state.players.map(p=>p.name),
+      scores:state.players.map(p=>p.score),
+      current:state.current,
+      myIndex:newIndex,myRack:myRack,
+      bagCount:state.bag.length,firstMove:state.firstMove,over:state.over,
+      timerMode:state.timerMode,timePerPlayer:state.timePerPlayer,
+      playerTime:state.playerTime,remainingNow:remainingNow,
+      hintUsed:state.hintUsed
     });
   }
 }
 
-function joinGame(code, playerIndex, name){
+// ===== GUEST =====
+function joinGame(code,playerIndex,name){
   stopTimer();
-  online = {
-    peer: null, conn: null, isHost: false, roomCode: code,
-    connected: false, mySlot: playerIndex, guests: {}, guestWaiting: false,
-    phase: 'lobby', totalPlayers: 4, hostName: '', slotToIndex: {}, myName: name,
-    timerCfg: {mode: 'none', seconds: 60}
-  };
-  const players = [];
-  for(let i=0;i<=playerIndex;i++) players.push({name: i === playerIndex ? name : ('Giocatore ' + (i+1)), rack: [], score: 0, ai: false});
-  state = {
-    board: Array.from({length:15},()=>Array(15).fill(null)),
-    bag: [], players: players, current: 0, pending: [], selected: null,
-    mode: 'online', over: false, passCount: 0, firstMove: true,
-    timerMode: 'none', timePerPlayer: 60, playerTime: [], turnStartTime: Date.now(), timerInterval: null,
-    hintUsed: false, tossDone: true
-  };
+  online={peer:null,conn:null,isHost:false,roomCode:code,connected:false,mySlot:playerIndex,guests:{},guestWaiting:false,phase:'lobby',totalPlayers:4,hostName:'',slotToIndex:{},myName:name,timerCfg:{mode:'none',seconds:60}};
+  const players=[];
+  for(let i=0;i<=playerIndex;i++)players.push({name:i===playerIndex?name:('Giocatore '+(i+1)),rack:[],score:0,ai:false});
+  state={board:Array.from({length:15},()=>Array(15).fill(null)),bag:[],players:players,current:0,pending:[],selected:null,mode:'online',over:false,passCount:0,firstMove:true,timerMode:'none',timePerPlayer:60,playerTime:[],turnStartTime:Date.now(),timerInterval:null,hintUsed:false,tossDone:true};
   render();
   setStatus('Connessione alla partita...');
   document.getElementById('modal').classList.remove('hidden');
-  document.getElementById('mbox').innerHTML = `<h2>Connessione...</h2><p>Mi unisco alla stanza <b>${escapeHtml(code)}</b> come Giocatore ${playerIndex + 1}...</p>`;
-  const peer = new Peer({debug: 0});
-  online.peer = peer;
-  peer.on('open', ()=>{
-    const conn = peer.connect('nonloso-scarabeo-' + code, {reliable: true});
-    online.conn = conn;
-    conn.on('open', ()=>{
-      online.connected = true;
-      conn.send({type:'hello', slot: playerIndex, name: name});
-      conn.on('data', handleGuestData);
-      conn.on('close', ()=>{
-        setStatus('L\'host si è disconnesso.', 'err');
-        if(state) state.over = true;
-        stopTimer(); render();
+  document.getElementById('mbox').innerHTML=`<h2>Connessione...</h2><p>Mi unisco alla stanza <b>${escapeHtml(code)}</b> come Giocatore ${playerIndex+1}...</p>`;
+  const peer=new Peer({debug:0});
+  online.peer=peer;
+  peer.on('open',()=>{
+    const conn=peer.connect('nonloso-scarabeo-'+code,{reliable:true});
+    online.conn=conn;
+    conn.on('open',()=>{
+      online.connected=true;
+      conn.send({type:'hello',slot:playerIndex,name:name});
+      conn.on('data',handleGuestData);
+      conn.on('close',()=>{
+        setStatus('L\'host si è disconnesso.','err');
+        if(state)state.over=true;
+        stopTimer();render();
       });
-      document.getElementById('mbox').innerHTML = `<h2>Sala d'attesa</h2><p>Sei connesso come <b>${escapeHtml(name)}</b> (Giocatore ${playerIndex + 1}).</p><p>In attesa che l'host inizi la partita...</p><p style="font-size:.78rem;color:var(--dim);margin-top:10px">🎲 Chi inizia verrà sorteggiato casualmente.</p>`;
+      document.getElementById('mbox').innerHTML=`<h2>Sala d'attesa</h2><p>Sei connesso come <b>${escapeHtml(name)}</b> (Giocatore ${playerIndex+1}).</p><p>In attesa che l'host inizi la partita...</p><p style="font-size:.78rem;color:var(--dim);margin-top:10px">🎲 Chi inizia verrà sorteggiato casualmente.</p>`;
     });
-    conn.on('error', ()=>{ setStatus('Errore connessione.', 'err'); });
+    conn.on('error',()=>{setStatus('Errore connessione.','err');});
   });
-  peer.on('error', (err)=>{
-    if(err.type === 'peer-unavailable'){ closeModal(); setStatus('Stanza non trovata. Controlla il link.', 'err'); }
-    else setStatus('Errore: ' + err.type, 'err');
+  peer.on('error',(err)=>{
+    if(err.type==='peer-unavailable'){closeModal();setStatus('Stanza non trovata. Controlla il link.','err');}
+    else setStatus('Errore: '+err.type,'err');
   });
 }
 function handleGuestData(data){
-  if(data.type === 'welcome') return;
-  if(data.type === 'state'){
-    online.guestWaiting = false;
-    online.phase = 'playing';
-    online.mySlot = data.myIndex;
-    state.board = data.board.map(row=>row.map(cell=>cell?{letter:cell.letter,pts:cell.pts}:null));
-    state.players = data.names.map((name,i)=>({
-      name: name,
-      rack: i === online.mySlot ? data.myRack : [],
-      score: data.scores[i], ai: false
-    }));
-    state.current = data.current;
-    state.bag = new Array(data.bagCount).fill({letter:'?', pts:0});
-    state.firstMove = data.firstMove;
-    state.over = data.over;
-    state.pending = []; state.selected = null;
-    state.timerMode = data.timerMode || 'none';
-    state.timePerPlayer = data.timePerPlayer || 60;
-    state.playerTime = data.playerTime || [];
-    state.hintUsed = !!data.hintUsed;
-    state.tossDone = true;
-    if(state.timerMode !== 'none' && !state.over){
-      const bank = state.timerMode === 'permove' ? state.timePerPlayer : (state.playerTime[data.current] || 0);
-      const elapsedSoFar = Math.max(0, bank - (data.remainingNow || 0));
-      state.turnStartTime = Date.now() - elapsedSoFar * 1000;
+  if(data.type==='welcome')return;
+  if(data.type==='state'){
+    online.guestWaiting=false;
+    online.phase='playing';
+    online.mySlot=data.myIndex;
+    state.board=data.board.map(row=>row.map(cell=>cell?{letter:cell.letter,pts:cell.pts}:null));
+    state.players=data.names.map((name,i)=>({name:name,rack:i===online.mySlot?data.myRack:[],score:data.scores[i],ai:false}));
+    state.current=data.current;
+    state.bag=new Array(data.bagCount).fill({letter:'?',pts:0});
+    state.firstMove=data.firstMove;
+    state.over=data.over;
+    state.pending=[];state.selected=null;
+    state.timerMode=data.timerMode||'none';
+    state.timePerPlayer=data.timePerPlayer||60;
+    state.playerTime=data.playerTime||[];
+    state.hintUsed=!!data.hintUsed;
+    state.tossDone=true;
+    if(state.timerMode!=='none'&&!state.over){
+      const bank=state.timerMode==='permove'?state.timePerPlayer:(state.playerTime[data.current]||0);
+      const elapsedSoFar=Math.max(0,bank-(data.remainingNow||0));
+      state.turnStartTime=Date.now()-elapsedSoFar*1000;
       startTimer();
-    } else stopTimer();
-    closeModal(); render();
-    if(data.over) setStatus('Partita terminata.', 'ok');
-    else if(state.current === online.mySlot) setStatus('🎲 Sei tu a iniziare!', 'toss');
-    else setStatus(`🎲 Inizia ${state.players[state.current].name}.`, 'toss');
+    }else stopTimer();
+    closeModal();render();
+    if(data.over)setStatus('Partita terminata.','ok');
+    else if(state.current===online.mySlot)setStatus('🎲 Sei tu a iniziare!','toss');
+    else setStatus(`🎲 Inizia ${state.players[state.current].name}.`,'toss');
     setTimeout(()=>{
-      if(!state || state.over) return;
-      const pills = document.querySelectorAll('.score-pill');
-      const order = getScoreOrder();
-      const posInOrder = order.indexOf(state.current);
-      if(posInOrder >= 0 && pills[posInOrder]) pills[posInOrder].classList.add('dice-roll');
-    }, 100);
+      if(!state||state.over)return;
+      const pills=document.querySelectorAll('.score-pill');
+      const order=getScoreOrder();
+      const posInOrder=order.indexOf(state.current);
+      if(posInOrder>=0&&pills[posInOrder])pills[posInOrder].classList.add('dice-roll');
+    },100);
     setTimeout(()=>{
-      if(!state || state.over) return;
-      if(state.current === online.mySlot) setStatus('Tocca a te!', 'ok');
+      if(!state||state.over)return;
+      if(state.current===online.mySlot)setStatus('Tocca a te!','ok');
       else setStatus(`Tocca a ${state.players[state.current].name}.`);
-    }, 2200);
+    },2200);
     updateButtons();
-  } else if(data.type === 'error'){
-    online.guestWaiting = false;
-    setStatus(data.message, 'err');
+  }else if(data.type==='error'){
+    online.guestWaiting=false;
+    setStatus(data.message,'err');
     updateButtons();
   }
 }
-function closeModal(){ document.getElementById('modal').classList.add('hidden'); }
+function closeModal(){document.getElementById('modal').classList.add('hidden');}
 
 document.querySelectorAll('#mode-bar button').forEach(btn=>{
-  if(btn.id === 'btn-fs') return;
-  btn.onclick = ()=>{
-    const m = btn.dataset.m;
+  if(btn.id==='btn-fs')return;
+  btn.onclick=()=>{
+    const m=btn.dataset.m;
     closeModal();
-    if(m === 'ai'){
-      online.phase = 'idle';
-      const n = parseInt(document.getElementById('player-count').value);
-      const players = [{name:'Tu', ai:false}];
-      for(let i=1;i<n;i++) players.push({name:`Computer ${i}`, ai:true});
-      newGame('ai', {players, timer: readTimerFromUI()});
-    } else if(m === 'local'){
-      online.phase = 'idle';
-      const n = parseInt(document.getElementById('player-count').value);
-      const players = [];
-      for(let i=0;i<n;i++) players.push({name:`Giocatore ${i+1}`, ai:false});
-      newGame('local', {players, timer: readTimerFromUI()});
-    } else if(m === 'host') hostGame();
-    else if(m === 'join') showJoinModal();
+    if(m==='ai'){
+      online.phase='idle';
+      const n=parseInt(document.getElementById('player-count').value);
+      const players=[{name:'Tu',ai:false}];
+      for(let i=1;i<n;i++)players.push({name:`Computer ${i}`,ai:true});
+      newGame('ai',{players,timer:readTimerFromUI()});
+    }else if(m==='local'){
+      online.phase='idle';
+      const n=parseInt(document.getElementById('player-count').value);
+      const players=[];
+      for(let i=0;i<n;i++)players.push({name:`Giocatore ${i+1}`,ai:false});
+      newGame('local',{players,timer:readTimerFromUI()});
+    }else if(m==='host')hostGame();
+    else if(m==='join')showJoinModal();
   };
 });
-document.getElementById('timer-mode').onchange = function(){ populateTimerSeconds(this.value); };
+document.getElementById('timer-mode').onchange=function(){populateTimerSeconds(this.value);};
 
 function showJoinModal(){
   stopTimer();
   document.getElementById('modal').classList.remove('hidden');
-  document.getElementById('mbox').innerHTML = `
+  document.getElementById('mbox').innerHTML=`
     <h2>Unisciti a una partita</h2>
     <p>Inserisci il codice stanza e il tuo posto:</p>
     <input id="join-code" maxlength="5" placeholder="ABCDE" class="code-in">
@@ -1872,42 +1597,42 @@ function showJoinModal(){
   document.getElementById('join-code').focus();
 }
 function doJoin(){
-  const code = document.getElementById('join-code').value.trim().toUpperCase();
-  const name = document.getElementById('join-name').value.trim() || 'Giocatore';
-  const p = parseInt(document.getElementById('join-slot').value);
-  if(code.length < 4 || isNaN(p) || p < 1 || p > 3) return;
+  const code=document.getElementById('join-code').value.trim().toUpperCase();
+  const name=document.getElementById('join-name').value.trim()||'Giocatore';
+  const p=parseInt(document.getElementById('join-slot').value);
+  if(code.length<4||isNaN(p)||p<1||p>3)return;
   closeModal();
-  joinGame(code, p, name);
+  joinGame(code,p,name);
 }
-function showGuestNameModal(code, playerIndex){
+function showGuestNameModal(code,playerIndex){
   document.getElementById('modal').classList.remove('hidden');
-  document.getElementById('mbox').innerHTML = `
+  document.getElementById('mbox').innerHTML=`
     <h2>Unisciti alla partita</h2>
-    <p>Stanza <b>${escapeHtml(code)}</b> — Giocatore ${playerIndex + 1}</p>
+    <p>Stanza <b>${escapeHtml(code)}</b> — Giocatore ${playerIndex+1}</p>
     <input id="guest-name" placeholder="Il tuo nome" maxlength="20">
     <button onclick="confirmGuestJoin('${code}', ${playerIndex})">Unisciti</button>
     <button onclick="closeModal()" class="ghost">Annulla</button>`;
   document.getElementById('guest-name').focus();
 }
-function confirmGuestJoin(code, playerIndex){
-  const name = document.getElementById('guest-name').value.trim() || ('Giocatore ' + (playerIndex + 1));
+function confirmGuestJoin(code,playerIndex){
+  const name=document.getElementById('guest-name').value.trim()||('Giocatore '+(playerIndex+1));
   closeModal();
-  joinGame(code, playerIndex, name);
+  joinGame(code,playerIndex,name);
 }
 function checkRoomParam(){
-  const params = new URLSearchParams(location.search);
-  const room = params.get('room');
-  const p = params.get('p');
-  if(room && p !== null){
-    const playerIndex = parseInt(p);
-    if(playerIndex >= 1 && playerIndex <= 3) showGuestNameModal(room.toUpperCase(), playerIndex);
-  } else if(room){
+  const params=new URLSearchParams(location.search);
+  const room=params.get('room');
+  const p=params.get('p');
+  if(room&&p!==null){
+    const playerIndex=parseInt(p);
+    if(playerIndex>=1&&playerIndex<=3)showGuestNameModal(room.toUpperCase(),playerIndex);
+  }else if(room){
     showJoinModal();
-    document.getElementById('join-code').value = room.toUpperCase();
+    document.getElementById('join-code').value=room.toUpperCase();
   }
 }
-function disableControls(){ document.querySelectorAll('#mode-bar button, #mode-bar select').forEach(el=>el.disabled = true); }
-function enableControls(){ document.querySelectorAll('#mode-bar button, #mode-bar select').forEach(el=>el.disabled = false); }
+function disableControls(){document.querySelectorAll('#mode-bar button, #mode-bar select').forEach(el=>el.disabled=true);}
+function enableControls(){document.querySelectorAll('#mode-bar button, #mode-bar select').forEach(el=>el.disabled=false);}
 function finishBoot(){
   enableControls();
   populateTimerSeconds('none');
@@ -1918,13 +1643,13 @@ function finishBoot(){
   updateFullscreenButton();
 }
 
-window.addEventListener('load', async ()=>{
+window.addEventListener('load',async()=>{
   setupFilePicker();
   disableControls();
-  const cached = await loadDictionaryFromStorage();
+  const cached=await loadDictionaryFromStorage();
   if(cached){
-    DICT = new Set(cached.map(normalizeWord));
-    console.log('✓ Dizionario da cache:', DICT.size, 'parole');
+    DICT=new Set(cached.map(normalizeWord));
+    console.log('✓ Dizionario da cache:',DICT.size,'parole');
     updateDictionaryStatus();
     finishBoot();
     return;
