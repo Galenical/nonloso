@@ -2,100 +2,258 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Family Scrabble — Gioco di Parole</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Nonloso Scarabeo</title>
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#0f0f1a;--panel:#1a1a2e;--pl:#252540;--accent:#e94560;--tile:#f0e0c0;--tb:#c9a876;--bbg:#1e4d3a;--bc:#2d6a4f;--bl:#40916c;--text:#e0e0e0;--dim:#888;--ok:#4caf50;--no:#e53935}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5}
-header{padding:12px 20px;background:var(--panel);display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--pl);flex-wrap:wrap}
-h1{font-size:1.3rem;font-weight:700;letter-spacing:2px;color:var(--accent)}
-#mode-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-#mode-bar button,#mode-bar select{background:var(--pl);color:var(--text);border:1px solid transparent;padding:6px 12px;border-radius:6px;font-size:.82rem;cursor:pointer;transition:.15s;font-family:inherit}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0f0f1a;--panel:#1a1a2e;--pl:#252540;--accent:#e94560;
+  --tile:#f0e0c0;--tb:#c9a876;--bbg:#1e4d3a;--bc:#2d6a4f;--bl:#40916c;
+  --text:#e0e0e0;--dim:#888;--ok:#4caf50;--no:#e53935;
+}
+html{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.4;
+  display:flex;flex-direction:column;height:var(--vh,100vh);overflow:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  user-select:none;
+}
+header{
+  flex:0 0 auto;display:flex;align-items:center;gap:8px;
+  padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--pl);
+  overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;
+}
+header::-webkit-scrollbar{display:none}
+header > *{flex-shrink:0}
+h1{font-size:1.05rem;font-weight:700;letter-spacing:2px;color:var(--accent)}
+#mode-bar{display:flex;gap:6px;align-items:center}
+#mode-bar button,#mode-bar select{
+  background:var(--pl);color:var(--text);border:1px solid transparent;
+  padding:6px 10px;border-radius:6px;font-size:.78rem;cursor:pointer;
+  transition:.15s;font-family:inherit;
+}
 #mode-bar button:hover,#mode-bar button.active{background:var(--accent);color:#fff}
 #mode-bar button:disabled,#mode-bar select:disabled{opacity:.4;cursor:not-allowed}
-#game-area{display:flex;gap:16px;padding:16px;max-width:1400px;margin:0 auto;flex-wrap:wrap}
-#board{display:grid;grid-template-columns:repeat(15,1fr);gap:2px;background:var(--bbg);padding:6px;border-radius:8px;width:min(85vw,660px);height:min(85vw,660px);box-shadow:0 10px 40px rgba(0,0,0,.5)}
-.cell{aspect-ratio:1;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:.55rem;font-weight:700;cursor:pointer;transition:.15s;user-select:none;position:relative}
+
+/* ===== LAYOUT PRINCIPALE ===== */
+#game-area{
+  flex:1 1 auto;min-height:0;min-width:0;
+  display:flex;flex-direction:row;gap:0;padding:0;overflow:hidden;
+}
+#board-wrap{
+  flex:1 1 auto;min-width:0;min-height:0;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;padding:0;
+}
+#board{
+  display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);
+  gap:1px;padding:4px;background:var(--bbg);border-radius:4px;
+  box-shadow:0 4px 20px rgba(0,0,0,.6);
+  touch-action:manipulation;flex-shrink:0;
+  aspect-ratio:1;width:100%;max-width:100%;max-height:100%;
+}
+.cell{
+  border-radius:2px;display:flex;align-items:center;justify-content:center;
+  font-weight:700;cursor:pointer;transition:background .12s;
+  position:relative;overflow:hidden;font-size:calc(var(--cell,24px) * 0.42);
+}
 .cell.empty{background:var(--bc)}
 .cell.tw{background:#c0392b;color:#fff}
 .cell.dw{background:#e67e22;color:#fff}
 .cell.tl{background:#2471a3;color:#fff}
 .cell.dl{background:#48c9b0;color:#fff}
-.cell.center{background:#c0392b;color:#fff;font-size:1rem}
-.cell .tile{width:100%;height:100%;background:var(--tile);color:#2c1810;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:1.05rem;font-weight:800;border:1px solid var(--tb);box-shadow:0 1px 2px rgba(0,0,0,.3)}
-.cell .tile .p{position:absolute;bottom:2px;right:3px;font-size:.5rem;font-weight:700;color:#555}
+.cell.center{background:#c0392b;color:#fff;font-size:calc(var(--cell,24px) * 0.55)}
+.cell .tile{
+  width:100%;height:100%;background:var(--tile);color:#2c1810;
+  border-radius:2px;display:flex;align-items:center;justify-content:center;
+  font-size:calc(var(--cell,24px) * 0.62);font-weight:800;
+  border:1px solid var(--tb);box-shadow:0 1px 2px rgba(0,0,0,.3);
+}
+.cell .tile .p{
+  position:absolute;bottom:1px;right:2px;
+  font-size:calc(var(--cell,24px) * 0.24);font-weight:700;color:#555;
+}
 .cell .tile.pending{background:#ffe6a0;border-color:var(--accent)}
-.cell:hover:not(.has){background:var(--bl)}
+.cell:not(.has):hover{background:var(--bl)}
 .cell.has{cursor:default}
-#sidebar{flex:1 1 320px;display:flex;flex-direction:column;gap:12px;min-width:280px}
-#timer-panel{background:var(--panel);border-radius:8px;padding:10px 16px;display:flex;align-items:center;gap:10px;justify-content:center;border:2px solid transparent;transition:all .2s}
+
+#sidebar{
+  flex:0 0 clamp(240px, 30vw, 340px);min-height:0;
+  display:flex;flex-direction:column;gap:6px;
+  overflow-y:auto;overflow-x:hidden;
+  padding:6px;background:var(--bg);
+  border-left:1px solid var(--pl);
+}
+
+#timer-panel{
+  flex:0 0 auto;background:var(--panel);border-radius:8px;padding:8px 14px;
+  display:flex;align-items:center;gap:10px;justify-content:center;
+  border:2px solid transparent;transition:all .2s;
+}
 #timer-panel.hidden{display:none!important}
 #timer-panel.low{border-color:#a55;background:#3a2020}
-#timer-panel.critical{border-color:var(--no);background:#5a1515;animation:pulse 0.8s infinite}
-#timer-panel .timer-label{font-size:.85rem;color:var(--dim);font-weight:500}
+#timer-panel.critical{border-color:var(--no);background:#5a1515;animation:pulse .8s infinite}
+#timer-panel .timer-label{font-size:.82rem;color:var(--dim);font-weight:500}
 #timer-panel.low .timer-label,#timer-panel.critical .timer-label{color:#fff}
-#timer-panel .timer-value{font-size:1.7rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:1px}
+#timer-panel .timer-value{font-size:1.6rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:1px}
 #timer-panel.low .timer-value{color:#ff9f9f}
 #timer-panel.critical .timer-value{color:#fff}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.65}}
-#scores{background:var(--panel);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:6px}
-.score-row{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:6px;font-size:.9rem}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+
+#scores{flex:0 0 auto;background:var(--panel);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.score-row{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:5px;font-size:.88rem}
 .score-row.cur{background:var(--accent);color:#fff;font-weight:700}
-.score-row .timer{font-size:.78rem;color:var(--dim);margin-left:6px;font-variant-numeric:tabular-nums;font-weight:600}
+.score-row .timer{font-size:.75rem;color:var(--dim);margin-left:6px;font-variant-numeric:tabular-nums;font-weight:600}
 .score-row.cur .timer{color:#fff}
 .score-row .timer.low{color:#ff9f9f}
 .score-row.cur .timer.low{color:#ffe0e0}
 .score-row .timer.critical{color:#ff6b6b;font-weight:800}
 .score-row.cur .timer.critical{color:#fff}
-#rack-wrap{background:var(--panel);border-radius:8px;padding:12px}
-#rack-label{font-size:.75rem;color:var(--dim);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px}
-#rack{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:56px}
-.rtile{width:48px;height:48px;background:var(--tile);color:#2c1810;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:800;border:1px solid var(--tb);cursor:pointer;position:relative;transition:.15s;box-shadow:0 2px 4px rgba(0,0,0,.3)}
-.rtile .p{position:absolute;bottom:2px;right:4px;font-size:.55rem;color:#555;font-weight:700}
+.bag-info{font-size:.72rem;color:var(--dim);text-align:right;padding:2px 6px 0}
+
+#rack-wrap{flex:0 0 auto;background:var(--panel);border-radius:8px;padding:10px}
+#rack-label{font-size:.7rem;color:var(--dim);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px}
+#rack{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;min-height:44px}
+.rtile{
+  width:clamp(38px,11vw,48px);height:clamp(38px,11vw,48px);
+  background:var(--tile);color:#2c1810;border-radius:5px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:clamp(1rem,3vw,1.2rem);font-weight:800;
+  border:1px solid var(--tb);cursor:pointer;position:relative;
+  transition:transform .15s,box-shadow .15s;
+  box-shadow:0 2px 4px rgba(0,0,0,.3);
+}
+.rtile .p{position:absolute;bottom:2px;right:3px;font-size:clamp(.45rem,1.2vw,.55rem);color:#555;font-weight:700}
 .rtile.sel{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 4px 10px rgba(233,69,96,.5)}
 .rtile.pending{opacity:.35;cursor:default}
-.rtile:hover:not(.pending){transform:translateY(-2px)}
 .rtile.dis{opacity:.35;cursor:default}
-#controls{display:flex;flex-wrap:wrap;gap:8px;background:var(--panel);padding:12px;border-radius:8px}
-#controls button{flex:1 1 auto;min-width:85px;padding:10px 12px;border-radius:6px;border:none;font-size:.8rem;font-weight:600;cursor:pointer;transition:.15s;font-family:inherit}
+
+#score-preview{
+  flex:0 0 auto;background:#152a15;border-radius:8px;
+  padding:9px 12px;font-size:.82rem;
+  border-left:4px solid var(--ok);transition:all .15s;
+}
+#score-preview.hidden{display:none!important}
+#score-preview.warn{border-left-color:#ffa726;background:#2a2315}
+#score-preview.invalid{border-left-color:var(--no);background:#2a1515}
+#score-preview .preview-msg{color:#ffb0b0;font-size:.8rem;font-weight:500;margin-bottom:4px;line-height:1.3}
+#score-preview .preview-words{display:flex;flex-wrap:wrap;gap:2px 12px;margin-bottom:5px}
+#score-preview .preview-word{font-weight:800;letter-spacing:1px;font-size:.9rem;color:var(--text)}
+#score-preview .preview-pts{color:var(--ok);font-weight:700;margin-left:3px;font-size:.82rem}
+#score-preview .invalid-mark{color:var(--no);font-weight:800;margin-left:2px}
+#score-preview .preview-total{font-size:.82rem;border-top:1px solid var(--pl);padding-top:5px;margin-top:3px;color:var(--dim)}
+#score-preview .preview-total b{color:var(--accent);font-size:1.05rem;font-weight:800}
+#score-preview .bingo{background:var(--accent);color:#fff;padding:1px 6px;border-radius:3px;font-size:.62rem;margin-left:6px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;vertical-align:middle}
+
+#controls{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--panel);padding:8px;border-radius:8px}
+#controls button{padding:9px 6px;border-radius:6px;border:none;font-size:.78rem;font-weight:600;cursor:pointer;transition:.15s;font-family:inherit;min-height:36px}
 #btn-submit{background:var(--ok);color:#fff}
-#btn-submit:hover{background:#66bb6a}
+#btn-submit:hover:not(:disabled){background:#66bb6a}
 #controls button:disabled{background:#444!important;color:#888!important;cursor:not-allowed}
 #btn-recall,#btn-shuffle,#btn-exchange,#btn-swap{background:var(--pl);color:var(--text)}
-#btn-recall:hover:not(:disabled),#btn-shuffle:hover:not(:disabled),#btn-exchange:hover:not(:disabled),#btn-swap:hover:not(:disabled){background:#3a3a55}
 #btn-pass{background:#444;color:var(--text)}
-#btn-pass:hover:not(:disabled){background:#555}
-#status{background:var(--panel);border-radius:8px;padding:10px 14px;font-size:.82rem;color:var(--dim);min-height:40px}
+
+#status{flex:0 0 auto;background:var(--panel);border-radius:8px;padding:8px 12px;font-size:.78rem;color:var(--dim);min-height:32px}
 #status.err{color:var(--no)}
 #status.ok{color:var(--ok)}
-#dict-status{background:var(--panel);border-radius:8px;padding:10px 12px;font-size:.78rem;text-align:center;color:var(--dim);display:flex;flex-direction:column;gap:6px;align-items:center}
-#dict-status button{background:var(--accent);color:#fff;border:none;padding:6px 12px;border-radius:6px;font-size:.75rem;font-weight:600;cursor:pointer;font-family:inherit}
+
+#dict-status{flex:0 0 auto;background:var(--panel);border-radius:8px;padding:8px 10px;font-size:.72rem;text-align:center;color:var(--dim);display:flex;flex-direction:column;gap:5px;align-items:center}
+#dict-status button{background:var(--accent);color:#fff;border:none;padding:5px 10px;border-radius:5px;font-size:.72rem;font-weight:600;cursor:pointer;font-family:inherit}
 #dict-status button.alt{background:var(--pl);color:var(--text)}
+
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px;overflow-y:auto}
-.mbox{background:var(--panel);padding:24px;border-radius:12px;max-width:520px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.7)}
-.mbox h2{margin-bottom:12px;color:var(--accent);font-size:1.1rem}
-.mbox p{margin-bottom:12px;color:var(--dim);font-size:.9rem}
-.mbox input,.mbox select{width:100%;padding:12px;border-radius:6px;border:1px solid var(--pl);background:var(--bg);color:var(--text);font-size:1rem;margin-bottom:12px;font-family:inherit}
+.mbox{background:var(--panel);padding:22px;border-radius:12px;max-width:500px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.mbox h2{margin-bottom:12px;color:var(--accent);font-size:1.05rem}
+.mbox p{margin-bottom:10px;color:var(--dim);font-size:.86rem}
+.mbox input,.mbox select{width:100%;padding:11px;border-radius:6px;border:1px solid var(--pl);background:var(--bg);color:var(--text);font-size:1rem;margin-bottom:10px;font-family:inherit}
 .mbox input.code-in{text-transform:uppercase;letter-spacing:3px;text-align:center;font-weight:700}
-.mbox .code{font-size:1.6rem;font-weight:800;letter-spacing:6px;color:var(--accent);text-align:center;padding:12px;background:var(--bg);border-radius:8px;margin:8px 0;user-select:all}
-.mbox button{background:var(--accent);color:#fff;border:none;padding:10px 20px;border-radius:6px;font-size:.9rem;font-weight:600;cursor:pointer;margin-right:8px;margin-top:4px;font-family:inherit}
+.mbox .code{font-size:1.5rem;font-weight:800;letter-spacing:6px;color:var(--accent);text-align:center;padding:10px;background:var(--bg);border-radius:6px;margin:8px 0;user-select:all}
+.mbox button{background:var(--accent);color:#fff;border:none;padding:10px 18px;border-radius:6px;font-size:.88rem;font-weight:600;cursor:pointer;margin-right:6px;margin-top:4px;font-family:inherit}
 .mbox button.ghost{background:#444}
-.slot{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--bg);border-radius:6px;font-size:.85rem;gap:8px;margin-bottom:6px}
+.slot{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;background:var(--bg);border-radius:6px;font-size:.82rem;gap:8px;margin-bottom:5px}
 .slot.waiting{color:var(--dim)}
-.slot .slot-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
-.slot button{background:var(--accent);color:#fff;border:none;padding:5px 10px;border-radius:4px;font-size:.72rem;cursor:pointer;font-family:inherit;margin:0}
+.slot .slot-actions{display:flex;gap:5px;align-items:center;flex-shrink:0}
+.slot button{background:var(--accent);color:#fff;border:none;padding:4px 9px;border-radius:4px;font-size:.7rem;cursor:pointer;font-family:inherit;margin:0}
 .slot .dot{color:var(--ok);font-weight:700}
-.link-box{font-size:.72rem;word-break:break-all;background:var(--bg);padding:8px;border-radius:6px;margin-top:6px;color:var(--dim);user-select:all;font-family:monospace}
-.timer-info{padding:8px 12px;background:var(--bg);border-radius:6px;font-size:.8rem;color:var(--dim);text-align:center;margin:8px 0}
+.link-box{font-size:.7rem;word-break:break-all;background:var(--bg);padding:7px;border-radius:5px;margin-top:5px;color:var(--dim);user-select:all;font-family:monospace}
+.timer-info{padding:7px 10px;background:var(--bg);border-radius:5px;font-size:.76rem;color:var(--dim);text-align:center;margin:6px 0}
 .hidden{display:none!important}
-@media(max-width:800px){#board{width:min(95vw,500px);height:min(95vw,500px)}.cell .tile{font-size:.85rem}.rtile{width:40px;height:40px;font-size:1rem}}
+
+/* ===== PORTRAIT PHONE/TABLET: board in alto a filo bordi ===== */
+@media (orientation:portrait) and (max-width:899px){
+  #game-area{flex-direction:column}
+  #board-wrap{flex:0 0 auto;width:100%;padding:0}
+  #board{
+    border-radius:0;box-shadow:none;padding:0;
+    background:var(--bg); /* sfondo scuro tra le celle, così il bordo è netto */
+  }
+  .cell{border-radius:1px}
+  .cell .tile{border-radius:1px}
+  #sidebar{
+    flex:1 1 auto;
+    border-left:none;
+    border-top:1px solid var(--pl);
+    padding:6px;
+  }
+}
+
+/* ===== COMPATTAZIONE FONT PER TELEFONI ===== */
+@media (max-width:699px){
+  header{padding:5px 8px}
+  header h1{display:none}
+  #mode-bar button,#mode-bar select{padding:5px 8px;font-size:.72rem}
+  #sidebar{gap:5px;padding:5px}
+  #timer-panel{padding:6px 12px}
+  #timer-panel .timer-value{font-size:1.35rem}
+  #timer-panel .timer-label{font-size:.75rem}
+  #scores{padding:6px 8px}
+  .score-row{padding:4px 7px;font-size:.8rem}
+  #rack-wrap{padding:8px}
+  #rack-label{font-size:.65rem;margin-bottom:4px}
+  #score-preview{padding:7px 10px;font-size:.78rem}
+  #score-preview .preview-word{font-size:.85rem}
+  #score-preview .preview-pts{font-size:.76rem}
+  #score-preview .preview-total{font-size:.76rem}
+  #score-preview .preview-total b{font-size:.98rem}
+  #controls{padding:6px;gap:5px}
+  #controls button{padding:8px 4px;font-size:.72rem;min-height:34px}
+  #status{padding:6px 10px;font-size:.74rem;min-height:28px}
+  #dict-status{padding:6px 8px;font-size:.68rem}
+}
+
+/* ===== LANDSCAPE PHONE (schermo basso) ===== */
+@media (orientation:landscape) and (max-height:520px){
+  header{padding:4px 8px}
+  header h1{display:none}
+  #mode-bar button,#mode-bar select{padding:4px 7px;font-size:.7rem}
+  #sidebar{flex:0 0 clamp(200px, 28vw, 280px);gap:4px;padding:4px}
+  #controls{padding:5px;gap:4px}
+  #controls button{padding:6px 4px;font-size:.68rem;min-height:30px}
+  #timer-panel{padding:5px 10px}
+  #timer-panel .timer-value{font-size:1.15rem}
+  #scores{padding:5px 7px}
+  .score-row{padding:3px 6px;font-size:.76rem}
+  #rack-wrap{padding:6px}
+  #score-preview{padding:6px 9px;font-size:.72rem}
+  #status{padding:5px 8px;font-size:.7rem;min-height:24px}
+  #dict-status{padding:5px 7px;font-size:.64rem}
+}
+
+/* ===== TABLET LANDSCAPE E DESKTOP ===== */
+@media (min-width:900px){
+  #controls{display:flex;flex-wrap:wrap}
+  #controls button{flex:1 1 auto;min-width:80px}
+}
+@media (min-width:1400px){
+  #sidebar{flex:0 0 340px}
+}
 </style>
 </head>
 <body>
 <header>
-  <h1>FAMILY SCRABBLE</h1>
+  <h1>NONLOSO SCARABEO</h1>
   <div id="mode-bar">
     <select id="player-count" title="Numero di giocatori">
       <option value="2">2 giocatori</option>
@@ -104,8 +262,8 @@ h1{font-size:1.3rem;font-weight:700;letter-spacing:2px;color:var(--accent)}
     </select>
     <select id="timer-mode" title="Tipo di timer">
       <option value="none">⏱ Senza timer</option>
-      <option value="permove">⏱ Tempo per mossa</option>
-      <option value="total">⏱ Tempo totale</option>
+      <option value="permove">⏱ Per mossa</option>
+      <option value="total">⏱ Totale</option>
     </select>
     <select id="timer-seconds" title="Durata" disabled></select>
     <button data-m="ai" class="active">vs Computer</button>
@@ -126,6 +284,7 @@ h1{font-size:1.3rem;font-weight:700;letter-spacing:2px;color:var(--accent)}
       <div id="rack-label"></div>
       <div id="rack"></div>
     </div>
+    <div id="score-preview" class="hidden"></div>
     <div id="controls">
       <button id="btn-submit">Conferma</button>
       <button id="btn-recall">Riprendi</button>
@@ -137,8 +296,8 @@ h1{font-size:1.3rem;font-weight:700;letter-spacing:2px;color:var(--accent)}
     <div id="status"></div>
     <div id="dict-status">
       <span id="dict-info">📚 Dizionario in caricamento...</span>
-      <button id="btn-load-dict" style="display:none">📂 Carica dizionario da file</button>
-      <button id="btn-save-dict" class="alt" style="display:none">💾 Salva dizionario come .txt</button>
+      <button id="btn-load-dict" style="display:none">📂 Carica da file</button>
+      <button id="btn-save-dict" class="alt" style="display:none">💾 Salva .txt</button>
       <input type="file" id="dict-file-input" accept=".txt,text/plain" style="display:none">
     </div>
   </aside>
@@ -146,10 +305,62 @@ h1{font-size:1.3rem;font-weight:700;letter-spacing:2px;color:var(--accent)}
 <div id="modal" class="hidden"><div class="mbox" id="mbox"></div></div>
 
 <script>
-let DICT = new Set();
-const DICT_KEY = 'familyScrabbleDict_v1';
+// ===== VIEWPORT HEIGHT =====
+function setVH(){ document.documentElement.style.setProperty('--vh', window.innerHeight + 'px'); }
+setVH();
 
-const FALLBACK_WORDS = `a an bi bo ca ce ci co da de di do ed eh fa fe fi fo fu gi ho io la le li lo ma me mi mo mu ne no nu oh oi pa pe pi po pu re ri ro sa se si so su ta te ti to tu un va ve vi vo vu ace ahi aia ala ali ama ami ano api ara ari ave avo bar bel boa box bra bue bus cal can cap car che chi cin cio col con cop cor cos cot cri cro cru cui cup cur dal dam dan dar dei del dev dia dio dir dis doc dog dol dom don dop due duo eco ehi era ere ero eta eva fai fal fan far fas fat fax fed fel fem fen fer fie fig fil fin fio fir fis fit fix flu foc fog fon for fos fot fra fri fui fum fun gal gap gar gas gel gem gen geo ghe ghi gia gig gin gio gir git gol gon gor gra gri gro gru gua gui hai han hip hit hop ice ide ila ile ira ire isa ite iva lai lea lei leo lia lie lio loa lui lup mac mad mag mai mal man mar mas mat mel men mer mes mia mic mid mil mim min mio mir mis mob mod mol mon mor mos mot mua mur nei nel neo ner nib nip noc nod noi non nor not nov nua nub nuc nud num nuo nut oca ode odi off ola ole oli ora ore ori oro osa ose osi ota ove ovo pal pan par pas pat pel pen per pes pet pia pic pie pig pil pin pio pip pir pit pli poi pol pom pon pop por pot pro pub pug pul pus put qua qui quo rap ras rat rea ref rem rep res ret ria rid rif rig rim rio rip ris rit rob roc rod rog rom ros rot rub ruc rud rue rug rum run rus rut sac sag sai sal san sar sat sav sce sci sco sea sec sed sei sel sem sen ser set sia sic sil sim sin sir sit sla sle sli smo sna sne sni soa sob soc sod sog sol som son sop sor sot spa spe spi sta ste sti sua sub sud sue sug sui sul sum sun suo sup sur sus tab tac tag tai tal tam tan tap tar tas tat tav tea tec tel tem ten ter tes tia tic tie tig til tim tin tip tir tit tra tre tri tro tua tub tue tug tui tul tum tun tuo tur tut uda uff ula una une uni uno ura ure uri usa use usi uta uve vac vad vag vai val van var vas vea vec ved veg vel ven ver ves vet via vic vid vie vig vil vin vio vip vir vis vit voi vol von vor vot web zig zip zia zie zio
+// ===== ADATTA IL TABELLONE =====
+let lastBoardSize = 0;
+function fitBoard(){
+  const wrap = document.getElementById('board-wrap');
+  const board = document.getElementById('board');
+  if(!wrap || !board) return;
+  const r = wrap.getBoundingClientRect();
+  if(r.width < 40) return;
+  const isPortrait = window.matchMedia('(orientation: portrait) and (max-width: 899px)').matches;
+  let S;
+  if(isPortrait){
+    // Board in alto: usa la larghezza della wrap, altezza massima 55% del viewport
+    // per lasciare spazio a sidebar, pulsanti, ecc.
+    const maxH = window.innerHeight * 0.55;
+    S = Math.floor(Math.min(r.width, maxH));
+  } else {
+    // Layout affiancato: wrap ha già dimensioni corrette da flex
+    S = Math.floor(Math.min(r.width, r.height));
+  }
+  if(S < 80) return;
+  if(S === lastBoardSize) return;
+  lastBoardSize = S;
+  board.style.width = S + 'px';
+  board.style.height = S + 'px';
+  // Calcola la dimensione di cella per scalare i font
+  const cs = getComputedStyle(board);
+  const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+  const gapPx = (parseFloat(cs.gap) || 1);
+  const cell = (S - padX - gapPx * 14) / 15;
+  if(cell > 0) board.style.setProperty('--cell', cell + 'px');
+}
+function scheduleFit(){ requestAnimationFrame(fitBoard); }
+window.addEventListener('resize', ()=>{ setVH(); lastBoardSize = 0; scheduleFit(); });
+window.addEventListener('orientationchange', ()=>{ setTimeout(()=>{ setVH(); lastBoardSize = 0; scheduleFit(); }, 200); });
+
+// Osserva cambi di dimensione del contenitore del tabellone
+function observeBoardWrap(){
+  const wrap = document.getElementById('board-wrap');
+  if(!wrap) return;
+  if(typeof ResizeObserver !== 'undefined'){
+    const ro = new ResizeObserver(()=>{ lastBoardSize = 0; scheduleFit(); });
+    ro.observe(wrap);
+  }
+}
+
+// ===== DIZIONARIO =====
+let DICT = new Set();
+const DICT_KEY = 'nonlosoScarabeoDict_v1';
+const DICT_KEY_OLD = 'familyScrabbleDict_v1';
+
+const FALLBACK_WORDS = `a an bi bo ca ce ci co da de di do ed eh fa fe fi fo fu gi ho io la le li lo ma me mi mo mu ne no nu oh oi pa pe pi po pu re ri ro sa se si so su ta te ti to tu un va ve vi vo vu
+ace ahi aia ala ali ama ami ano api ara ari ave avo bar bel boa box bra bue bus cal can cap car che chi cin cio col con cop cor cos cot cri cro cru cui cup cur dal dam dan dar dei del dev dia dio dir dis doc dog dol dom don dop due duo eco ehi era ere ero eta eva fai fal fan far fas fat fax fed fel fem fen fer fie fig fil fin fio fir fis fit fix flu foc fog fon for fos fot fra fri fui fum fun gal gap gar gas gel gem gen geo ghe ghi gia gig gin gio gir git gol gon gor gra gri gro gru gua gui hai han hip hit hop ice ide ila ile ira ire isa ite iva lai lea lei leo lia lie lio loa lui lup mac mad mag mai mal man mar mas mat mel men mer mes mia mic mid mil mim min mio mir mis mob mod mol mon mor mos mot mua mur nei nel neo ner nib nip noc nod noi non nor not nov nua nub nuc nud num nuo nut oca ode odi off ola ole oli ora ore ori oro osa ose osi ota ove ovo pal pan par pas pat pel pen per pes pet pia pic pie pig pil pin pio pip pir pit pli poi pol pom pon pop por pot pro pub pug pul pus put qua qui quo rap ras rat rea ref rem rep res ret ria rid rif rig rim rio rip ris rit rob roc rod rog rom ros rot rub ruc rud rue rug rum run rus rut sac sag sai sal san sar sat sav sce sci sco sea sec sed sei sel sem sen ser set sia sic sil sim sin sir sit sla sle sli smo sna sne sni soa sob soc sod sog sol som son sop sor sot spa spe spi sta ste sti sua sub sud sue sug sui sul sum sun suo sup sur sus tab tac tag tai tal tam tan tap tar tas tat tav tea tec tel tem ten ter tes tia tic tie tig til tim tin tip tir tit tra tre tri tro tua tub tue tug tui tul tum tun tuo tur tut uda uff ula una une uni uno ura ure uri usa use usi uta uve vac vad vag vai val van var vas vea vec ved veg vel ven ver ves vet via vic vid vie vig vil vin vio vip vir vis vit voi vol von vor vot web zig zip zia zie zio
 acqua aglio albero alito alba alce alto alveo amaca amare amaro ambra amica amico amore ampio anche ancor andar anima anno ansia apice arco arma armi aroma asino asola aspro astro ateo atrio auto avere avido avvio azoto
 bacio bagno balla ballo banca barco bardo basso basta beato becco beffa beige bella belle belli bello birra bocca bocci bolla bolle bollo borsa bosco botte brace brama brand brave bravo brevi bruco bruma bruno buca buche buchi buco buio bulbo bullo buona buone buoni buono burro busta
 cacao caffe caldo calma calmo calvo cambio camion campo canna canta canto capra cardo carne carro carta casa case casi caso casto caval cava cave cavo cede cedro cella cenno cerca certo cervo cesto cetra cheto chiav chilo china cibo cicli cielo cigli cima cime cinto circo citro classe clima coda code codi cogli colpa colpe colpi colpo colse conch cono conti coppa coppi corea corno corpo corsa corso corte corti corto corvo cosa cose cosi costo cozza crede credi crema croce croci crudo cubo culla cuore cupo cura cure curvo
@@ -167,20 +378,14 @@ ragazzo raggio ragione rana rapa rapido raro rasa raso razione reale reame recar
 sabato sacco sacerdote sacrificio sala salame saldo sale salire salute salvare sandalo sangue sano santo sapone sapore sarto sasso satellite sazio sbadiglio sbaglio sbarra sbucciare scacchi scadere scala scalare scalzo scambio scarpa scatola scavare scegliere scena scendere scherzo schiena schifo sci scia sciarpa scienza scimmia sciocco sciogliere scivolare scoglio scolorire scomparire scoperta scoprire scorza scrivere scuotere scuola scusa sdraiare secco secolo seconda secondo sedere sedia segale segnale segno seguire selva sembrare seme semplice sempre sensazione senso sentire senza sepolto sera sereno serie serio serpe serra servire servizio sessanta sesto seta sette settembre settimana settore severo sezione sicuro siepe sigaro silenzio simbolo sistema sito slitta smettere sofferenza soffiare soffitto soffrire soglia sogno solamente sole solito sollievo soltanto somma sonno sopra soprattutto sorpresa sorridere sorriso sorta sospiro sostenere sotto spada spago spalla sparare spazio specchio speciale spedire speranza spendere spesso spettacolo spiaggia spina spirito splendido sporco sporgere sposare spostare squadra squillo stabile staccare stadio stagione stagno stalla stampa stanza starnutire stato statua stazione stella stendere stento sterile sterzo stesso stile stima stinco stirpe stivale stomaco storia strada strato strazio stretto stringere striscia strofinare strumento studio stufa stupido stuzzicare subito succo sudare sudicio sugo sugoso suicidio sulla sullo suono superficie superare supporto supporre supremo susina svanire sveglio svenire svestire sviluppo svuotare
 tabacco tacco tacere tagliare talco talento tamburo tana tappeto tardi tasca tassa tastiera tavola tazza teatro tedesco tegola tela telefono televisione tema tempesta tempio tempo tenda tenere tennis tentare tenue tepore terapia termine terra terrazza terribile territorio terzo tesoro tessera testa testimone tetto tirare titolo toccare togliere tomba tonno tono topo torcia tordo tornare torneo toro torre torta toscano totale tovaglia traccia tradurre traffico tragedia tragitto tram trama tramonto tranquillo transito trappola trarre trattare trave treccia tremare treno triangolo tribunale triste tronco trovare trucco tubo tulipano tunica turbare turco turista turno tuta tutela tutore
 uccello uccidere ufficio uguale ulivo ultimo umano umido umile umore unghia unico unione universo unto uomo uovo urbano urgente usanza usare uscire usuale utensile utile utilizzare
-vacanza vacca valere valigia valle valore valuta vano vapore vario vasca vaso vecchio vedere veglia veleno veloce vena vendere venire venti vento verbo verde verdura vergogna verificare verme vero versare verso vertice vescovo vespa vestire veterano vetrina vetro vetta viaggio vicino vittoria video vietare vigile vigneto villa vino viola violino virtù viso vista vita vite vittima vivere vivo vocale voce volare volere volgere volo volontà voltare volto volume vortice vostro votare voto vulcano
+vacanza vacca valere valigia valle valore valuta vano vapore vario vasca vaso vecchio vedere veglia veleno veloce vena vendere venire venti vento verbo verde verdura vergogna verificare verme vero versare verso vertice vescovo vespa vestire veterano vetrina vetro vetta viaggio vicino vittoria video vietare vigile vigneto villa vino viola violino virtu viso vista vita vite vittima vivere vivo vocale voce volare volere volgere volo volonta voltare volto volume vortice vostro votare voto vulcano
 zitto zolla zona zoppo zucca zucchero zuppa`.trim();
 
-function escapeHtml(s){
-  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-function normalizeWord(w){
-  try{ return w.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(); }
-  catch(e){ return w.toLowerCase().trim(); }
-}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function normalizeWord(w){ try{ return w.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(); } catch(e){ return w.toLowerCase().trim(); } }
 function copyText(text){
   if(navigator.clipboard){
-    navigator.clipboard.writeText(text).then(()=>setStatus('Link copiato negli appunti!', 'ok'))
-      .catch(()=>fallbackCopy(text));
+    navigator.clipboard.writeText(text).then(()=>setStatus('Link copiato negli appunti!', 'ok')).catch(()=>fallbackCopy(text));
   } else fallbackCopy(text);
 }
 function fallbackCopy(text){
@@ -190,53 +395,41 @@ function fallbackCopy(text){
   document.body.removeChild(ta);
 }
 
-// ===== DIZIONARIO =====
-function arrayBufferToBase64(buf){
-  const bytes = new Uint8Array(buf);
-  let binary = '';
-  for(let i=0;i<bytes.length;i++) binary += String.fromCharCode(bytes[i]);
-  return btoa(binary);
-}
-function base64ToArrayBuffer(b64){
-  const binary = atob(b64);
-  const bytes = new Uint8Array(binary.length);
-  for(let i=0;i<binary.length;i++) bytes[i] = binary.charCodeAt(i);
-  return bytes.buffer;
-}
+function arrayBufferToBase64(buf){ const bytes = new Uint8Array(buf); let b=''; for(let i=0;i<bytes.length;i++) b += String.fromCharCode(bytes[i]); return btoa(b); }
+function base64ToArrayBuffer(b64){ const bin = atob(b64); const bytes = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i); return bytes.buffer; }
 async function saveDictionaryToStorage(words){
   try{
     const text = words.join('\n');
     if(typeof CompressionStream !== 'undefined'){
       const cs = new CompressionStream('gzip');
       const writer = cs.writable.getWriter();
-      writer.write(new TextEncoder().encode(text));
-      writer.close();
+      writer.write(new TextEncoder().encode(text)); writer.close();
       const buf = await new Response(cs.readable).arrayBuffer();
       localStorage.setItem(DICT_KEY, 'GZ:' + arrayBufferToBase64(buf));
       return true;
-    } else {
-      localStorage.setItem(DICT_KEY, 'RAW:' + text);
-      return true;
-    }
+    } else { localStorage.setItem(DICT_KEY, 'RAW:' + text); return true; }
   }catch(e){ return false; }
 }
 async function loadDictionaryFromStorage(){
-  try{
-    const stored = localStorage.getItem(DICT_KEY);
-    if(!stored) return null;
-    let text;
-    if(stored.startsWith('GZ:')){
-      const buf = base64ToArrayBuffer(stored.slice(3));
-      const ds = new DecompressionStream('gzip');
-      const writer = ds.writable.getWriter();
-      writer.write(new Uint8Array(buf)); writer.close();
-      text = await new Response(ds.readable).text();
-    } else if(stored.startsWith('RAW:')){ text = stored.slice(4); }
-    else return null;
-    const words = text.split('\n').filter(Boolean);
-    if(words.length < 5000) return null;
-    return words;
-  }catch(e){ return null; }
+  for(const key of [DICT_KEY, DICT_KEY_OLD]){
+    try{
+      const stored = localStorage.getItem(key);
+      if(!stored) continue;
+      let text;
+      if(stored.startsWith('GZ:')){
+        const buf = base64ToArrayBuffer(stored.slice(3));
+        const ds = new DecompressionStream('gzip');
+        const writer = ds.writable.getWriter();
+        writer.write(new Uint8Array(buf)); writer.close();
+        text = await new Response(ds.readable).text();
+      } else if(stored.startsWith('RAW:')){ text = stored.slice(4); }
+      else continue;
+      const words = text.split('\n').filter(Boolean);
+      if(words.length < 5000) continue;
+      return words;
+    }catch(e){ continue; }
+  }
+  return null;
 }
 function loadFallbackDictionary(){
   DICT = new Set(FALLBACK_WORDS.toLowerCase().split(/\s+/).filter(Boolean).map(normalizeWord));
@@ -250,20 +443,17 @@ function updateDictionaryStatus(){
   if(n > 5000){
     info.textContent = `📚 Dizionario: ${n.toLocaleString('it-IT')} parole`;
     info.style.color = 'var(--ok)';
-    btnLoad.style.display = 'none';
-    btnSave.style.display = 'inline-block';
+    btnLoad.style.display = 'none'; btnSave.style.display = 'inline-block';
   } else {
     info.textContent = `⚠️ Dizionario ridotto: ${n} parole`;
     info.style.color = 'var(--no)';
-    btnLoad.style.display = 'inline-block';
-    btnSave.style.display = 'none';
+    btnLoad.style.display = 'inline-block'; btnSave.style.display = 'none';
   }
 }
 function fetchWithProgress(url, onProgress){
   return new Promise((resolve, reject)=>{
     const xhr = new XMLHttpRequest();
-    xhr.open('GET', url, true);
-    xhr.timeout = 180000;
+    xhr.open('GET', url, true); xhr.timeout = 180000;
     xhr.onload = ()=>{ if(xhr.status >= 200 && xhr.status < 300) resolve(xhr.responseText); else reject(new Error('HTTP ' + xhr.status)); };
     xhr.onerror = ()=>reject(new Error('Errore rete'));
     xhr.ontimeout = ()=>reject(new Error('Timeout'));
@@ -335,10 +525,9 @@ document.getElementById('btn-save-dict').onclick = ()=>{
   setStatus('File scaricato!', 'ok');
 };
 
-// ===== TESSERE E PREMI =====
+// ===== COSTANTI =====
 const TILE_COUNTS = {A:14,B:3,C:6,D:3,E:11,F:3,G:3,H:3,I:12,L:5,M:5,N:6,O:16,P:5,Q:1,R:6,S:10,T:8,U:5,V:3,Z:2};
 const TILE_PTS    = {A:1,B:5,C:2,D:5,E:1,F:5,G:8,H:8,I:1,L:3,M:3,N:3,O:1,P:5,Q:10,R:2,S:2,T:2,U:3,V:8,Z:8};
-
 function buildPremiums(){
   const p = Array.from({length:15},()=>Array(15).fill(null));
   const tw=[[0,0],[0,7],[0,14],[7,0],[7,14],[14,0],[14,7],[14,14]];
@@ -366,10 +555,7 @@ let online = {
 function readTimerFromUI(){
   const modeEl = document.getElementById('timer-mode');
   const secEl = document.getElementById('timer-seconds');
-  return {
-    mode: modeEl ? modeEl.value : 'none',
-    seconds: secEl && secEl.value ? parseInt(secEl.value) : 60
-  };
+  return { mode: modeEl ? modeEl.value : 'none', seconds: secEl && secEl.value ? parseInt(secEl.value) : 60 };
 }
 function populateTimerSeconds(mode){
   const sel = document.getElementById('timer-seconds');
@@ -377,28 +563,22 @@ function populateTimerSeconds(mode){
   sel.innerHTML = '';
   if(mode === 'none'){ sel.disabled = true; return; }
   sel.disabled = false;
-  const options = mode === 'permove'
-    ? [30, 60, 90, 120, 180, 240, 300]
-    : [180, 300, 450, 600, 900, 1200, 1800, 2400, 3600];
+  const options = mode === 'permove' ? [30, 60, 90, 120, 180, 240, 300] : [180, 300, 450, 600, 900, 1200, 1800, 2400, 3600];
   options.forEach(s=>{
     const o = document.createElement('option');
-    o.value = s;
-    o.textContent = formatTimeLabel(s);
+    o.value = s; o.textContent = formatTimeLabel(s);
     sel.appendChild(o);
   });
 }
 function formatTimeLabel(sec){
   if(sec < 60) return sec + 's';
-  const m = Math.floor(sec / 60);
-  const r = sec % 60;
-  if(r === 0) return m + ' min';
-  return m + 'm ' + r + 's';
+  const m = Math.floor(sec / 60), r = sec % 60;
+  return r === 0 ? m + ' min' : m + 'm ' + r + 's';
 }
 function formatTime(sec){
   if(sec === null || sec === undefined) return '--:--';
   const s = Math.max(0, Math.ceil(sec));
-  const m = Math.floor(s / 60);
-  const r = s % 60;
+  const m = Math.floor(s / 60), r = s % 60;
   return m + ':' + r.toString().padStart(2, '0');
 }
 function describeTimer(tcfg){
@@ -432,10 +612,7 @@ function startTimer(){
   updateTimerDisplay();
 }
 function stopTimer(){
-  if(state && state.timerInterval){
-    clearInterval(state.timerInterval);
-    state.timerInterval = null;
-  }
+  if(state && state.timerInterval){ clearInterval(state.timerInterval); state.timerInterval = null; }
 }
 function tickTimer(){
   if(!state || state.over){ stopTimer(); return; }
@@ -443,11 +620,8 @@ function tickTimer(){
   if(!state.timerMode || state.timerMode === 'none') return;
   const rem = getRemainingTime(state.current);
   if(rem !== null && rem <= 0){
-    if(state.mode === 'online'){
-      if(online.isHost) handleTimeout();
-    } else {
-      handleTimeout();
-    }
+    if(state.mode === 'online'){ if(online.isHost) handleTimeout(); }
+    else handleTimeout();
   }
   updateTimerDisplay();
 }
@@ -468,17 +642,10 @@ function handleTimeout(){
 function updateTimerDisplay(){
   const panel = document.getElementById('timer-panel');
   if(!panel) return;
-  if(!state || !state.timerMode || state.timerMode === 'none' || state.over){
-    panel.classList.add('hidden');
-    return;
-  }
-  if(state.mode === 'online' && online.phase !== 'playing'){
-    panel.classList.add('hidden');
-    return;
-  }
+  if(!state || !state.timerMode || state.timerMode === 'none' || state.over){ panel.classList.add('hidden'); return; }
+  if(state.mode === 'online' && online.phase !== 'playing'){ panel.classList.add('hidden'); return; }
   panel.classList.remove('hidden');
-  const cur = state.current;
-  const pl = state.players[cur];
+  const cur = state.current, pl = state.players[cur];
   if(pl){
     const rem = getRemainingTime(cur);
     const valEl = panel.querySelector('.timer-value');
@@ -503,21 +670,20 @@ function updateTimerDisplay(){
   });
 }
 
-// ===== GIOCO =====
+// ===== CORE GIOCO =====
 function newBag(){
-  const bag=[];
+  const bag = [];
   for(const [l,n] of Object.entries(TILE_COUNTS)){
     for(let i=0;i<n;i++) bag.push({letter:l, pts:TILE_PTS[l]});
   }
-  for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}
+  for(let i=bag.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [bag[i],bag[j]]=[bag[j],bag[i]]; }
   return bag;
 }
 function drawTiles(n){
-  const drawn=[];
+  const drawn = [];
   for(let i=0;i<n && state.bag.length>0;i++) drawn.push(state.bag.pop());
   return drawn;
 }
-
 function newGame(mode, config){
   stopTimer();
   const playerConfigs = config && config.players
@@ -526,7 +692,6 @@ function newGame(mode, config){
       ? [{name:'Tu', ai:false}, {name:'Computer', ai:true}]
       : [{name:'Giocatore 1', ai:false}, {name:'Giocatore 2', ai:false}];
   const tcfg = (config && config.timer) ? config.timer : readTimerFromUI();
-  
   state = {
     board: Array.from({length:15},()=>Array(15).fill(null)),
     bag: newBag(),
@@ -535,7 +700,7 @@ function newGame(mode, config){
     over: false, passCount: 0, firstMove: true,
     timerMode: tcfg.mode || 'none',
     timePerPlayer: tcfg.seconds || 60,
-    playerTime: playerConfigs.map(() => tcfg.seconds || 60),
+    playerTime: playerConfigs.map(()=>tcfg.seconds||60),
     turnStartTime: Date.now(),
     timerInterval: null
   };
@@ -544,141 +709,143 @@ function newGame(mode, config){
   render();
   const timerNote = state.timerMode !== 'none' ? ` (${describeTimer(tcfg)})` : '';
   setStatus(`Tocca a ${state.players[0].name}.${timerNote}`);
-  document.querySelectorAll('#mode-bar button').forEach(b=>
-    b.classList.toggle('active', b.dataset.m===mode));
+  document.querySelectorAll('#mode-bar button').forEach(b=> b.classList.toggle('active', b.dataset.m===mode));
   startTimer();
+  scheduleFit();
 }
 
 function hasNeighborOnBoard(board, r, c){
-  const dirs=[[-1,0],[1,0],[0,-1],[0,1]];
+  const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
   for(const [dr,dc] of dirs){
-    const nr=r+dr, nc=c+dc;
-    if(nr>=0&&nr<15&&nc>=0&&nc<15&&board[nr][nc]) return true;
+    const nr = r+dr, nc = c+dc;
+    if(nr>=0 && nr<15 && nc>=0 && nc<15 && board[nr][nc]) return true;
   }
   return false;
 }
 function findAllWords(board, placements, dir){
-  const words=[];
-  if(dir==='H'){
-    const row=placements[0].r;
-    let minC=Math.min(...placements.map(p=>p.c)), maxC=Math.max(...placements.map(p=>p.c));
+  const words = [];
+  if(dir === 'H'){
+    const row = placements[0].r;
+    let minC = Math.min(...placements.map(p=>p.c)), maxC = Math.max(...placements.map(p=>p.c));
     while(minC>0 && board[row][minC-1]) minC--;
     while(maxC<14 && board[row][maxC+1]) maxC++;
-    const cells=[]; let w='';
-    for(let c=minC;c<=maxC;c++){cells.push({r:row,c}); w+=board[row][c].letter;}
-    if(w.length>=2) words.push({word:w,cells});
+    const cells = []; let w = '';
+    for(let c=minC;c<=maxC;c++){ cells.push({r:row,c}); w += board[row][c].letter; }
+    if(w.length >= 2) words.push({word:w, cells});
   } else {
-    const col=placements[0].c;
-    let minR=Math.min(...placements.map(p=>p.r)), maxR=Math.max(...placements.map(p=>p.r));
+    const col = placements[0].c;
+    let minR = Math.min(...placements.map(p=>p.r)), maxR = Math.max(...placements.map(p=>p.r));
     while(minR>0 && board[minR-1][col]) minR--;
     while(maxR<14 && board[maxR+1][col]) maxR++;
-    const cells=[]; let w='';
-    for(let r=minR;r<=maxR;r++){cells.push({r,c:col}); w+=board[r][col].letter;}
-    if(w.length>=2) words.push({word:w,cells});
+    const cells = []; let w = '';
+    for(let r=minR;r<=maxR;r++){ cells.push({r,c:col}); w += board[r][col].letter; }
+    if(w.length >= 2) words.push({word:w, cells});
   }
   for(const p of placements){
-    if(dir==='H'){
-      let minR=p.r,maxR=p.r;
+    if(dir === 'H'){
+      let minR = p.r, maxR = p.r;
       while(minR>0 && board[minR-1][p.c]) minR--;
       while(maxR<14 && board[maxR+1][p.c]) maxR++;
-      if(maxR-minR>=1){
-        const cells=[]; let w='';
-        for(let r=minR;r<=maxR;r++){cells.push({r,c:p.c}); w+=board[r][p.c].letter;}
-        words.push({word:w,cells});
+      if(maxR-minR >= 1){
+        const cells = []; let w = '';
+        for(let r=minR;r<=maxR;r++){ cells.push({r,c:p.c}); w += board[r][p.c].letter; }
+        words.push({word:w, cells});
       }
     } else {
-      let minC=p.c,maxC=p.c;
+      let minC = p.c, maxC = p.c;
       while(minC>0 && board[p.r][minC-1]) minC--;
       while(maxC<14 && board[p.r][maxC+1]) maxC++;
-      if(maxC-minC>=1){
-        const cells=[]; let w='';
-        for(let c=minC;c<=maxC;c++){cells.push({r:p.r,c}); w+=board[p.r][c].letter;}
-        words.push({word:w,cells});
+      if(maxC-minC >= 1){
+        const cells = []; let w = '';
+        for(let c=minC;c<=maxC;c++){ cells.push({r:p.r,c}); w += board[p.r][c].letter; }
+        words.push({word:w, cells});
       }
     }
   }
   return words;
 }
-function validateMove(placements){
-  if(placements.length===0) return {error:'Piazza almeno una lettera.'};
-  let dir=null;
-  if(placements.length>1){
+function analyzeMove(placements){
+  if(placements.length === 0) return {score:0, words:[], invalidWords:[], error:null, bingo:false};
+  let dir = null;
+  if(placements.length > 1){
     const sameRow = placements.every(p=>p.r===placements[0].r);
     const sameCol = placements.every(p=>p.c===placements[0].c);
-    if(!sameRow && !sameCol) return {error:'Le lettere devono essere allineate.'};
+    if(!sameRow && !sameCol) return {error:'Le lettere devono essere allineate.', score:0, words:[], invalidWords:[], bingo:false};
     dir = sameRow ? 'H' : 'V';
-  } else { dir = 'H'; }
-  const seen=new Set();
+  } else dir = 'H';
+  const seen = new Set();
   for(const p of placements){
-    if(p.r<0||p.r>=15||p.c<0||p.c>=15) return {error:'Fuori dal tabellone.'};
-    if(state.board[p.r][p.c]) return {error:'Cella già occupata.'};
-    const k=p.r+','+p.c;
-    if(seen.has(k)) return {error:'Due lettere sulla stessa cella.'};
+    if(p.r<0 || p.r>=15 || p.c<0 || p.c>=15) return {error:'Fuori dal tabellone.', score:0, words:[], invalidWords:[], bingo:false};
+    if(state.board[p.r][p.c]) return {error:'Cella già occupata.', score:0, words:[], invalidWords:[], bingo:false};
+    const k = p.r+','+p.c;
+    if(seen.has(k)) return {error:'Due lettere sulla stessa cella.', score:0, words:[], invalidWords:[], bingo:false};
     seen.add(k);
   }
   if(state.firstMove){
-    if(!placements.some(p=>p.r===7&&p.c===7)) return {error:'La prima parola deve coprire la casella centrale (★).'};
+    if(!placements.some(p=>p.r===7 && p.c===7))
+      return {error:'La prima parola deve coprire la casella centrale (★).', score:0, words:[], invalidWords:[], bingo:false};
   } else {
-    if(!placements.some(p=>hasNeighborOnBoard(state.board,p.r,p.c)))
-      return {error:'La parola deve collegarsi a quelle esistenti.'};
+    if(!placements.some(p=>hasNeighborOnBoard(state.board, p.r, p.c)))
+      return {error:'La parola deve collegarsi a quelle esistenti.', score:0, words:[], invalidWords:[], bingo:false};
   }
-  for(const p of placements) state.board[p.r][p.c]={letter:p.tile.letter, pts:p.tile.pts};
-
+  for(const p of placements) state.board[p.r][p.c] = {letter:p.tile.letter, pts:p.tile.pts};
   let allWords;
-  if(placements.length===1){
+  if(placements.length === 1){
     const hW = findAllWords(state.board, placements, 'H');
     const vW = findAllWords(state.board, placements, 'V');
-    const seenW=new Set(); const dedup=[];
-    for(const w of [...hW,...vW]){
-      if(w.word.length<2) continue;
-      const key=w.word+':'+w.cells.map(c=>c.r+','+c.c).sort().join('|');
-      if(!seenW.has(key)){seenW.add(key); dedup.push(w);}
+    const seenW = new Set(); const dedup = [];
+    for(const w of [...hW, ...vW]){
+      if(w.word.length < 2) continue;
+      const key = w.word + ':' + w.cells.map(c=>c.r+','+c.c).sort().join('|');
+      if(!seenW.has(key)){ seenW.add(key); dedup.push(w); }
     }
     allWords = dedup;
-  } else {
-    allWords = findAllWords(state.board, placements, dir);
-  }
-
+  } else allWords = findAllWords(state.board, placements, dir);
+  let score = 0;
+  const invalidWords = [];
+  const validWords = [];
   for(const w of allWords){
-    if(w.word.length<2) continue;
-    if(!DICT.has(normalizeWord(w.word))){
-      for(const p of placements) state.board[p.r][p.c]=null;
-      return {error:`"${w.word}" non è nel dizionario.`};
-    }
-  }
-  if(allWords.filter(w=>w.word.length>=2).length===0){
-    for(const p of placements) state.board[p.r][p.c]=null;
-    return {error:'Nessuna parola valida.'};
-  }
-
-  let score=0;
-  for(const w of allWords){
-    if(w.word.length<2) continue;
-    let wScore=0, wMult=1;
+    if(w.word.length < 2) continue;
+    let wScore = 0, wMult = 1;
     for(const cell of w.cells){
       const isNew = seen.has(cell.r+','+cell.c);
       const tile = state.board[cell.r][cell.c];
       let ts = tile.pts;
       if(isNew){
-        const prem=PREM[cell.r][cell.c];
-        if(prem==='TL') ts*=3;
-        else if(prem==='DL') ts*=2;
-        else if(prem==='TW') wMult*=3;
-        else if(prem==='DW') wMult*=2;
-        else if(prem==='CENTER') wMult*=2;
+        const prem = PREM[cell.r][cell.c];
+        if(prem === 'TL') ts *= 3;
+        else if(prem === 'DL') ts *= 2;
+        else if(prem === 'TW') wMult *= 3;
+        else if(prem === 'DW') wMult *= 2;
+        else if(prem === 'CENTER') wMult *= 2;
       }
-      wScore+=ts;
+      wScore += ts;
     }
-    score += wScore * wMult;
+    const wordScore = wScore * wMult;
+    const valid = DICT.has(normalizeWord(w.word));
+    validWords.push({word:w.word, cells:w.cells, score:wordScore, valid});
+    if(!valid) invalidWords.push(w.word);
+    score += wordScore;
   }
-  if(placements.length===7) score+=50;
-  for(const p of placements) state.board[p.r][p.c]=null;
-  return {score, words:allWords.filter(w=>w.word.length>=2)};
+  const bingo = placements.length === 7;
+  if(bingo) score += 50;
+  if(validWords.length === 0){
+    for(const p of placements) state.board[p.r][p.c] = null;
+    return {error:'Nessuna parola valida.', score:0, words:[], invalidWords:[], bingo:false};
+  }
+  for(const p of placements) state.board[p.r][p.c] = null;
+  return {score, words:validWords, invalidWords, error:null, bingo};
+}
+function validateMove(placements){
+  const res = analyzeMove(placements);
+  if(res.error) return {error:res.error};
+  if(res.invalidWords.length > 0) return {error:`"${res.invalidWords[0]}" non è nel dizionario.`};
+  return {score:res.score, words:res.words};
 }
 function commitMove(placements){
   const res = validateMove(placements);
   if(res.error) return res;
-  for(const p of placements) state.board[p.r][p.c]={letter:p.tile.letter, pts:p.tile.pts};
+  for(const p of placements) state.board[p.r][p.c] = {letter:p.tile.letter, pts:p.tile.pts};
   const usedIdx = new Set(placements.map(p=>p.rackIdx));
   const pl = state.players[state.current];
   pl.rack = pl.rack.filter((_,i)=>!usedIdx.has(i));
@@ -692,37 +859,45 @@ function commitMove(placements){
   return {ok:true, score:res.score, words:res.words};
 }
 
-function render(){ renderBoard(); renderRack(); renderScores(); updateButtons(); updateTimerDisplay(); }
+// ===== RENDER =====
+function render(){
+  renderBoard();
+  renderRack();
+  renderScores();
+  const analysis = state && state.pending.length > 0 ? analyzeMove(state.pending) : null;
+  updateScorePreview(analysis);
+  updateButtons();
+  updateTimerDisplay();
+}
 
 function renderBoard(){
   const el = document.getElementById('board');
   el.innerHTML = '';
   for(let r=0;r<15;r++){
     for(let c=0;c<15;c++){
-      const d=document.createElement('div');
-      d.className='cell';
-      d.dataset.r=r; d.dataset.c=c;
+      const d = document.createElement('div');
+      d.className = 'cell'; d.dataset.r = r; d.dataset.c = c;
       const tile = state ? state.board[r][c] : null;
-      const pendingTile = state ? state.pending.find(p=>p.r===r&&p.c===c) : null;
+      const pendingTile = state ? state.pending.find(p=>p.r===r && p.c===c) : null;
       if(tile){
         d.classList.add('has');
-        const t=document.createElement('div');
-        t.className='tile';
-        t.innerHTML=`${tile.letter}<span class="p">${tile.pts}</span>`;
+        const t = document.createElement('div');
+        t.className = 'tile';
+        t.innerHTML = `${tile.letter}<span class="p">${tile.pts}</span>`;
         d.appendChild(t);
       } else if(pendingTile){
         d.classList.add('has');
-        const t=document.createElement('div');
-        t.className='tile pending';
-        t.innerHTML=`${pendingTile.tile.letter}<span class="p">${pendingTile.tile.pts}</span>`;
+        const t = document.createElement('div');
+        t.className = 'tile pending';
+        t.innerHTML = `${pendingTile.tile.letter}<span class="p">${pendingTile.tile.pts}</span>`;
         d.appendChild(t);
       } else {
-        const prem=PREM[r][c];
-        if(prem==='CENTER'){d.classList.add('center'); d.textContent='★';}
-        else if(prem==='TW'){d.classList.add('tw'); d.textContent='3×';}
-        else if(prem==='DW'){d.classList.add('dw'); d.textContent='2×';}
-        else if(prem==='TL'){d.classList.add('tl'); d.textContent='3L';}
-        else if(prem==='DL'){d.classList.add('dl'); d.textContent='2L';}
+        const prem = PREM[r][c];
+        if(prem === 'CENTER'){ d.classList.add('center'); d.textContent = '★'; }
+        else if(prem === 'TW'){ d.classList.add('tw'); d.textContent = '3×'; }
+        else if(prem === 'DW'){ d.classList.add('dw'); d.textContent = '2×'; }
+        else if(prem === 'TL'){ d.classList.add('tl'); d.textContent = '3L'; }
+        else if(prem === 'DL'){ d.classList.add('dl'); d.textContent = '2L'; }
         else d.classList.add('empty');
       }
       d.onclick = ()=>onCellClick(r,c);
@@ -732,67 +907,60 @@ function renderBoard(){
 }
 
 function renderRack(){
-  const el=document.getElementById('rack');
-  const lbl=document.getElementById('rack-label');
-  if(!state){ lbl.textContent='In attesa...'; el.innerHTML=''; return; }
-  if(state.mode === 'online' && online.phase === 'lobby'){
-    lbl.textContent='In attesa che la partita inizi...'; el.innerHTML=''; return;
-  }
+  const el = document.getElementById('rack');
+  const lbl = document.getElementById('rack-label');
+  if(!state){ lbl.textContent = 'In attesa...'; el.innerHTML = ''; return; }
+  if(state.mode === 'online' && online.phase === 'lobby'){ lbl.textContent = 'In attesa che la partita inizi...'; el.innerHTML = ''; return; }
   let idx;
-  if(state.mode === 'online'){
-    idx = online.mySlot !== null ? online.mySlot : 0;
-  } else { idx = state.current; }
+  if(state.mode === 'online') idx = online.mySlot !== null ? online.mySlot : 0;
+  else idx = state.current;
   const pl = state.players[idx];
-  if(!pl){ lbl.textContent='In attesa...'; el.innerHTML=''; return; }
-  if(pl.ai){ lbl.textContent=`${pl.name} sta giocando...`; el.innerHTML=''; return; }
+  if(!pl){ lbl.textContent = 'In attesa...'; el.innerHTML = ''; return; }
+  if(pl.ai){ lbl.textContent = `${pl.name} sta giocando...`; el.innerHTML = ''; return; }
   const isMyTurn = state.mode !== 'online' || isMyTurnOnline();
   const pendingIdxs = new Set(state.pending.map(p=>p.rackIdx));
   lbl.textContent = `Mano di ${pl.name} — ${pl.rack.length - pendingIdxs.size} lettere` + (isMyTurn ? '' : ' (attendi)');
   el.innerHTML = '';
   pl.rack.forEach((tile,i)=>{
-    const d=document.createElement('div');
-    d.className='rtile';
+    const d = document.createElement('div');
+    d.className = 'rtile';
     if(pendingIdxs.has(i)) d.classList.add('pending');
-    if(state.selected===i) d.classList.add('sel');
-    d.innerHTML=`${tile.letter}<span class="p">${tile.pts}</span>`;
-    d.onclick=()=>{
+    if(state.selected === i) d.classList.add('sel');
+    d.innerHTML = `${tile.letter}<span class="p">${tile.pts}</span>`;
+    d.onclick = ()=>{
       if(pl.ai) return;
       if(online.guestWaiting) return;
-      if(state.mode==='online' && !isMyTurnOnline()) return;
+      if(state.mode === 'online' && !isMyTurnOnline()) return;
       if(idx !== state.current) return;
       if(pendingIdxs.has(i)) return;
-      state.selected = state.selected===i ? null : i;
+      state.selected = state.selected === i ? null : i;
       renderRack();
     };
     el.appendChild(d);
   });
   for(let i=pl.rack.length;i<7;i++){
-    const d=document.createElement('div');
-    d.className='rtile dis';
+    const d = document.createElement('div');
+    d.className = 'rtile dis';
     el.appendChild(d);
   }
 }
 
 function renderScores(){
-  const el=document.getElementById('scores');
-  el.innerHTML='';
+  const el = document.getElementById('scores');
+  el.innerHTML = '';
   if(!state) return;
   let order;
   if(state.mode === 'online'){
     const myIdx = online.mySlot !== null ? online.mySlot : 0;
     order = [];
     if(myIdx < state.players.length) order.push(myIdx);
-    for(let i = 0; i < state.players.length; i++){
-      if(i !== myIdx) order.push(i);
-    }
-  } else {
-    order = state.players.map((_,i)=>i);
-  }
+    for(let i=0;i<state.players.length;i++) if(i !== myIdx) order.push(i);
+  } else order = state.players.map((_,i)=>i);
   order.forEach(i=>{
-    const p=state.players[i];
+    const p = state.players[i];
     if(!p) return;
-    const d=document.createElement('div');
-    d.className='score-row'+(i===state.current?' cur':'');
+    const d = document.createElement('div');
+    d.className = 'score-row' + (i === state.current ? ' cur' : '');
     let timerHtml = '';
     if(state.timerMode && state.timerMode !== 'none'){
       const rem = getRemainingTime(i);
@@ -803,28 +971,53 @@ function renderScores(){
       }
       timerHtml = `<span class="${cls}" data-timer-idx="${i}">${formatTime(rem)}</span>`;
     }
-    d.innerHTML=`<span>${escapeHtml(p.name)}${p.ai?' 🤖':''}${timerHtml}</span><span>${p.score} pt</span>`;
+    d.innerHTML = `<span>${escapeHtml(p.name)}${p.ai?' 🤖':''}${timerHtml}</span><span>${p.score} pt</span>`;
     el.appendChild(d);
   });
-  const bagInfo=document.createElement('div');
-  bagInfo.style.cssText='font-size:.75rem;color:var(--dim);text-align:right;padding:4px 10px;';
-  bagInfo.textContent=`Sacchetto: ${state.bag.length} lettere`;
+  const bagInfo = document.createElement('div');
+  bagInfo.className = 'bag-info';
+  bagInfo.textContent = `Sacchetto: ${state.bag.length} lettere`;
   el.appendChild(bagInfo);
+}
+
+function updateScorePreview(analysis){
+  const el = document.getElementById('score-preview');
+  if(!el) return;
+  if(!analysis){ el.classList.add('hidden'); el.innerHTML = ''; return; }
+  el.classList.remove('hidden');
+  if(analysis.error){
+    el.className = 'invalid';
+    el.innerHTML = `<div class="preview-msg">⚠️ ${escapeHtml(analysis.error)}</div>`;
+    return;
+  }
+  const hasInvalid = analysis.invalidWords.length > 0;
+  el.className = hasInvalid ? 'warn' : '';
+  let html = '';
+  if(hasInvalid){
+    html += `<div class="preview-msg">⚠️ Parola non nel dizionario: ${escapeHtml(analysis.invalidWords.join(', '))}</div>`;
+  }
+  html += '<div class="preview-words">';
+  for(const w of analysis.words){
+    html += `<div class="preview-word">${escapeHtml(w.word.toUpperCase())}<span class="preview-pts">+${w.score}</span>${w.valid ? '' : '<span class="invalid-mark">✗</span>'}</div>`;
+  }
+  html += '</div>';
+  html += `<div class="preview-total">Totale: <b>+${analysis.score}</b> pt`;
+  if(analysis.bingo) html += '<span class="bingo">Bingo +50</span>';
+  html += '</div>';
+  el.innerHTML = html;
 }
 
 function updateButtons(){
   const ids = ['btn-submit','btn-recall','btn-shuffle','btn-exchange','btn-swap','btn-pass'];
   if(!state || online.guestWaiting || state.over){
-    ids.forEach(id=>document.getElementById(id).disabled = true);
-    return;
+    ids.forEach(id=>document.getElementById(id).disabled = true); return;
   }
   if(state.mode === 'online' && online.phase === 'lobby'){
-    ids.forEach(id=>document.getElementById(id).disabled = true);
-    return;
+    ids.forEach(id=>document.getElementById(id).disabled = true); return;
   }
   const isAI = state.players[state.current] && state.players[state.current].ai;
   const isMyTurn = state.mode !== 'online' ? !isAI : isMyTurnOnline();
-  const canSubmit = state.pending.length>0 && isMyTurn;
+  const canSubmit = state.pending.length > 0 && isMyTurn;
   document.getElementById('btn-submit').disabled = !canSubmit;
   ['btn-recall','btn-shuffle','btn-exchange','btn-swap','btn-pass'].forEach(id=>{
     document.getElementById(id).disabled = !isMyTurn || isAI;
@@ -832,9 +1025,8 @@ function updateButtons(){
 }
 
 function setStatus(msg, cls=''){
-  const el=document.getElementById('status');
-  el.textContent=msg;
-  el.className=cls;
+  const el = document.getElementById('status');
+  el.textContent = msg; el.className = cls;
 }
 
 function isMyTurnOnline(){
@@ -844,21 +1036,22 @@ function isMyTurnOnline(){
   return state.current === online.mySlot;
 }
 
+// ===== INTERAZIONI =====
 function onCellClick(r,c){
   if(!state || state.over) return;
   if(online.guestWaiting) return;
   if(state.mode === 'online' && online.phase === 'lobby') return;
   const isAI = state.players[state.current] && state.players[state.current].ai;
   if(isAI) return;
-  if(state.mode==='online' && !isMyTurnOnline()) return;
-  const idx = state.pending.findIndex(p=>p.r===r&&p.c===c);
-  if(idx>=0){ state.pending.splice(idx,1); render(); return; }
+  if(state.mode === 'online' && !isMyTurnOnline()) return;
+  const idx = state.pending.findIndex(p=>p.r===r && p.c===c);
+  if(idx >= 0){ state.pending.splice(idx,1); render(); return; }
   if(state.board[r][c]) return;
-  if(state.selected===null){ setStatus('Seleziona prima una lettera dalla mano.'); return; }
+  if(state.selected === null){ setStatus('Seleziona prima una lettera dalla mano.'); return; }
   const pl = state.players[state.current];
   if(state.pending.some(p=>p.rackIdx===state.selected)) return;
   const tile = pl.rack[state.selected];
-  state.pending.push({r, c, tile, rackIdx:state.selected});
+  state.pending.push({r, c, tile, rackIdx: state.selected});
   state.selected = null;
   render();
 }
@@ -870,39 +1063,37 @@ document.getElementById('btn-submit').onclick = ()=>{
     const placements = state.pending.map(p=>({r:p.r, c:p.c, letter:p.tile.letter}));
     online.conn.send({type:'move', placements});
     online.guestWaiting = true;
-    setStatus('Mossa inviata...');
-    updateButtons();
+    setStatus('Mossa inviata...'); updateButtons();
     return;
   }
   const res = commitMove(state.pending);
   if(res.error){ setStatus(res.error, 'err'); return; }
-  state.pending=[];
+  state.pending = [];
   render();
   endTurn();
 };
 
 document.getElementById('btn-recall').onclick = ()=>{
   if(online.guestWaiting || !state) return;
-  if(state.pending.length===0) return;
-  state.pending=[]; state.selected=null; render();
+  if(state.pending.length === 0) return;
+  state.pending = []; state.selected = null; render();
   setStatus('Lettere riprese in mano.');
 };
 
 document.getElementById('btn-shuffle').onclick = ()=>{
   if(online.guestWaiting || !state) return;
   const pl = state.players[state.current];
-  for(let i=pl.rack.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pl.rack[i],pl.rack[j]]=[pl.rack[j],pl.rack[i]];}
-  state.selected=null; renderRack();
+  for(let i=pl.rack.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [pl.rack[i],pl.rack[j]]=[pl.rack[j],pl.rack[i]]; }
+  state.selected = null; renderRack();
 };
 
 document.getElementById('btn-pass').onclick = ()=>{
   if(online.guestWaiting || !state) return;
-  if(state.pending.length>0){ setStatus('Riprendi prima le lettere piazzate.','err'); return; }
-  if(state.mode==='online' && !online.isHost){
+  if(state.pending.length > 0){ setStatus('Riprendi prima le lettere piazzate.','err'); return; }
+  if(state.mode === 'online' && !online.isHost){
     online.conn.send({type:'pass'});
     online.guestWaiting = true;
-    setStatus('Passaggio inviato...');
-    updateButtons();
+    setStatus('Passaggio inviato...'); updateButtons();
     return;
   }
   state.passCount++;
@@ -913,21 +1104,20 @@ document.getElementById('btn-pass').onclick = ()=>{
 
 document.getElementById('btn-exchange').onclick = ()=>{
   if(online.guestWaiting || !state) return;
-  if(state.pending.length>0){ setStatus('Riprendi prima le lettere piazzate.','err'); return; }
-  if(state.mode==='online' && !online.isHost){
+  if(state.pending.length > 0){ setStatus('Riprendi prima le lettere piazzate.','err'); return; }
+  if(state.mode === 'online' && !online.isHost){
     online.conn.send({type:'exchange'});
     online.guestWaiting = true;
-    setStatus('Cambio inviato...');
-    updateButtons();
+    setStatus('Cambio inviato...'); updateButtons();
     return;
   }
-  if(state.bag.length<3){ setStatus('Sacchetto troppo scarso per cambiare.','err'); return; }
+  if(state.bag.length < 3){ setStatus('Sacchetto troppo scarso per cambiare.','err'); return; }
   const pl = state.players[state.current];
-  if(pl.rack.length===0) return;
+  if(pl.rack.length === 0) return;
   const n = pl.rack.length;
   const newOnes = drawTiles(n);
   state.bag.push(...pl.rack);
-  for(let i=state.bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[state.bag[i],state.bag[j]]=[state.bag[j],state.bag[i]];}
+  for(let i=state.bag.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [state.bag[i],state.bag[j]]=[state.bag[j],state.bag[i]]; }
   pl.rack = newOnes;
   setStatus(`${pl.name} cambia ${n} lettere.`);
   endTurn();
@@ -946,12 +1136,7 @@ function openSwapModal(){
     .filter(p => p.index !== state.current);
   if(others.length === 0) return;
   const mbox = document.getElementById('mbox');
-  mbox.innerHTML = `
-    <h2>Scambia la mano</h2>
-    <p>Scambia tutte le tue ${cur.rack.length} lettere con quelle di:</p>
-    <div id="swap-options"></div>
-    <button onclick="closeModal()" class="ghost" style="width:100%;margin-top:8px">Annulla</button>
-  `;
+  mbox.innerHTML = `<h2>Scambia la mano</h2><p>Scambia tutte le tue ${cur.rack.length} lettere con quelle di:</p><div id="swap-options"></div><button onclick="closeModal()" class="ghost" style="width:100%;margin-top:8px">Annulla</button>`;
   const opts = document.getElementById('swap-options');
   others.forEach(o=>{
     const b = document.createElement('button');
@@ -968,8 +1153,7 @@ function requestSwap(targetIdx){
   if(state.mode === 'online' && !online.isHost){
     online.conn.send({type:'swap', target:targetIdx});
     online.guestWaiting = true;
-    setStatus('Scambio inviato...');
-    updateButtons();
+    setStatus('Scambio inviato...'); updateButtons();
     return;
   }
   performSwap(targetIdx);
@@ -981,9 +1165,7 @@ function performSwap(targetIdx){
   const cur = state.players[state.current];
   const target = state.players[targetIdx];
   if(target.rack.length === 0){ setStatus('Il giocatore scelto non ha lettere.','err'); return; }
-  const temp = cur.rack;
-  cur.rack = target.rack;
-  target.rack = temp;
+  const temp = cur.rack; cur.rack = target.rack; target.rack = temp;
   state.selected = null; state.pending = []; state.passCount = 0;
   setStatus(`${cur.name} ha scambiato la mano con ${target.name}.`);
   endTurn();
@@ -992,27 +1174,19 @@ function performSwap(targetIdx){
 function endTurn(){
   if(!state || state.over) return;
   const pl = state.players[state.current];
-  
-  // Deduct elapsed time for total mode
   if(state.timerMode === 'total'){
     const elapsed = (Date.now() - state.turnStartTime) / 1000;
     state.playerTime[state.current] = Math.max(0, (state.playerTime[state.current] || 0) - elapsed);
-    if(state.playerTime[state.current] <= 0){
-      endGame(`⏱ Tempo scaduto per ${pl.name}!`, true);
-      return;
-    }
+    if(state.playerTime[state.current] <= 0){ endGame(`⏱ Tempo scaduto per ${pl.name}!`, true); return; }
   }
-  
   if(pl.rack.length===0 && state.bag.length===0){ endGame(`${pl.name} ha esaurito le lettere!`); return; }
   state.current = (state.current + 1) % state.players.length;
   state.turnStartTime = Date.now();
   state.selected = null;
   render();
   setStatus(`Tocca a ${state.players[state.current].name}.`);
-  if(state.mode === 'online' && online.isHost){
-    syncToAllGuests();
-  }
-  if(state.players[state.current].ai){ setTimeout(aiTurn, 600); }
+  if(state.mode === 'online' && online.isHost) syncToAllGuests();
+  if(state.players[state.current].ai) setTimeout(aiTurn, 600);
 }
 
 function endGame(reason, skipTileDeduction){
@@ -1021,13 +1195,13 @@ function endGame(reason, skipTileDeduction){
   stopTimer();
   if(!skipTileDeduction){
     state.players.forEach(p=>{
-      const remaining = p.rack.reduce((s,t)=>s+t.pts,0);
+      const remaining = p.rack.reduce((s,t)=>s+t.pts, 0);
       p.score -= remaining;
     });
   }
   let best = state.players[0];
   state.players.forEach(p=>{ if(p.score > best.score) best = p; });
-  const tied = state.players.filter(p=>p.score===best.score);
+  const tied = state.players.filter(p=>p.score === best.score);
   let msg = reason + ' ';
   if(tied.length === 1) msg += `Vince ${best.name} (${best.score} pt)!`;
   else msg += `Pareggio tra ${tied.map(p=>p.name).join(' e ')} (${best.score} pt)!`;
@@ -1038,7 +1212,7 @@ function endGame(reason, skipTileDeduction){
 
 // ===== AI =====
 function getAnchorCells(){
-  const cells=[];
+  const cells = [];
   if(state.firstMove){ cells.push({r:7,c:7}); return cells; }
   for(let r=0;r<15;r++) for(let c=0;c<15;c++){
     if(state.board[r][c]) continue;
@@ -1055,7 +1229,6 @@ function aiTurn(){
       state.passCount++;
       setStatus('Computer passa.');
       if(state.passCount >= state.players.length * 2){ endGame('Partita terminata.'); return; }
-      // Deduct for total mode
       if(state.timerMode === 'total'){
         const elapsed = (Date.now() - state.turnStartTime) / 1000;
         state.playerTime[state.current] = Math.max(0, (state.playerTime[state.current] || 0) - elapsed);
@@ -1070,13 +1243,8 @@ function aiTurn(){
     const pl = state.players[state.current];
     const placements = move.placements.map(p=>({r:p.r, c:p.c, tile:pl.rack[p.rackIdx], rackIdx:p.rackIdx}));
     const res = commitMove(placements);
-    if(res.error){
-      state.current = (state.current + 1) % state.players.length;
-      state.turnStartTime = Date.now();
-      render();
-      return;
-    }
-    state.pending=[]; render();
+    if(res.error){ state.current = (state.current + 1) % state.players.length; state.turnStartTime = Date.now(); render(); return; }
+    state.pending = []; render();
     setStatus(`Computer: +${res.score} (${res.words.map(w=>w.word).join(', ')})`, 'ok');
     endTurn();
   }, 250);
@@ -1087,34 +1255,31 @@ function findAIMove(){
   if(rack.length===0) return null;
   const anchors = getAnchorCells();
   const candidates = [];
-  const MAX_CANDIDATES = 800;
+  const MAX = 800;
   for(const {r,c} of anchors){
-    for(let ri=0; ri<rack.length; ri++){
-      if(candidates.length>=MAX_CANDIDATES) break;
+    for(let ri=0;ri<rack.length;ri++){
+      if(candidates.length >= MAX) break;
       const placements = [{r, c, tile:rack[ri], rackIdx:ri}];
       const res = validateMove(placements.map(p=>({r:p.r,c:p.c,tile:p.tile})));
-      if(res.score!==undefined) candidates.push({placements, score:res.score});
+      if(res.score !== undefined) candidates.push({placements, score:res.score});
     }
   }
   if(candidates.length < 250){
     for(const {r,c} of anchors){
       if(state.board[r][c]) continue;
-      for(let i=0;i<rack.length;i++){
-        for(let j=0;j<rack.length;j++){
-          if(i===j) continue;
-          if(candidates.length>=MAX_CANDIDATES) break;
-          for(const dir of ['H','V']){
-            const r2 = r + (dir==='V'?1:0);
-            const c2 = c + (dir==='H'?1:0);
-            if(r2>=15||c2>=15) continue;
-            if(state.board[r2][c2]) continue;
-            const placements=[
-              {r, c, tile:rack[i], rackIdx:i},
-              {r:r2, c:c2, tile:rack[j], rackIdx:j}
-            ];
-            const res = validateMove(placements.map(p=>({r:p.r,c:p.c,tile:p.tile})));
-            if(res.score!==undefined) candidates.push({placements, score:res.score});
-          }
+      for(let i=0;i<rack.length;i++) for(let j=0;j<rack.length;j++){
+        if(i===j) continue;
+        if(candidates.length >= MAX) break;
+        for(const dir of ['H','V']){
+          const r2 = r + (dir==='V'?1:0), c2 = c + (dir==='H'?1:0);
+          if(r2>=15 || c2>=15) continue;
+          if(state.board[r2][c2]) continue;
+          const placements = [
+            {r, c, tile:rack[i], rackIdx:i},
+            {r:r2, c:c2, tile:rack[j], rackIdx:j}
+          ];
+          const res = validateMove(placements.map(p=>({r:p.r,c:p.c,tile:p.tile})));
+          if(res.score !== undefined) candidates.push({placements, score:res.score});
         }
       }
     }
@@ -1126,12 +1291,11 @@ function findAIMove(){
 
 // ===== ONLINE =====
 function genRoomCode(){
-  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let s='';
-  for(let i=0;i<5;i++) s+=chars[Math.floor(Math.random()*chars.length)];
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s = '';
+  for(let i=0;i<5;i++) s += chars[Math.floor(Math.random()*chars.length)];
   return s;
 }
-
 function hostGame(){
   stopTimer();
   document.getElementById('modal').classList.remove('hidden');
@@ -1148,18 +1312,15 @@ function hostGame(){
     </select>
     <div class="timer-info">⏱ Timer selezionato: <b>${describeTimer(tcfg)}</b><br><span style="font-size:.72rem">Cambia le opzioni timer nella barra in alto prima di creare la stanza.</span></div>
     <button onclick="confirmHostSetup()">Crea stanza</button>
-    <button onclick="closeModal()" class="ghost">Annulla</button>
-  `;
+    <button onclick="closeModal()" class="ghost">Annulla</button>`;
   document.getElementById('host-name').focus();
 }
-
 function confirmHostSetup(){
   const name = document.getElementById('host-name').value.trim() || 'Tu';
   const total = parseInt(document.getElementById('host-total').value);
   const timer = readTimerFromUI();
   createRoom(name, total, timer);
 }
-
 function createRoom(hostName, totalPlayers, timer){
   online = {
     peer: null, conn: null, isHost: true, roomCode: null,
@@ -1173,105 +1334,69 @@ function createRoom(hostName, totalPlayers, timer){
     mode: 'online', over: false, passCount: 0, firstMove: true,
     timerMode: 'none', timePerPlayer: 60, playerTime: [], turnStartTime: Date.now(), timerInterval: null
   };
-  document.querySelectorAll('#mode-bar button').forEach(b=>
-    b.classList.toggle('active', b.dataset.m==='online'));
+  document.querySelectorAll('#mode-bar button').forEach(b=> b.classList.toggle('active', b.dataset.m==='online'));
   render();
   tryCreatePeer(hostName, totalPlayers, 0);
 }
-
 function tryCreatePeer(hostName, totalPlayers, attempt){
   const code = genRoomCode();
   online.roomCode = code;
-  const peerId = 'family-scrabble-' + code;
+  const peerId = 'nonloso-scarabeo-' + code;
   const peer = new Peer(peerId, {debug: 0});
   online.peer = peer;
-  
   peer.on('open', ()=>{
     online.connected = true;
     setStatus('Sala creata! Condividi i link d\'invito.', 'ok');
     renderHostLobbyModal();
   });
-  
   peer.on('error', (err)=>{
     if(err.type === 'unavailable-id' && attempt < 5){
-      console.warn('Codice già in uso, rigenero...');
       try{ peer.destroy(); }catch(_){}
       tryCreatePeer(hostName, totalPlayers, attempt + 1);
-    } else {
-      setStatus('Errore connessione: ' + err.type, 'err');
-    }
+    } else setStatus('Errore connessione: ' + err.type, 'err');
   });
-  
   peer.on('connection', (conn)=>{
-    conn.on('data', (data) => handleHostData(conn, data));
-    conn.on('close', () => handleGuestDisconnect(conn));
+    conn.on('data', (data)=>handleHostData(conn, data));
+    conn.on('close', ()=>handleGuestDisconnect(conn));
     conn.on('error', (err)=>{ console.warn('Errore connessione guest:', err); });
   });
 }
-
 function renderHostLobbyModal(){
   if(!online.isHost || online.phase !== 'lobby') return;
   const code = online.roomCode;
   const baseUrl = location.origin + location.pathname;
-  
-  let slotsHtml = `<div class="slot">
-    <span><b>1. ${escapeHtml(online.hostName)}</b> (tu)</span>
-    <span class="dot">✓ Pronto</span>
-  </div>`;
-  
-  for(let i = 1; i < online.totalPlayers; i++){
+  let slotsHtml = `<div class="slot"><span><b>1. ${escapeHtml(online.hostName)}</b> (tu)</span><span class="dot">✓ Pronto</span></div>`;
+  for(let i=1;i<online.totalPlayers;i++){
     const g = online.guests[i];
     const connected = g && g.connected;
     const link = `${baseUrl}?room=${code}&p=${i}`;
     if(connected){
-      slotsHtml += `<div class="slot">
-        <span><b>${i+1}. ${escapeHtml(g.name)}</b></span>
-        <span class="dot">✓ Connesso</span>
-      </div>`;
+      slotsHtml += `<div class="slot"><span><b>${i+1}. ${escapeHtml(g.name)}</b></span><span class="dot">✓ Connesso</span></div>`;
     } else {
-      slotsHtml += `<div class="slot waiting">
-        <span>${i+1}. In attesa...</span>
-        <div class="slot-actions">
-          <button onclick="copyText('${link}')">📋 Copia link</button>
-        </div>
-      </div>`;
+      slotsHtml += `<div class="slot waiting"><span>${i+1}. In attesa...</span><div class="slot-actions"><button onclick="copyText('${link}')">📋 Copia link</button></div></div>`;
     }
   }
-  
-  const connectedCount = 1 + Object.keys(online.guests).filter(k => online.guests[k].connected).length;
+  const connectedCount = 1 + Object.keys(online.guests).filter(k=>online.guests[k].connected).length;
   const canStart = connectedCount >= 2;
   const exampleLink = `${baseUrl}?room=${code}&p=1`;
-  
   document.getElementById('mbox').innerHTML = `
     <h2>Sala d'attesa</h2>
     <p>Codice stanza: <span style="font-size:1.2rem;letter-spacing:4px;color:var(--accent);font-weight:800">${code}</span></p>
     <div class="timer-info">⏱ Timer: <b>${describeTimer(online.timerCfg)}</b></div>
-    <div style="display:flex;flex-direction:column;gap:2px;margin:12px 0">
-      ${slotsHtml}
-    </div>
+    <div style="display:flex;flex-direction:column;gap:2px;margin:12px 0">${slotsHtml}</div>
     <p style="font-size:.78rem;margin-top:14px">Copia il link del posto da riempire e invialo all'amico:</p>
     <div class="link-box">${exampleLink.replace(/&/g,'&amp;')}</div>
-    <button onclick="startOnlineGame()" ${canStart ? '' : 'disabled'} style="width:100%;padding:12px;font-size:1rem;margin-top:14px;${canStart ? '' : 'opacity:.4;cursor:not-allowed'}">▶ Inizia partita (${connectedCount}/${online.totalPlayers})</button>
-    <button onclick="closeModal()" class="ghost" style="width:100%;margin-top:8px">Chiudi</button>
-  `;
+    <button onclick="startOnlineGame()" ${canStart?'':'disabled'} style="width:100%;padding:12px;font-size:1rem;margin-top:14px;${canStart?'':'opacity:.4;cursor:not-allowed'}">▶ Inizia partita (${connectedCount}/${online.totalPlayers})</button>
+    <button onclick="closeModal()" class="ghost" style="width:100%;margin-top:8px">Chiudi</button>`;
 }
-
 function startOnlineGame(){
   if(!online.isHost || online.phase !== 'lobby') return;
   const slots = [0];
-  for(let i = 1; i < online.totalPlayers; i++){
-    if(online.guests[i] && online.guests[i].connected) slots.push(i);
-  }
-  if(slots.length < 2){
-    setStatus('Serve almeno un avversario connesso!', 'err');
-    return;
-  }
+  for(let i=1;i<online.totalPlayers;i++) if(online.guests[i] && online.guests[i].connected) slots.push(i);
+  if(slots.length < 2){ setStatus('Serve almeno un avversario connesso!', 'err'); return; }
   online.slotToIndex = {};
-  slots.forEach((slot, i) => { online.slotToIndex[slot] = i; });
-  const players = slots.map(slot => {
-    const name = slot === 0 ? online.hostName : online.guests[slot].name;
-    return {name: name, ai: false};
-  });
+  slots.forEach((slot,i)=> online.slotToIndex[slot] = i);
+  const players = slots.map(slot=> ({name: slot === 0 ? online.hostName : online.guests[slot].name, ai: false}));
   online.phase = 'playing';
   online.mySlot = 0;
   newGame('online', {players, timer: online.timerCfg});
@@ -1280,87 +1405,52 @@ function startOnlineGame(){
   setStatus(`Partita iniziata! Tocca a ${state.players[0].name}.`, 'ok');
   render();
 }
-
 function handleGuestDisconnect(conn){
   for(const slot in online.guests){
     if(online.guests[slot].conn === conn){
       const g = online.guests[slot];
       g.connected = false;
-      if(online.phase === 'playing'){
-        endGame(`${g.name} si è disconnesso!`, true);
-        syncToAllGuests();
-      } else {
-        renderHostLobbyModal();
-      }
+      if(online.phase === 'playing'){ endGame(`${g.name} si è disconnesso!`, true); syncToAllGuests(); }
+      else renderHostLobbyModal();
       return;
     }
   }
 }
-
 function handleHostData(conn, data){
   if(data.type === 'hello'){
     const slot = data.slot;
-    if(slot < 1 || slot >= online.totalPlayers){
-      conn.send({type:'error', message:'Slot non valido.'});
-      return;
-    }
-    if(online.guests[slot] && online.guests[slot].connected){
-      conn.send({type:'error', message:'Slot già occupato.'});
-      return;
-    }
+    if(slot < 1 || slot >= online.totalPlayers){ conn.send({type:'error', message:'Slot non valido.'}); return; }
+    if(online.guests[slot] && online.guests[slot].connected){ conn.send({type:'error', message:'Slot già occupato.'}); return; }
     online.guests[slot] = {conn, connected: true, name: data.name || ('Giocatore ' + (slot+1))};
     conn.send({type:'welcome', myIndex: slot});
     setStatus(`${online.guests[slot].name} è entrato come Giocatore ${slot+1}!`, 'ok');
-    if(online.phase === 'lobby'){
-      document.getElementById('modal').classList.remove('hidden');
-      renderHostLobbyModal();
-    }
+    if(online.phase === 'lobby'){ document.getElementById('modal').classList.remove('hidden'); renderHostLobbyModal(); }
     return;
   }
-  
   let slot = null;
-  for(const s in online.guests){
-    if(online.guests[s].conn === conn){ slot = parseInt(s); break; }
-  }
-  if(slot === null){
-    conn.send({type:'error', message:'Connessione non riconosciuta.'});
-    return;
-  }
-  
+  for(const s in online.guests) if(online.guests[s].conn === conn){ slot = parseInt(s); break; }
+  if(slot === null){ conn.send({type:'error', message:'Connessione non riconosciuta.'}); return; }
   if(online.phase !== 'playing') return;
   const newIndex = online.slotToIndex[slot];
   if(newIndex === undefined) return;
-  
-  if(state.current !== newIndex){
-    conn.send({type:'error', message:'Non è il tuo turno.'});
-    return;
-  }
-  
+  if(state.current !== newIndex){ conn.send({type:'error', message:'Non è il tuo turno.'}); return; }
   if(data.type === 'move'){
     const pl = state.players[newIndex];
     const usedIndices = new Set();
     const placements = [];
     for(const p of data.placements){
       let foundIdx = -1;
-      for(let i = 0; i < pl.rack.length; i++){
+      for(let i=0;i<pl.rack.length;i++){
         if(!usedIndices.has(i) && pl.rack[i].letter === p.letter){ foundIdx = i; break; }
       }
-      if(foundIdx < 0){
-        conn.send({type:'error', message:'Lettera non disponibile.'});
-        return;
-      }
+      if(foundIdx < 0){ conn.send({type:'error', message:'Lettera non disponibile.'}); return; }
       usedIndices.add(foundIdx);
-      placements.push({r:p.r, c:p.c, tile:pl.rack[foundIdx], rackIdx:foundIdx});
+      placements.push({r:p.r, c:p.c, tile:pl.rack[foundIdx], rackIdx: foundIdx});
     }
     state.pending = placements;
     const res = commitMove(placements);
-    if(res.error){
-      state.pending = [];
-      conn.send({type:'error', message: res.error});
-      render(); return;
-    }
-    state.pending = [];
-    render();
+    if(res.error){ state.pending = []; conn.send({type:'error', message: res.error}); render(); return; }
+    state.pending = []; render();
     setStatus(`${pl.name}: +${res.score} (${res.words.map(w=>w.word).join(', ')})`, 'ok');
     endTurn();
   } else if(data.type === 'pass'){
@@ -1369,16 +1459,13 @@ function handleHostData(conn, data){
     if(state.passCount >= state.players.length * 2){ endGame('Partita terminata.'); return; }
     endTurn();
   } else if(data.type === 'exchange'){
-    if(state.bag.length<3){
-      conn.send({type:'error', message:'Sacchetto troppo scarso.'});
-      return;
-    }
+    if(state.bag.length < 3){ conn.send({type:'error', message:'Sacchetto troppo scarso.'}); return; }
     const pl = state.players[newIndex];
     if(pl.rack.length === 0) return;
     const n = pl.rack.length;
     const newOnes = drawTiles(n);
     state.bag.push(...pl.rack);
-    for(let i=state.bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[state.bag[i],state.bag[j]]=[state.bag[j],state.bag[i]];}
+    for(let i=state.bag.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [state.bag[i],state.bag[j]]=[state.bag[j],state.bag[i]]; }
     pl.rack = newOnes;
     setStatus(`${pl.name} cambia ${n} lettere.`);
     endTurn();
@@ -1387,20 +1474,13 @@ function handleHostData(conn, data){
     performSwap(data.target);
   }
 }
-
 function syncToAllGuests(){
   if(!online.isHost || online.phase !== 'playing' || !state) return;
   const board = state.board.map(row=>row.map(cell=>cell?{letter:cell.letter,pts:cell.pts}:null));
-  
-  // Compute remaining time for current player
   let remainingNow = null;
   const cur = state.current;
-  if(state.timerMode === 'permove'){
-    remainingNow = Math.max(0, state.timePerPlayer - (Date.now() - state.turnStartTime) / 1000);
-  } else if(state.timerMode === 'total'){
-    remainingNow = Math.max(0, (state.playerTime[cur] || 0) - (Date.now() - state.turnStartTime) / 1000);
-  }
-  
+  if(state.timerMode === 'permove') remainingNow = Math.max(0, state.timePerPlayer - (Date.now() - state.turnStartTime) / 1000);
+  else if(state.timerMode === 'total') remainingNow = Math.max(0, (state.playerTime[cur] || 0) - (Date.now() - state.turnStartTime) / 1000);
   for(const slot in online.guests){
     const g = online.guests[slot];
     if(!g.connected || !g.conn) continue;
@@ -1408,20 +1488,14 @@ function syncToAllGuests(){
     if(newIndex === undefined) continue;
     const myRack = state.players[newIndex] ? state.players[newIndex].rack : [];
     g.conn.send({
-      type: 'state',
-      board: board,
+      type: 'state', board: board,
       names: state.players.map(p=>p.name),
       scores: state.players.map(p=>p.score),
       current: state.current,
-      myIndex: newIndex,
-      myRack: myRack,
-      bagCount: state.bag.length,
-      firstMove: state.firstMove,
-      over: state.over,
-      timerMode: state.timerMode,
-      timePerPlayer: state.timePerPlayer,
-      playerTime: state.playerTime,
-      remainingNow: remainingNow
+      myIndex: newIndex, myRack: myRack,
+      bagCount: state.bag.length, firstMove: state.firstMove, over: state.over,
+      timerMode: state.timerMode, timePerPlayer: state.timePerPlayer,
+      playerTime: state.playerTime, remainingNow: remainingNow
     });
   }
 }
@@ -1436,9 +1510,7 @@ function joinGame(code, playerIndex, name){
     timerCfg: {mode: 'none', seconds: 60}
   };
   const players = [];
-  for(let i = 0; i <= playerIndex; i++){
-    players.push({name: i === playerIndex ? name : ('Giocatore ' + (i+1)), rack: [], score: 0, ai: false});
-  }
+  for(let i=0;i<=playerIndex;i++) players.push({name: i === playerIndex ? name : ('Giocatore ' + (i+1)), rack: [], score: 0, ai: false});
   state = {
     board: Array.from({length:15},()=>Array(15).fill(null)),
     bag: [], players: players, current: 0, pending: [], selected: null,
@@ -1446,94 +1518,61 @@ function joinGame(code, playerIndex, name){
     timerMode: 'none', timePerPlayer: 60, playerTime: [], turnStartTime: Date.now(), timerInterval: null
   };
   render();
-  
   document.getElementById('modal').classList.remove('hidden');
-  document.getElementById('mbox').innerHTML = `
-    <h2>Connessione...</h2>
-    <p>Mi unisco alla stanza <b>${escapeHtml(code)}</b> come Giocatore ${playerIndex + 1}...</p>
-  `;
-  
+  document.getElementById('mbox').innerHTML = `<h2>Connessione...</h2><p>Mi unisco alla stanza <b>${escapeHtml(code)}</b> come Giocatore ${playerIndex + 1}...</p>`;
   const peer = new Peer({debug: 0});
   online.peer = peer;
-  
   peer.on('open', ()=>{
-    const conn = peer.connect('family-scrabble-' + code, {reliable: true});
+    const conn = peer.connect('nonloso-scarabeo-' + code, {reliable: true});
     online.conn = conn;
     conn.on('open', ()=>{
       online.connected = true;
-      conn.send({type: 'hello', slot: playerIndex, name: name});
+      conn.send({type:'hello', slot: playerIndex, name: name});
       conn.on('data', handleGuestData);
       conn.on('close', ()=>{
         setStatus('L\'host si è disconnesso.', 'err');
         if(state) state.over = true;
-        stopTimer();
-        render();
+        stopTimer(); render();
       });
-      document.getElementById('mbox').innerHTML = `
-        <h2>Sala d'attesa</h2>
-        <p>Sei connesso come <b>${escapeHtml(name)}</b> (Giocatore ${playerIndex + 1}).</p>
-        <p>In attesa che l'host inizi la partita...</p>
-      `;
+      document.getElementById('mbox').innerHTML = `<h2>Sala d'attesa</h2><p>Sei connesso come <b>${escapeHtml(name)}</b> (Giocatore ${playerIndex + 1}).</p><p>In attesa che l'host inizi la partita...</p>`;
     });
     conn.on('error', ()=>{ setStatus('Errore connessione.', 'err'); });
   });
-  
   peer.on('error', (err)=>{
-    if(err.type === 'peer-unavailable'){
-      closeModal();
-      setStatus('Stanza non trovata. Controlla il link.', 'err');
-    } else {
-      setStatus('Errore: ' + err.type, 'err');
-    }
+    if(err.type === 'peer-unavailable'){ closeModal(); setStatus('Stanza non trovata. Controlla il link.', 'err'); }
+    else setStatus('Errore: ' + err.type, 'err');
   });
 }
-
 function handleGuestData(data){
   if(data.type === 'welcome') return;
   if(data.type === 'state'){
     online.guestWaiting = false;
     online.phase = 'playing';
     online.mySlot = data.myIndex;
-    
     state.board = data.board.map(row=>row.map(cell=>cell?{letter:cell.letter,pts:cell.pts}:null));
-    state.players = data.names.map((name, i)=>({
+    state.players = data.names.map((name,i)=>({
       name: name,
       rack: i === online.mySlot ? data.myRack : [],
-      score: data.scores[i],
-      ai: false
+      score: data.scores[i], ai: false
     }));
     state.current = data.current;
     state.bag = new Array(data.bagCount).fill({letter:'?', pts:0});
     state.firstMove = data.firstMove;
     state.over = data.over;
-    state.pending = [];
-    state.selected = null;
-    
-    // Timer sync
+    state.pending = []; state.selected = null;
     state.timerMode = data.timerMode || 'none';
     state.timePerPlayer = data.timePerPlayer || 60;
     state.playerTime = data.playerTime || [];
-    
     if(state.timerMode !== 'none' && !state.over){
-      const bank = state.timerMode === 'permove' 
-        ? state.timePerPlayer 
-        : (state.playerTime[data.current] || 0);
+      const bank = state.timerMode === 'permove' ? state.timePerPlayer : (state.playerTime[data.current] || 0);
       const elapsedSoFar = Math.max(0, bank - (data.remainingNow || 0));
       state.turnStartTime = Date.now() - elapsedSoFar * 1000;
-      if(state.mode === 'online' && online.phase !== 'playing'){
-        // Shouldn't happen
-      }
       startTimer();
-    } else {
-      stopTimer();
-    }
-    
-    closeModal();
-    render();
-    
-    if(data.over){ setStatus('Partita terminata.', 'ok'); }
-    else if(state.current === online.mySlot){ setStatus('Tocca a te!', 'ok'); }
-    else { setStatus(`Tocca a ${state.players[state.current].name}.`); }
+    } else stopTimer();
+    closeModal(); render();
+    if(data.over) setStatus('Partita terminata.', 'ok');
+    else if(state.current === online.mySlot) setStatus('Tocca a te!', 'ok');
+    else setStatus(`Tocca a ${state.players[state.current].name}.`);
     updateButtons();
   } else if(data.type === 'error'){
     online.guestWaiting = false;
@@ -1541,7 +1580,6 @@ function handleGuestData(data){
     updateButtons();
   }
 }
-
 function closeModal(){ document.getElementById('modal').classList.add('hidden'); }
 
 // ===== UI =====
@@ -1561,14 +1599,11 @@ document.querySelectorAll('#mode-bar button').forEach(btn=>{
       const players = [];
       for(let i=0;i<n;i++) players.push({name:`Giocatore ${i+1}`, ai:false});
       newGame('local', {players, timer: readTimerFromUI()});
-    } else if(m === 'host'){ hostGame(); }
-    else if(m === 'join'){ showJoinModal(); }
+    } else if(m === 'host') hostGame();
+    else if(m === 'join') showJoinModal();
   };
 });
-
-document.getElementById('timer-mode').onchange = function(){
-  populateTimerSeconds(this.value);
-};
+document.getElementById('timer-mode').onchange = function(){ populateTimerSeconds(this.value); };
 
 function showJoinModal(){
   stopTimer();
@@ -1584,11 +1619,9 @@ function showJoinModal(){
     </select>
     <input id="join-name" placeholder="Il tuo nome" maxlength="20">
     <button onclick="doJoin()">Unisciti</button>
-    <button onclick="closeModal()" class="ghost">Annulla</button>
-  `;
+    <button onclick="closeModal()" class="ghost">Annulla</button>`;
   document.getElementById('join-code').focus();
 }
-
 function doJoin(){
   const code = document.getElementById('join-code').value.trim().toUpperCase();
   const name = document.getElementById('join-name').value.trim() || 'Giocatore';
@@ -1597,7 +1630,6 @@ function doJoin(){
   closeModal();
   joinGame(code, p, name);
 }
-
 function showGuestNameModal(code, playerIndex){
   document.getElementById('modal').classList.remove('hidden');
   document.getElementById('mbox').innerHTML = `
@@ -1605,50 +1637,40 @@ function showGuestNameModal(code, playerIndex){
     <p>Stanza <b>${escapeHtml(code)}</b> — Giocatore ${playerIndex + 1}</p>
     <input id="guest-name" placeholder="Il tuo nome" maxlength="20">
     <button onclick="confirmGuestJoin('${code}', ${playerIndex})">Unisciti</button>
-    <button onclick="closeModal()" class="ghost">Annulla</button>
-  `;
+    <button onclick="closeModal()" class="ghost">Annulla</button>`;
   document.getElementById('guest-name').focus();
 }
-
 function confirmGuestJoin(code, playerIndex){
   const name = document.getElementById('guest-name').value.trim() || ('Giocatore ' + (playerIndex + 1));
   closeModal();
   joinGame(code, playerIndex, name);
 }
-
 function checkRoomParam(){
   const params = new URLSearchParams(location.search);
   const room = params.get('room');
   const p = params.get('p');
   if(room && p !== null){
     const playerIndex = parseInt(p);
-    if(playerIndex >= 1 && playerIndex <= 3){
-      showGuestNameModal(room.toUpperCase(), playerIndex);
-    }
+    if(playerIndex >= 1 && playerIndex <= 3) showGuestNameModal(room.toUpperCase(), playerIndex);
   } else if(room){
     showJoinModal();
     document.getElementById('join-code').value = room.toUpperCase();
   }
 }
-
-function disableControls(){
-  document.querySelectorAll('#mode-bar button, #mode-bar select').forEach(el=>el.disabled = true);
-}
-function enableControls(){
-  document.querySelectorAll('#mode-bar button, #mode-bar select').forEach(el=>el.disabled = false);
-}
-
+function disableControls(){ document.querySelectorAll('#mode-bar button, #mode-bar select').forEach(el=>el.disabled = true); }
+function enableControls(){ document.querySelectorAll('#mode-bar button, #mode-bar select').forEach(el=>el.disabled = false); }
 function finishBoot(){
   enableControls();
   populateTimerSeconds('none');
   newGame('ai');
   checkRoomParam();
+  observeBoardWrap();
+  scheduleFit();
 }
 
 window.addEventListener('load', async ()=>{
   setupFilePicker();
   disableControls();
-  
   const cached = await loadDictionaryFromStorage();
   if(cached){
     DICT = new Set(cached.map(normalizeWord));
