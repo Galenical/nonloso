@@ -26,7 +26,7 @@ header{
   border-bottom:1px solid var(--pl);
 }
 header h1{font-size:1rem;font-weight:700;letter-spacing:2px;color:var(--accent);flex:0 0 auto}
-#mode-bar{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto;min-width:0;justify-content:flex-end}
+#mode-bar{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto;min-width:0;justify-content:center}
 #mode-bar button,#mode-bar select{
   flex:0 0 auto;background:var(--pl);color:var(--text);
   border:1px solid transparent;padding:6px 10px;border-radius:6px;
@@ -68,9 +68,7 @@ header h1{font-size:1rem;font-weight:700;letter-spacing:2px;color:var(--accent);
   box-shadow:0 0 14px rgba(255,167,38,.8);
   border:2px solid #ffa726;
 }
-.score-pill.dice-roll .pill-name::before{
-  content:'🎲 ';
-}
+.score-pill.dice-roll .pill-name::before{content:'🎲 '}
 
 #game-area{
   flex:1 1 auto;min-height:0;min-width:0;
@@ -269,7 +267,7 @@ header h1{font-size:1rem;font-weight:700;letter-spacing:2px;color:var(--accent);
 @media (max-width:700px){
   header{padding:5px 8px;gap:3px 6px}
   header h1{display:none}
-  #mode-bar{justify-content:flex-start}
+  #mode-bar{justify-content:center}
   #mode-bar button,#mode-bar select{padding:5px 8px;font-size:.72rem}
   #score-bar{padding:3px 5px;gap:3px;min-height:30px}
   .score-pill{padding:4px 6px;font-size:.72rem}
@@ -724,26 +722,20 @@ function drawTiles(n){
   return drawn;
 }
 
-// ===== SORTEGGIO GIOCATORE INIZIALE =====
 function pickRandomStarter(players){
-  // Sorteggio casuale: ogni giocatore ha pari probabilità
   return Math.floor(Math.random() * players.length);
 }
 
 function newGame(mode, config){
   stopTimer();
   if(tossTimer){ clearTimeout(tossTimer); tossTimer = null; }
-  
   const playerConfigs = config && config.players
     ? config.players
     : mode === 'ai'
       ? [{name:'Tu', ai:false}, {name:'Computer', ai:true}]
       : [{name:'Giocatore 1', ai:false}, {name:'Giocatore 2', ai:false}];
   const tcfg = (config && config.timer) ? config.timer : readTimerFromUI();
-  
-  // Scegli casualmente chi inizia
   const starterIdx = pickRandomStarter(playerConfigs);
-  
   state = {
     board: Array.from({length:15},()=>Array(15).fill(null)),
     bag: newBag(),
@@ -760,41 +752,27 @@ function newGame(mode, config){
   };
   state.players.forEach(p=>{ p.rack = drawTiles(7); });
   online.guestWaiting = false;
-  
   render();
-  
   const starter = state.players[starterIdx];
   const timerNote = state.timerMode !== 'none' ? ` · ${describeTimer(tcfg)}` : '';
-  
-  // Mostra il sorteggio
   setStatus(`🎲 Sorteggio in corso...`, 'toss');
   renderScoreBar();
-  
-  // Evidenzia visivamente il giocatore sorteggiato
   setTimeout(()=>{
     if(!state || state.over) return;
     const pills = document.querySelectorAll('.score-pill');
-    // Trova la pill del giocatore sorteggiato
     let targetPill = null;
     const order = getScoreOrder();
     const posInOrder = order.indexOf(starterIdx);
     if(posInOrder >= 0 && pills[posInOrder]) targetPill = pills[posInOrder];
     if(targetPill) targetPill.classList.add('dice-roll');
-    
     setStatus(`🎲 Sorteggio: inizia ${starter.name}!${timerNote}`, 'toss');
   }, 400);
-  
-  // Dopo l'animazione, mostra il messaggio normale e attiva il turno
   tossTimer = setTimeout(()=>{
     if(!state || state.over) return;
     state.tossDone = true;
     setStatus(`Tocca a ${state.players[state.current].name}.${timerNote}`);
-    // Se il primo giocatore è un AI, avvia il suo turno
-    if(state.players[state.current].ai){
-      setTimeout(aiTurn, 600);
-    }
+    if(state.players[state.current].ai){ setTimeout(aiTurn, 600); }
   }, 2200);
-  
   document.querySelectorAll('#mode-bar button').forEach(b=> b.classList.toggle('active', b.dataset.m===mode));
   startTimer();
   scheduleFit();
@@ -1111,7 +1089,6 @@ function updateButtons(){
   }
   const isAI = state.players[state.current] && state.players[state.current].ai;
   const isMyTurn = state.mode !== 'online' ? !isAI : isMyTurnOnline();
-  // Block during toss for local/AI games
   const tossBlocking = !state.tossDone && state.mode !== 'online';
   const canSubmit = state.pending.length > 0 && isMyTurn && !tossBlocking;
   document.getElementById('btn-submit').disabled = !canSubmit;
@@ -1290,14 +1267,11 @@ document.getElementById('btn-hint').onclick = ()=>{
   if(state.mode === 'online' && !isMyTurnOnline()) return;
   if(state.mode === 'online' && online.phase === 'lobby') return;
   if(!state.tossDone && state.mode !== 'online') return;
-  
   if(!confirm('💡 Usare il SUPER SUGGERIMENTO?\n\nIl computer calcolerà la mossa migliore per te.\nPuoi usarlo UNA SOLA VOLTA per partita.')) return;
-  
   const btn = document.getElementById('btn-hint');
   btn.disabled = true;
   btn.textContent = '💡 Calcolo in corso...';
   setStatus('💡 Il computer sta cercando la mossa migliore...');
-  
   setTimeout(()=>{
     try{
       const move = findAIMove();
@@ -1318,13 +1292,9 @@ document.getElementById('btn-hint').onclick = ()=>{
       state.hintUsed = true;
       render();
       setStatus(`💡 Suggerimento: +${move.score} punti! Conferma o modifica la mossa.`, 'ok');
-      
       if(state.mode === 'online'){
-        if(online.isHost){
-          syncToAllGuests();
-        } else {
-          online.conn.send({type: 'hintUsed'});
-        }
+        if(online.isHost){ syncToAllGuests(); }
+        else { online.conn.send({type: 'hintUsed'}); }
       }
     } catch(err){
       console.error('Errore hint:', err);
@@ -1565,28 +1535,21 @@ function startOnlineGame(){
   const players = slots.map(slot=> ({name: slot === 0 ? online.hostName : online.guests[slot].name, ai: false}));
   online.phase = 'playing';
   online.mySlot = 0;
-  
   newGame('online', {players, timer: online.timerCfg});
-  state.tossDone = true; // For online, skip the block (the toss is visible via sync)
-  
+  state.tossDone = true;
   syncToAllGuests();
   closeModal();
   render();
   setStatus(`🎲 Sorteggio: inizia ${state.players[state.current].name}!`, 'toss');
-  
-  // Animation
   const pills = document.querySelectorAll('.score-pill');
   const order = getScoreOrder();
   const posInOrder = order.indexOf(state.current);
   if(posInOrder >= 0 && pills[posInOrder]) pills[posInOrder].classList.add('dice-roll');
-  
-  // After animation, show normal status
   setTimeout(()=>{
     if(!state || state.over) return;
     const timerNote = state.timerMode !== 'none' ? ` · ${describeTimer({mode: state.timerMode, seconds: state.timePerPlayer})}` : '';
     setStatus(`Tocca a ${state.players[state.current].name}.${timerNote}`);
   }, 2200);
-  
   render();
 }
 function handleGuestDisconnect(conn){
@@ -1767,8 +1730,6 @@ function handleGuestData(data){
     if(data.over) setStatus('Partita terminata.', 'ok');
     else if(state.current === online.mySlot) setStatus('🎲 Sei tu a iniziare!', 'toss');
     else setStatus(`🎲 Inizia ${state.players[state.current].name}.`, 'toss');
-    
-    // Animation on guest side too
     setTimeout(()=>{
       if(!state || state.over) return;
       const pills = document.querySelectorAll('.score-pill');
@@ -1776,13 +1737,11 @@ function handleGuestData(data){
       const posInOrder = order.indexOf(state.current);
       if(posInOrder >= 0 && pills[posInOrder]) pills[posInOrder].classList.add('dice-roll');
     }, 100);
-    
     setTimeout(()=>{
       if(!state || state.over) return;
       if(state.current === online.mySlot) setStatus('Tocca a te!', 'ok');
       else setStatus(`Tocca a ${state.players[state.current].name}.`);
     }, 2200);
-    
     updateButtons();
   } else if(data.type === 'error'){
     online.guestWaiting = false;
