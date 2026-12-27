@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <title>Nonloso Scarabeo</title>
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <style>
@@ -20,22 +20,60 @@ body{
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   user-select:none;
 }
+
+/* ===== HEADER — pulsanti sempre visibili, vanno a capo ===== */
 header{
-  flex:0 0 auto;display:flex;align-items:center;gap:8px;
-  padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--pl);
-  overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;
+  flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;
+  gap:4px 8px;padding:5px 8px;background:var(--panel);
+  border-bottom:1px solid var(--pl);
 }
-header::-webkit-scrollbar{display:none}
-header > *{flex-shrink:0}
-h1{font-size:1.05rem;font-weight:700;letter-spacing:2px;color:var(--accent)}
-#mode-bar{display:flex;gap:6px;align-items:center}
+header h1{
+  font-size:1rem;font-weight:700;letter-spacing:2px;
+  color:var(--accent);flex:0 0 auto;
+}
+#mode-bar{
+  display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto;min-width:0;
+  justify-content:flex-end;
+}
 #mode-bar button,#mode-bar select{
-  background:var(--pl);color:var(--text);border:1px solid transparent;
-  padding:6px 10px;border-radius:6px;font-size:.78rem;cursor:pointer;
-  transition:.15s;font-family:inherit;
+  flex:0 0 auto;background:var(--pl);color:var(--text);
+  border:1px solid transparent;padding:6px 10px;border-radius:6px;
+  font-size:.78rem;cursor:pointer;transition:.15s;font-family:inherit;
 }
 #mode-bar button:hover,#mode-bar button.active{background:var(--accent);color:#fff}
 #mode-bar button:disabled,#mode-bar select:disabled{opacity:.4;cursor:not-allowed}
+
+/* ===== BARRA PUNTEGGI — sempre visibile, compatta ===== */
+#score-bar{
+  flex:0 0 auto;display:flex;gap:4px;padding:4px 6px;
+  background:var(--panel);border-bottom:1px solid var(--pl);
+  min-height:34px;align-items:center;
+}
+#score-bar:empty{min-height:0;padding:0;border-bottom:none}
+.score-pill{
+  flex:1 1 0;min-width:0;display:flex;align-items:center;gap:4px;
+  padding:5px 8px;border-radius:6px;background:var(--bg);
+  font-size:.78rem;white-space:nowrap;overflow:hidden;
+  transition:background .15s;
+}
+.score-pill.cur{background:var(--accent);color:#fff;font-weight:700}
+.score-pill .pill-name{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  min-width:0;flex:0 1 auto;
+}
+.score-pill .pill-spacer{flex:1 1 auto;min-width:2px}
+.score-pill .pill-score{
+  font-weight:800;flex-shrink:0;font-size:.9rem;letter-spacing:.5px;
+}
+.score-pill .pill-timer{
+  font-size:.68rem;color:var(--dim);font-variant-numeric:tabular-nums;
+  font-weight:600;flex-shrink:0;
+}
+.score-pill.cur .pill-timer{color:#fff}
+.score-pill .pill-timer.low{color:#ff9f9f}
+.score-pill.cur .pill-timer.low{color:#ffe0e0}
+.score-pill .pill-timer.critical{color:#ff6b6b;font-weight:800}
+.score-pill.cur .pill-timer.critical{color:#fff}
 
 /* ===== LAYOUT PRINCIPALE ===== */
 #game-area{
@@ -44,8 +82,7 @@ h1{font-size:1.05rem;font-weight:700;letter-spacing:2px;color:var(--accent)}
 }
 #board-wrap{
   flex:1 1 auto;min-width:0;min-height:0;
-  display:flex;align-items:center;justify-content:center;
-  overflow:hidden;padding:0;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
 }
 #board{
   display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);
@@ -80,169 +117,182 @@ h1{font-size:1.05rem;font-weight:700;letter-spacing:2px;color:var(--accent)}
 .cell.has{cursor:default}
 
 #sidebar{
-  flex:0 0 clamp(240px, 30vw, 340px);min-height:0;
-  display:flex;flex-direction:column;gap:6px;
-  overflow-y:auto;overflow-x:hidden;
-  padding:6px;background:var(--bg);
-  border-left:1px solid var(--pl);
+  flex:0 0 clamp(240px,30vw,340px);min-height:0;
+  display:flex;flex-direction:column;gap:5px;
+  overflow-y:auto;overflow-x:hidden;padding:6px;
+  background:var(--bg);border-left:1px solid var(--pl);
 }
 
-#timer-panel{
-  flex:0 0 auto;background:var(--panel);border-radius:8px;padding:8px 14px;
-  display:flex;align-items:center;gap:10px;justify-content:center;
-  border:2px solid transparent;transition:all .2s;
-}
-#timer-panel.hidden{display:none!important}
-#timer-panel.low{border-color:#a55;background:#3a2020}
-#timer-panel.critical{border-color:var(--no);background:#5a1515;animation:pulse .8s infinite}
-#timer-panel .timer-label{font-size:.82rem;color:var(--dim);font-weight:500}
-#timer-panel.low .timer-label,#timer-panel.critical .timer-label{color:#fff}
-#timer-panel .timer-value{font-size:1.6rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:1px}
-#timer-panel.low .timer-value{color:#ff9f9f}
-#timer-panel.critical .timer-value{color:#fff}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
-
-#scores{flex:0 0 auto;background:var(--panel);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
-.score-row{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:5px;font-size:.88rem}
-.score-row.cur{background:var(--accent);color:#fff;font-weight:700}
-.score-row .timer{font-size:.75rem;color:var(--dim);margin-left:6px;font-variant-numeric:tabular-nums;font-weight:600}
-.score-row.cur .timer{color:#fff}
-.score-row .timer.low{color:#ff9f9f}
-.score-row.cur .timer.low{color:#ffe0e0}
-.score-row .timer.critical{color:#ff6b6b;font-weight:800}
-.score-row.cur .timer.critical{color:#fff}
-.bag-info{font-size:.72rem;color:var(--dim);text-align:right;padding:2px 6px 0}
-
-#rack-wrap{flex:0 0 auto;background:var(--panel);border-radius:8px;padding:10px}
-#rack-label{font-size:.7rem;color:var(--dim);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px}
-#rack{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;min-height:44px}
+#rack-wrap{flex:0 0 auto;background:var(--panel);border-radius:8px;padding:8px}
+#rack-label{font-size:.7rem;color:var(--dim);margin-bottom:5px;text-transform:uppercase;letter-spacing:1px}
+#rack{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;min-height:40px}
 .rtile{
-  width:clamp(38px,11vw,48px);height:clamp(38px,11vw,48px);
+  width:clamp(36px,10vw,46px);height:clamp(36px,10vw,46px);
   background:var(--tile);color:#2c1810;border-radius:5px;
   display:flex;align-items:center;justify-content:center;
-  font-size:clamp(1rem,3vw,1.2rem);font-weight:800;
+  font-size:clamp(.95rem,2.8vw,1.15rem);font-weight:800;
   border:1px solid var(--tb);cursor:pointer;position:relative;
   transition:transform .15s,box-shadow .15s;
   box-shadow:0 2px 4px rgba(0,0,0,.3);
 }
-.rtile .p{position:absolute;bottom:2px;right:3px;font-size:clamp(.45rem,1.2vw,.55rem);color:#555;font-weight:700}
+.rtile .p{position:absolute;bottom:2px;right:3px;font-size:clamp(.42rem,1.1vw,.52rem);color:#555;font-weight:700}
 .rtile.sel{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 4px 10px rgba(233,69,96,.5)}
 .rtile.pending{opacity:.35;cursor:default}
 .rtile.dis{opacity:.35;cursor:default}
 
 #score-preview{
   flex:0 0 auto;background:#152a15;border-radius:8px;
-  padding:9px 12px;font-size:.82rem;
+  padding:7px 10px;font-size:.78rem;
   border-left:4px solid var(--ok);transition:all .15s;
 }
 #score-preview.hidden{display:none!important}
 #score-preview.warn{border-left-color:#ffa726;background:#2a2315}
 #score-preview.invalid{border-left-color:var(--no);background:#2a1515}
-#score-preview .preview-msg{color:#ffb0b0;font-size:.8rem;font-weight:500;margin-bottom:4px;line-height:1.3}
-#score-preview .preview-words{display:flex;flex-wrap:wrap;gap:2px 12px;margin-bottom:5px}
-#score-preview .preview-word{font-weight:800;letter-spacing:1px;font-size:.9rem;color:var(--text)}
-#score-preview .preview-pts{color:var(--ok);font-weight:700;margin-left:3px;font-size:.82rem}
+#score-preview .preview-msg{color:#ffb0b0;font-size:.75rem;font-weight:500;margin-bottom:3px;line-height:1.3}
+#score-preview .preview-words{display:flex;flex-wrap:wrap;gap:2px 10px;margin-bottom:4px}
+#score-preview .preview-word{font-weight:800;letter-spacing:1px;font-size:.85rem;color:var(--text)}
+#score-preview .preview-pts{color:var(--ok);font-weight:700;margin-left:3px;font-size:.78rem}
 #score-preview .invalid-mark{color:var(--no);font-weight:800;margin-left:2px}
-#score-preview .preview-total{font-size:.82rem;border-top:1px solid var(--pl);padding-top:5px;margin-top:3px;color:var(--dim)}
-#score-preview .preview-total b{color:var(--accent);font-size:1.05rem;font-weight:800}
-#score-preview .bingo{background:var(--accent);color:#fff;padding:1px 6px;border-radius:3px;font-size:.62rem;margin-left:6px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;vertical-align:middle}
+#score-preview .preview-total{font-size:.78rem;border-top:1px solid var(--pl);padding-top:4px;margin-top:2px;color:var(--dim)}
+#score-preview .preview-total b{color:var(--accent);font-size:1rem;font-weight:800}
+#score-preview .bingo{background:var(--accent);color:#fff;padding:1px 6px;border-radius:3px;font-size:.6rem;margin-left:5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;vertical-align:middle}
 
-#controls{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--panel);padding:8px;border-radius:8px}
-#controls button{padding:9px 6px;border-radius:6px;border:none;font-size:.78rem;font-weight:600;cursor:pointer;transition:.15s;font-family:inherit;min-height:36px}
+#controls{
+  flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;
+  background:var(--panel);padding:7px;border-radius:8px;
+}
+#controls button{
+  padding:8px 4px;border-radius:6px;border:none;
+  font-size:.76rem;font-weight:600;cursor:pointer;
+  transition:.15s;font-family:inherit;min-height:34px;
+}
 #btn-submit{background:var(--ok);color:#fff}
 #btn-submit:hover:not(:disabled){background:#66bb6a}
 #controls button:disabled{background:#444!important;color:#888!important;cursor:not-allowed}
 #btn-recall,#btn-shuffle,#btn-exchange,#btn-swap{background:var(--pl);color:var(--text)}
 #btn-pass{background:#444;color:var(--text)}
 
-#status{flex:0 0 auto;background:var(--panel);border-radius:8px;padding:8px 12px;font-size:.78rem;color:var(--dim);min-height:32px}
+#status{
+  flex:0 0 auto;background:var(--panel);border-radius:8px;
+  padding:6px 10px;font-size:.76rem;color:var(--dim);min-height:30px;
+}
 #status.err{color:var(--no)}
 #status.ok{color:var(--ok)}
 
-#dict-status{flex:0 0 auto;background:var(--panel);border-radius:8px;padding:8px 10px;font-size:.72rem;text-align:center;color:var(--dim);display:flex;flex-direction:column;gap:5px;align-items:center}
-#dict-status button{background:var(--accent);color:#fff;border:none;padding:5px 10px;border-radius:5px;font-size:.72rem;font-weight:600;cursor:pointer;font-family:inherit}
+#dict-status{
+  flex:0 0 auto;background:var(--panel);border-radius:8px;
+  padding:6px 10px;font-size:.68rem;text-align:center;color:var(--dim);
+  display:flex;flex-direction:column;gap:4px;align-items:center;
+}
+#dict-status button{
+  background:var(--accent);color:#fff;border:none;padding:4px 9px;
+  border-radius:5px;font-size:.68rem;font-weight:600;cursor:pointer;font-family:inherit;
+}
 #dict-status button.alt{background:var(--pl);color:var(--text)}
 
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px;overflow-y:auto}
-.mbox{background:var(--panel);padding:22px;border-radius:12px;max-width:500px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.modal{
+  position:fixed;inset:0;background:rgba(0,0,0,.85);
+  display:flex;align-items:center;justify-content:center;z-index:1000;
+  padding:16px;overflow-y:auto;
+}
+.mbox{
+  background:var(--panel);padding:22px;border-radius:12px;
+  max-width:500px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.7);
+}
 .mbox h2{margin-bottom:12px;color:var(--accent);font-size:1.05rem}
 .mbox p{margin-bottom:10px;color:var(--dim);font-size:.86rem}
-.mbox input,.mbox select{width:100%;padding:11px;border-radius:6px;border:1px solid var(--pl);background:var(--bg);color:var(--text);font-size:1rem;margin-bottom:10px;font-family:inherit}
+.mbox input,.mbox select{
+  width:100%;padding:11px;border-radius:6px;border:1px solid var(--pl);
+  background:var(--bg);color:var(--text);font-size:1rem;margin-bottom:10px;font-family:inherit;
+}
 .mbox input.code-in{text-transform:uppercase;letter-spacing:3px;text-align:center;font-weight:700}
-.mbox .code{font-size:1.5rem;font-weight:800;letter-spacing:6px;color:var(--accent);text-align:center;padding:10px;background:var(--bg);border-radius:6px;margin:8px 0;user-select:all}
-.mbox button{background:var(--accent);color:#fff;border:none;padding:10px 18px;border-radius:6px;font-size:.88rem;font-weight:600;cursor:pointer;margin-right:6px;margin-top:4px;font-family:inherit}
+.mbox .code{
+  font-size:1.5rem;font-weight:800;letter-spacing:6px;color:var(--accent);
+  text-align:center;padding:10px;background:var(--bg);border-radius:6px;
+  margin:8px 0;user-select:all;
+}
+.mbox button{
+  background:var(--accent);color:#fff;border:none;padding:10px 18px;
+  border-radius:6px;font-size:.88rem;font-weight:600;cursor:pointer;
+  margin-right:6px;margin-top:4px;font-family:inherit;
+}
 .mbox button.ghost{background:#444}
-.slot{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;background:var(--bg);border-radius:6px;font-size:.82rem;gap:8px;margin-bottom:5px}
+.slot{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:9px 10px;background:var(--bg);border-radius:6px;
+  font-size:.82rem;gap:8px;margin-bottom:5px;
+}
 .slot.waiting{color:var(--dim)}
 .slot .slot-actions{display:flex;gap:5px;align-items:center;flex-shrink:0}
-.slot button{background:var(--accent);color:#fff;border:none;padding:4px 9px;border-radius:4px;font-size:.7rem;cursor:pointer;font-family:inherit;margin:0}
+.slot button{
+  background:var(--accent);color:#fff;border:none;padding:4px 9px;
+  border-radius:4px;font-size:.7rem;cursor:pointer;font-family:inherit;margin:0;
+}
 .slot .dot{color:var(--ok);font-weight:700}
-.link-box{font-size:.7rem;word-break:break-all;background:var(--bg);padding:7px;border-radius:5px;margin-top:5px;color:var(--dim);user-select:all;font-family:monospace}
-.timer-info{padding:7px 10px;background:var(--bg);border-radius:5px;font-size:.76rem;color:var(--dim);text-align:center;margin:6px 0}
+.link-box{
+  font-size:.7rem;word-break:break-all;background:var(--bg);
+  padding:7px;border-radius:5px;margin-top:5px;color:var(--dim);
+  user-select:all;font-family:monospace;
+}
+.timer-info{
+  padding:7px 10px;background:var(--bg);border-radius:5px;
+  font-size:.76rem;color:var(--dim);text-align:center;margin:6px 0;
+}
 .hidden{display:none!important}
 
-/* ===== PORTRAIT PHONE/TABLET: board in alto a filo bordi ===== */
-@media (orientation:portrait) and (max-width:899px){
+/* ===== MOBILE PORTRAIT: board in alto a filo dei bordi ===== */
+@media (orientation:portrait) and (max-width:1199px){
   #game-area{flex-direction:column}
   #board-wrap{flex:0 0 auto;width:100%;padding:0}
   #board{
     border-radius:0;box-shadow:none;padding:0;
-    background:var(--bg); /* sfondo scuro tra le celle, così il bordo è netto */
+    background:var(--bbg);
   }
   .cell{border-radius:1px}
   .cell .tile{border-radius:1px}
   #sidebar{
-    flex:1 1 auto;
-    border-left:none;
-    border-top:1px solid var(--pl);
+    flex:1 1 auto;min-height:0;overflow-y:auto;
+    border-left:none;border-top:1px solid var(--pl);
     padding:6px;
   }
 }
 
-/* ===== COMPATTAZIONE FONT PER TELEFONI ===== */
-@media (max-width:699px){
-  header{padding:5px 8px}
+/* ===== COMPATTAZIONE FONT SU CELLULARI ===== */
+@media (max-width:700px){
+  header{padding:5px 8px;gap:3px 6px}
   header h1{display:none}
+  #mode-bar{justify-content:flex-start}
   #mode-bar button,#mode-bar select{padding:5px 8px;font-size:.72rem}
-  #sidebar{gap:5px;padding:5px}
-  #timer-panel{padding:6px 12px}
-  #timer-panel .timer-value{font-size:1.35rem}
-  #timer-panel .timer-label{font-size:.75rem}
-  #scores{padding:6px 8px}
-  .score-row{padding:4px 7px;font-size:.8rem}
-  #rack-wrap{padding:8px}
-  #rack-label{font-size:.65rem;margin-bottom:4px}
-  #score-preview{padding:7px 10px;font-size:.78rem}
-  #score-preview .preview-word{font-size:.85rem}
-  #score-preview .preview-pts{font-size:.76rem}
-  #score-preview .preview-total{font-size:.76rem}
-  #score-preview .preview-total b{font-size:.98rem}
-  #controls{padding:6px;gap:5px}
-  #controls button{padding:8px 4px;font-size:.72rem;min-height:34px}
-  #status{padding:6px 10px;font-size:.74rem;min-height:28px}
-  #dict-status{padding:6px 8px;font-size:.68rem}
+  #score-bar{padding:3px 5px;gap:3px;min-height:30px}
+  .score-pill{padding:4px 6px;font-size:.72rem}
+  .score-pill .pill-score{font-size:.82rem}
+  .score-pill .pill-timer{font-size:.62rem}
+  #sidebar{gap:4px;padding:5px}
+  #rack-wrap{padding:7px}
+  #rack-label{font-size:.62rem;margin-bottom:4px}
+  #score-preview{padding:6px 8px;font-size:.74rem}
+  #score-preview .preview-word{font-size:.8rem}
+  #controls{padding:5px;gap:4px}
+  #controls button{padding:7px 3px;font-size:.7rem;min-height:32px}
+  #status{padding:5px 9px;font-size:.72rem;min-height:26px}
+  #dict-status{padding:5px 8px;font-size:.66rem}
 }
 
-/* ===== LANDSCAPE PHONE (schermo basso) ===== */
-@media (orientation:landscape) and (max-height:520px){
-  header{padding:4px 8px}
-  header h1{display:none}
-  #mode-bar button,#mode-bar select{padding:4px 7px;font-size:.7rem}
-  #sidebar{flex:0 0 clamp(200px, 28vw, 280px);gap:4px;padding:4px}
-  #controls{padding:5px;gap:4px}
-  #controls button{padding:6px 4px;font-size:.68rem;min-height:30px}
-  #timer-panel{padding:5px 10px}
-  #timer-panel .timer-value{font-size:1.15rem}
-  #scores{padding:5px 7px}
-  .score-row{padding:3px 6px;font-size:.76rem}
-  #rack-wrap{padding:6px}
-  #score-preview{padding:6px 9px;font-size:.72rem}
-  #status{padding:5px 8px;font-size:.7rem;min-height:24px}
-  #dict-status{padding:5px 7px;font-size:.64rem}
+/* ===== BLOCCO LANDSCAPE SU CELLULARE ===== */
+@media (orientation:landscape) and (max-height:500px){
+  body > *{display:none!important}
+  body::after{
+    content:'📱 Ruota il dispositivo in verticale per giocare';
+    position:fixed;inset:0;background:var(--bg);color:var(--accent);
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.3rem;font-weight:700;text-align:center;padding:20px;
+    z-index:9999;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  }
 }
 
 /* ===== TABLET LANDSCAPE E DESKTOP ===== */
-@media (min-width:900px){
+@media (min-width:900px) and (orientation:landscape){
   #controls{display:flex;flex-wrap:wrap}
   #controls button{flex:1 1 auto;min-width:80px}
 }
@@ -265,21 +315,17 @@ h1{font-size:1.05rem;font-weight:700;letter-spacing:2px;color:var(--accent)}
       <option value="permove">⏱ Per mossa</option>
       <option value="total">⏱ Totale</option>
     </select>
-    <select id="timer-seconds" title="Durata" disabled></select>
+    <select id="timer-seconds" title="Durata" style="display:none"></select>
     <button data-m="ai" class="active">vs Computer</button>
     <button data-m="local">Locale</button>
     <button data-m="host">Crea Online</button>
     <button data-m="join">Unisciti</button>
   </div>
 </header>
+<div id="score-bar"></div>
 <div id="game-area">
   <div id="board-wrap"><div id="board"></div></div>
   <aside id="sidebar">
-    <div id="timer-panel" class="hidden">
-      <span class="timer-label"></span>
-      <span class="timer-value">--:--</span>
-    </div>
-    <div id="scores"></div>
     <div id="rack-wrap">
       <div id="rack-label"></div>
       <div id="rack"></div>
@@ -309,23 +355,26 @@ h1{font-size:1.05rem;font-weight:700;letter-spacing:2px;color:var(--accent)}
 function setVH(){ document.documentElement.style.setProperty('--vh', window.innerHeight + 'px'); }
 setVH();
 
-// ===== ADATTA IL TABELLONE =====
+// ===== FIT BOARD =====
 let lastBoardSize = 0;
 function fitBoard(){
   const wrap = document.getElementById('board-wrap');
   const board = document.getElementById('board');
+  const header = document.querySelector('header');
+  const scoreBar = document.getElementById('score-bar');
   if(!wrap || !board) return;
   const r = wrap.getBoundingClientRect();
   if(r.width < 40) return;
-  const isPortrait = window.matchMedia('(orientation: portrait) and (max-width: 899px)').matches;
+  const isPortrait = window.matchMedia('(orientation: portrait) and (max-width: 1199px)').matches;
   let S;
   if(isPortrait){
-    // Board in alto: usa la larghezza della wrap, altezza massima 55% del viewport
-    // per lasciare spazio a sidebar, pulsanti, ecc.
-    const maxH = window.innerHeight * 0.55;
-    S = Math.floor(Math.min(r.width, maxH));
+    const hH = header ? header.offsetHeight : 0;
+    const sH = scoreBar ? scoreBar.offsetHeight : 0;
+    const availableH = window.innerHeight - hH - sH;
+    const sidebarMin = 180;
+    const maxBoardH = Math.max(150, availableH - sidebarMin);
+    S = Math.floor(Math.min(r.width, maxBoardH));
   } else {
-    // Layout affiancato: wrap ha già dimensioni corrette da flex
     S = Math.floor(Math.min(r.width, r.height));
   }
   if(S < 80) return;
@@ -333,7 +382,6 @@ function fitBoard(){
   lastBoardSize = S;
   board.style.width = S + 'px';
   board.style.height = S + 'px';
-  // Calcola la dimensione di cella per scalare i font
   const cs = getComputedStyle(board);
   const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
   const gapPx = (parseFloat(cs.gap) || 1);
@@ -344,13 +392,19 @@ function scheduleFit(){ requestAnimationFrame(fitBoard); }
 window.addEventListener('resize', ()=>{ setVH(); lastBoardSize = 0; scheduleFit(); });
 window.addEventListener('orientationchange', ()=>{ setTimeout(()=>{ setVH(); lastBoardSize = 0; scheduleFit(); }, 200); });
 
-// Osserva cambi di dimensione del contenitore del tabellone
 function observeBoardWrap(){
   const wrap = document.getElementById('board-wrap');
   if(!wrap) return;
   if(typeof ResizeObserver !== 'undefined'){
     const ro = new ResizeObserver(()=>{ lastBoardSize = 0; scheduleFit(); });
     ro.observe(wrap);
+  }
+  const header = document.querySelector('header');
+  const scoreBar = document.getElementById('score-bar');
+  if(typeof ResizeObserver !== 'undefined'){
+    const ro2 = new ResizeObserver(()=>{ lastBoardSize = 0; scheduleFit(); });
+    if(header) ro2.observe(header);
+    if(scoreBar) ro2.observe(scoreBar);
   }
 }
 
@@ -561,7 +615,12 @@ function populateTimerSeconds(mode){
   const sel = document.getElementById('timer-seconds');
   if(!sel) return;
   sel.innerHTML = '';
-  if(mode === 'none'){ sel.disabled = true; return; }
+  if(mode === 'none'){
+    sel.disabled = true;
+    sel.style.display = 'none';
+    return;
+  }
+  sel.style.display = '';
   sel.disabled = false;
   const options = mode === 'permove' ? [30, 60, 90, 120, 180, 240, 300] : [180, 300, 450, 600, 900, 1200, 1800, 2400, 3600];
   options.forEach(s=>{
@@ -640,29 +699,11 @@ function handleTimeout(){
   }
 }
 function updateTimerDisplay(){
-  const panel = document.getElementById('timer-panel');
-  if(!panel) return;
-  if(!state || !state.timerMode || state.timerMode === 'none' || state.over){ panel.classList.add('hidden'); return; }
-  if(state.mode === 'online' && online.phase !== 'playing'){ panel.classList.add('hidden'); return; }
-  panel.classList.remove('hidden');
-  const cur = state.current, pl = state.players[cur];
-  if(pl){
-    const rem = getRemainingTime(cur);
-    const valEl = panel.querySelector('.timer-value');
-    const lblEl = panel.querySelector('.timer-label');
-    if(valEl) valEl.textContent = formatTime(rem);
-    if(lblEl) lblEl.textContent = pl.name;
-    panel.classList.remove('low', 'critical');
-    if(rem !== null){
-      if(rem <= 10) panel.classList.add('critical');
-      else if(rem <= 30) panel.classList.add('low');
-    }
-  }
-  document.querySelectorAll('[data-timer-idx]').forEach(el=>{
+  document.querySelectorAll('[data-timer-idx]').forEach(el => {
     const i = parseInt(el.dataset.timerIdx);
     const rem = getRemainingTime(i);
     el.textContent = formatTime(rem);
-    el.className = 'timer';
+    el.className = 'pill-timer';
     if(rem !== null){
       if(rem <= 10) el.classList.add('critical');
       else if(rem <= 30) el.classList.add('low');
@@ -863,11 +904,10 @@ function commitMove(placements){
 function render(){
   renderBoard();
   renderRack();
-  renderScores();
+  renderScoreBar();
   const analysis = state && state.pending.length > 0 ? analyzeMove(state.pending) : null;
   updateScorePreview(analysis);
   updateButtons();
-  updateTimerDisplay();
 }
 
 function renderBoard(){
@@ -910,7 +950,9 @@ function renderRack(){
   const el = document.getElementById('rack');
   const lbl = document.getElementById('rack-label');
   if(!state){ lbl.textContent = 'In attesa...'; el.innerHTML = ''; return; }
-  if(state.mode === 'online' && online.phase === 'lobby'){ lbl.textContent = 'In attesa che la partita inizi...'; el.innerHTML = ''; return; }
+  if(state.mode === 'online' && online.phase === 'lobby'){
+    lbl.textContent = 'In attesa che la partita inizi...'; el.innerHTML = ''; return;
+  }
   let idx;
   if(state.mode === 'online') idx = online.mySlot !== null ? online.mySlot : 0;
   else idx = state.current;
@@ -919,7 +961,7 @@ function renderRack(){
   if(pl.ai){ lbl.textContent = `${pl.name} sta giocando...`; el.innerHTML = ''; return; }
   const isMyTurn = state.mode !== 'online' || isMyTurnOnline();
   const pendingIdxs = new Set(state.pending.map(p=>p.rackIdx));
-  lbl.textContent = `Mano di ${pl.name} — ${pl.rack.length - pendingIdxs.size} lettere` + (isMyTurn ? '' : ' (attendi)');
+  lbl.textContent = `Mano di ${pl.name} — ${pl.rack.length - pendingIdxs.size} lettere · 🎲 ${state.bag.length}` + (isMyTurn ? '' : ' (attendi)');
   el.innerHTML = '';
   pl.rack.forEach((tile,i)=>{
     const d = document.createElement('div');
@@ -945,8 +987,8 @@ function renderRack(){
   }
 }
 
-function renderScores(){
-  const el = document.getElementById('scores');
+function renderScoreBar(){
+  const el = document.getElementById('score-bar');
   el.innerHTML = '';
   if(!state) return;
   let order;
@@ -959,25 +1001,22 @@ function renderScores(){
   order.forEach(i=>{
     const p = state.players[i];
     if(!p) return;
-    const d = document.createElement('div');
-    d.className = 'score-row' + (i === state.current ? ' cur' : '');
+    const isCur = i === state.current;
+    const pill = document.createElement('div');
+    pill.className = 'score-pill' + (isCur ? ' cur' : '');
     let timerHtml = '';
     if(state.timerMode && state.timerMode !== 'none'){
       const rem = getRemainingTime(i);
-      let cls = 'timer';
+      let cls = 'pill-timer';
       if(rem !== null){
         if(rem <= 10) cls += ' critical';
         else if(rem <= 30) cls += ' low';
       }
       timerHtml = `<span class="${cls}" data-timer-idx="${i}">${formatTime(rem)}</span>`;
     }
-    d.innerHTML = `<span>${escapeHtml(p.name)}${p.ai?' 🤖':''}${timerHtml}</span><span>${p.score} pt</span>`;
-    el.appendChild(d);
+    pill.innerHTML = `<span class="pill-name">${escapeHtml(p.name)}${p.ai?' 🤖':''}</span>${timerHtml}<span class="pill-spacer"></span><span class="pill-score">${p.score}</span>`;
+    el.appendChild(pill);
   });
-  const bagInfo = document.createElement('div');
-  bagInfo.className = 'bag-info';
-  bagInfo.textContent = `Sacchetto: ${state.bag.length} lettere`;
-  el.appendChild(bagInfo);
 }
 
 function updateScorePreview(analysis){
