@@ -13,8 +13,27 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--bg:#0f0f1a;--panel:#1a1a2e;--pl:#252540;--accent:#e94560;--tile:#f0e0c0;--tb:#c9a876;--bbg:#1e4d3a;--bc:#2d6a4f;--bl:#40916c;--text:#e0e0e0;--dim:#888;--ok:#4caf50;--no:#e53935}
-html{height:100%}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.4;display:flex;flex-direction:column;height:var(--vh,100vh);overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none}
+
+/* ===== FILL VIEWPORT — html e body ancorati ai 4 bordi ===== */
+html{
+  width:100%;height:100%;overflow:hidden;
+  overscroll-behavior:none;
+  -webkit-text-size-adjust:100%;
+  background:var(--bg);
+}
+body{
+  position:fixed;
+  top:0;right:0;bottom:0;left:0;
+  overflow:hidden;
+  overscroll-behavior:none;
+  display:flex;flex-direction:column;
+  background:var(--bg);color:var(--text);
+  line-height:1.4;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  user-select:none;-webkit-user-select:none;
+  touch-action:manipulation;
+}
 
 /* ===== HEADER ===== */
 header{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--pl)}
@@ -136,6 +155,14 @@ header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--acc
 .timer-info{padding:7px 10px;background:var(--bg);border-radius:5px;font-size:.76rem;color:var(--dim);text-align:center;margin:6px 0}
 .hidden{display:none!important}
 
+/* ===== FULLSCREEN: rimuove padding sicuri per sfruttare tutto lo schermo ===== */
+html:fullscreen body,
+html:-webkit-full-screen body,
+html:-moz-full-screen body,
+html:-ms-fullscreen body{
+  /* In fullscreen vogliamo occupare tutto. Ma se device ha notch, manteniamo il padding. */
+}
+
 /* ===== PORTRAIT MOBILE / TABLET ===== */
 @media (orientation:portrait) and (max-width:1199px){
   #game-area{flex-direction:column}
@@ -146,7 +173,7 @@ header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--acc
   #sidebar{flex:1 1 auto;min-height:0;overflow-y:auto;border-left:none;border-top:1px solid var(--pl);padding:5px}
 }
 
-/* ===== MOBILE COMPATTO (altezze ridotte) ===== */
+/* ===== MOBILE COMPATTO ===== */
 @media (max-width:700px){
   header{flex-direction:column;align-items:center;gap:3px;padding:4px 6px}
   header h1{font-size:.95rem;letter-spacing:1.8px;text-align:center;line-height:1.2}
@@ -248,14 +275,14 @@ header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--acc
 // ===== PWA MANIFEST =====
 (function setupManifest(){
   try{
-    const manifest = {name:'NONSOGAME',short_name:'NONSOGAME',description:'Gioco di parole italiano',start_url:location.origin+location.pathname,display:'fullscreen',display_override:['fullscreen','standalone','minimal-ui'],background_color:'#0f0f1a',theme_color:'#1a1a2e',orientation:'portrait'};
+    const manifest={name:'NONSOGAME',short_name:'NONSOGAME',description:'Gioco di parole italiano',start_url:location.origin+location.pathname,display:'fullscreen',display_override:['fullscreen','standalone','minimal-ui'],background_color:'#0f0f1a',theme_color:'#1a1a2e',orientation:'portrait'};
     const url='data:application/json,'+encodeURIComponent(JSON.stringify(manifest));
     const link=document.createElement('link');link.rel='manifest';link.href=url;document.head.appendChild(link);
   }catch(e){}
 })();
 
 // ===== FULLSCREEN =====
-let fullscreenPending = false;
+let fullscreenPending=false;
 function isFullscreen(){return !!(document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement||document.msFullscreenElement);}
 function fullscreenSupported(){const el=document.documentElement;return !!(el.requestFullscreen||el.webkitRequestFullscreen||el.webkitRequestFullScreen||el.mozRequestFullScreen||el.msRequestFullscreen);}
 function enterFullscreen(){
@@ -301,15 +328,24 @@ document.getElementById('btn-fs').onclick=(e)=>{
   document.addEventListener(ev,()=>{
     fullscreenPending=false;
     updateFullscreenButton();
-    if(typeof setVH==='function')setVH();
-    if(typeof lastBoardSize!=='undefined')lastBoardSize=0;
-    if(typeof scheduleFit==='function')scheduleFit();
+    // Ridimensionamento board con delay (la transizione fullscreen impiega ~200-300ms)
+    lastBoardSize=0;
+    scheduleFit();
+    setTimeout(()=>{lastBoardSize=0;scheduleFit();},100);
+    setTimeout(()=>{lastBoardSize=0;scheduleFit();},300);
+    setTimeout(()=>{lastBoardSize=0;scheduleFit();},600);
   });
 });
 
-// ===== VIEWPORT =====
-function setVH(){document.documentElement.style.setProperty('--vh',window.innerHeight+'px');}
-setVH();
+// ===== VIEWPORT HEIGHT (usando visualViewport per accuratezza in fullscreen) =====
+function getViewportHeight(){
+  if(window.visualViewport) return Math.round(window.visualViewport.height);
+  return window.innerHeight;
+}
+function getViewportWidth(){
+  if(window.visualViewport) return Math.round(window.visualViewport.width);
+  return window.innerWidth;
+}
 
 let lastBoardSize=0;
 function fitBoard(){
@@ -321,11 +357,12 @@ function fitBoard(){
   const r=wrap.getBoundingClientRect();
   if(r.width<40)return;
   const isPortrait=window.matchMedia('(orientation: portrait) and (max-width: 1199px)').matches;
+  const vh = getViewportHeight();
   let S;
   if(isPortrait){
     const hH=header?header.offsetHeight:0;
     const sH=scoreBar?scoreBar.offsetHeight:0;
-    const availableH=window.innerHeight-hH-sH;
+    const availableH=vh-hH-sH;
     const sidebarMin=230;
     const maxBoardH=Math.max(150,availableH-sidebarMin);
     S=Math.floor(Math.min(r.width,maxBoardH));
@@ -344,8 +381,12 @@ function fitBoard(){
   if(cell>0)board.style.setProperty('--cell',cell+'px');
 }
 function scheduleFit(){requestAnimationFrame(fitBoard);}
-window.addEventListener('resize',()=>{setVH();lastBoardSize=0;scheduleFit();});
-window.addEventListener('orientationchange',()=>{setTimeout(()=>{setVH();lastBoardSize=0;scheduleFit();},200);});
+window.addEventListener('resize',()=>{lastBoardSize=0;scheduleFit();});
+window.addEventListener('orientationchange',()=>{setTimeout(()=>{lastBoardSize=0;scheduleFit();},200);});
+// Listener visualViewport: scatta quando il viewport cambia davvero (dopo fullscreen, scroll barre, ecc.)
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize',()=>{lastBoardSize=0;scheduleFit();});
+}
 function observeBoardWrap(){
   const wrap=document.getElementById('board-wrap');
   if(!wrap)return;
@@ -610,7 +651,6 @@ function tickTimer(){
   if(!state||state.over){stopTimer();return;}
   if(state.mode==='online'&&online.phase!=='playing')return;
   if(!state.timerMode||state.timerMode==='none')return;
-  // Total timeout (più severo) prima
   if(state.timerMode==='total'||state.timerMode==='both'){
     const totalRem=getTotalTime(state.current);
     if(totalRem!==null&&totalRem<=0){
@@ -619,7 +659,6 @@ function tickTimer(){
       return;
     }
   }
-  // Move timeout
   if(state.timerMode==='permove'||state.timerMode==='both'){
     const moveRem=getMoveTime(state.current);
     if(moveRem!==null&&moveRem<=0){
@@ -688,8 +727,8 @@ function newGame(mode,config){
   const playerConfigs=config&&config.players?config.players:mode==='ai'?[{name:'Tu',ai:false},{name:'Computer',ai:true}]:[{name:'Giocatore 1',ai:false},{name:'Giocatore 2',ai:false}];
   const tcfg=(config&&config.timer)?config.timer:readTimerFromUI();
   const starterIdx=pickRandomStarter(playerConfigs);
-  const secMove = tcfg.secondsMove || 60;
-  const secTotal = tcfg.secondsTotal || 300;
+  const secMove=tcfg.secondsMove||60;
+  const secTotal=tcfg.secondsTotal||300;
   state={
     board:Array.from({length:15},()=>Array(15).fill(null)),
     bag:newBag(),
@@ -984,7 +1023,6 @@ function renderScoreBar(){
     let timerHtml='';
     if(state.timerMode && state.timerMode !== 'none'){
       const mode = state.timerMode;
-      // Move timer (solo giocatore corrente in permove/both, o statico in permove per gli altri)
       if((mode === 'permove' || mode === 'both') && isCur){
         const moveRem = getMoveTime(i);
         let cls = 'pill-timer pill-timer-move';
@@ -996,7 +1034,6 @@ function renderScoreBar(){
       } else if(mode === 'permove' && !isCur){
         timerHtml += `<span class="pill-timer pill-timer-move" style="opacity:.4">${formatTime(state.timePerMove)}</span>`;
       }
-      // Total timer (tutti i giocatori in total/both)
       if(mode === 'total' || mode === 'both'){
         const totalRem = getTotalTime(i);
         let cls = 'pill-timer pill-timer-total';
@@ -1223,7 +1260,6 @@ document.getElementById('btn-hint').onclick=()=>{
 function endTurn(){
   if(!state||state.over)return;
   const pl=state.players[state.current];
-  // Il totale si consuma in modalità 'total' E 'both'
   if(state.timerMode==='total'||state.timerMode==='both'){
     const elapsed=(Date.now()-state.turnStartTime)/1000;
     state.playerTime[state.current]=Math.max(0,(state.playerTime[state.current]||0)-elapsed);
@@ -1614,7 +1650,6 @@ function handleGuestData(data){
     state.playerTime=data.playerTime||[];
     state.hintUsed=!!data.hintUsed;
     state.tossDone=true;
-    // Ricostruisci turnStartTime dai valori remaining
     if(state.timerMode==='permove'||state.timerMode==='both'){
       const moveRem=data.remainingMoveNow||0;
       const elapsed=(state.timePerMove||60)-moveRem;
