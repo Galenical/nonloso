@@ -16,7 +16,7 @@
 html{height:100%}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.4;display:flex;flex-direction:column;height:var(--vh,100vh);overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none}
 
-/* ===== HEADER — titolo NONSOGAME in maiuscolo non corsivo ===== */
+/* ===== HEADER ===== */
 header{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--pl)}
 header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--accent);text-shadow:0 0 12px rgba(233,69,96,.4);flex:0 0 auto;text-transform:uppercase;font-style:normal}
 #mode-bar{display:flex;flex-wrap:wrap;gap:5px;flex:1 1 auto;min-width:0;justify-content:center}
@@ -30,17 +30,25 @@ header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--acc
 /* ===== SCORE BAR ===== */
 #score-bar{flex:0 0 auto;display:flex;gap:4px;padding:4px 6px;background:var(--panel);border-bottom:1px solid var(--pl);min-height:34px;align-items:center}
 #score-bar:empty{min-height:0;padding:0;border-bottom:none}
-.score-pill{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:4px;padding:5px 8px;border-radius:6px;background:var(--bg);font-size:.78rem;white-space:nowrap;overflow:hidden;transition:background .15s,box-shadow .3s,transform .3s}
+.score-pill{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:3px;padding:5px 8px;border-radius:6px;background:var(--bg);font-size:.78rem;white-space:nowrap;overflow:hidden;transition:background .15s,box-shadow .3s,transform .3s}
 .score-pill.cur{background:var(--accent);color:#fff;font-weight:700}
 .score-pill .pill-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:0 1 auto}
 .score-pill .pill-spacer{flex:1 1 auto;min-width:2px}
 .score-pill .pill-score{font-weight:800;flex-shrink:0;font-size:.9rem;letter-spacing:.5px}
 .score-pill .pill-timer{font-size:.68rem;color:var(--dim);font-variant-numeric:tabular-nums;font-weight:600;flex-shrink:0}
+.score-pill .pill-timer-move{color:#ffb74d;font-weight:700;font-size:.72rem}
+.score-pill .pill-timer-move::before{content:'⏱';margin-right:2px;font-size:.85em}
+.score-pill .pill-timer-move.low{color:#ff9800}
+.score-pill .pill-timer-move.critical{color:#ff5252;animation:blink 1s infinite}
+.score-pill .pill-timer-total{color:#64b5f6;font-weight:600;font-size:.62rem}
+.score-pill .pill-timer-total::before{content:'⏳';margin-right:2px;font-size:.85em}
+.score-pill .pill-timer-total.low{color:#ff9800}
 .score-pill.cur .pill-timer{color:#fff}
-.score-pill .pill-timer.low{color:#ff9f9f}
-.score-pill.cur .pill-timer.low{color:#ffe0e0}
-.score-pill .pill-timer.critical{color:#ff6b6b;font-weight:800}
-.score-pill.cur .pill-timer.critical{color:#fff}
+.score-pill.cur .pill-timer-move{color:#fff}
+.score-pill.cur .pill-timer-move.low{color:#ffe0b0}
+.score-pill.cur .pill-timer-move.critical{color:#fff}
+.score-pill.cur .pill-timer-total{color:#e0f0ff}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.5}}
 @keyframes diceRoll{0%,100%{transform:translateY(0) rotate(0deg);box-shadow:none}25%{transform:translateY(-3px) rotate(-3deg);box-shadow:0 4px 12px rgba(255,167,38,.7)}75%{transform:translateY(-3px) rotate(3deg);box-shadow:0 4px 12px rgba(255,167,38,.7)}}
 .score-pill.dice-roll{animation:diceRoll .35s ease-in-out 4;box-shadow:0 0 14px rgba(255,167,38,.8);border:2px solid #ffa726}
 .score-pill.dice-roll .pill-name::before{content:'🎲 '}
@@ -66,7 +74,7 @@ header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--acc
 /* ===== SIDEBAR ===== */
 #sidebar{flex:0 0 clamp(240px,30vw,340px);min-height:0;display:flex;flex-direction:column;gap:5px;overflow-y:auto;overflow-x:hidden;padding:6px;background:var(--bg);border-left:1px solid var(--pl)}
 
-/* ===== RACK — tessere a griglia che riempiono la larghezza ===== */
+/* ===== RACK ===== */
 #rack-wrap{flex:0 0 auto;background:var(--panel);border-radius:8px;padding:8px 5px}
 #rack-label{font-size:.7rem;color:var(--dim);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;padding:0 3px}
 #rack{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;min-height:40px}
@@ -89,7 +97,6 @@ header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--acc
 #score-preview .preview-total b{color:var(--accent);font-size:1rem;font-weight:800}
 #score-preview .bingo{background:var(--accent);color:#fff;padding:1px 6px;border-radius:3px;font-size:.6rem;margin-left:5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;vertical-align:middle}
 
-/* ===== CONTROLS — pulsanti in maiuscolo e più grandi ===== */
 #controls{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:var(--panel);padding:7px;border-radius:8px}
 #controls button{padding:9px 5px;border-radius:6px;border:none;font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;cursor:pointer;transition:.15s;font-family:inherit;min-height:38px}
 #btn-submit{background:var(--ok);color:#fff}
@@ -111,7 +118,6 @@ header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--acc
 #dict-status button{background:var(--accent);color:#fff;border:none;padding:5px 10px;border-radius:5px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.3px;cursor:pointer;font-family:inherit}
 #dict-status button.alt{background:var(--pl);color:var(--text)}
 
-/* ===== MODALI ===== */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px;overflow-y:auto}
 .mbox{background:var(--panel);padding:22px;border-radius:12px;max-width:500px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.7)}
 .mbox h2{margin-bottom:12px;color:var(--accent);font-size:1.1rem}
@@ -140,30 +146,33 @@ header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--acc
   #sidebar{flex:1 1 auto;min-height:0;overflow-y:auto;border-left:none;border-top:1px solid var(--pl);padding:5px}
 }
 
-/* ===== MOBILE COMPATTO ===== */
+/* ===== MOBILE COMPATTO (altezze ridotte) ===== */
 @media (max-width:700px){
-  header{flex-direction:column;align-items:center;gap:5px;padding:6px 8px}
-  header h1{font-size:1.1rem;letter-spacing:2px;text-align:center}
-  #mode-bar{width:100%;justify-content:center}
-  #mode-bar button{padding:6px 9px;font-size:.76rem}
-  #mode-bar select{padding:6px 9px;font-size:.74rem}
-  #mode-bar #btn-fs{padding:5px 10px;font-size:.95rem}
-  #score-bar{padding:3px 5px;gap:3px;min-height:30px}
-  .score-pill{padding:4px 6px;font-size:.72rem}
-  .score-pill .pill-score{font-size:.82rem}
-  .score-pill .pill-timer{font-size:.62rem}
-  #sidebar{gap:4px;padding:4px}
-  #rack-wrap{padding:6px 4px}
-  #rack-label{font-size:.62rem;margin-bottom:4px;padding:0 2px}
-  #rack{gap:3px}
-  #score-preview{padding:6px 8px;font-size:.74rem}
-  #score-preview .preview-word{font-size:.8rem}
-  #controls{padding:5px;gap:4px}
-  #controls button{padding:8px 3px;font-size:.76rem;min-height:34px}
-  #btn-hint{font-size:.8rem;padding:9px 4px}
-  #status{padding:5px 9px;font-size:.72rem;min-height:26px}
-  #status.toss{font-size:.78rem}
-  #dict-status{padding:5px 8px;font-size:.66rem}
+  header{flex-direction:column;align-items:center;gap:3px;padding:4px 6px}
+  header h1{font-size:.95rem;letter-spacing:1.8px;text-align:center;line-height:1.2}
+  #mode-bar{width:100%;justify-content:center;gap:3px}
+  #mode-bar button{padding:5px 7px;font-size:.7rem;min-height:26px}
+  #mode-bar select{padding:5px 7px;font-size:.68rem;min-height:26px}
+  #mode-bar #btn-fs{padding:4px 8px;font-size:.86rem;min-height:26px}
+  #score-bar{padding:2px 4px;gap:2px;min-height:24px}
+  .score-pill{padding:3px 5px;font-size:.68rem;gap:2px}
+  .score-pill .pill-score{font-size:.76rem}
+  .score-pill .pill-timer{font-size:.58rem}
+  .score-pill .pill-timer-move{font-size:.62rem}
+  .score-pill .pill-timer-total{font-size:.56rem}
+  #sidebar{gap:3px;padding:3px}
+  #rack-wrap{padding:5px 3px}
+  #rack-label{font-size:.58rem;margin-bottom:3px;padding:0 2px}
+  #rack{gap:2px}
+  #score-preview{padding:5px 7px;font-size:.7rem}
+  #score-preview .preview-word{font-size:.76rem}
+  #controls{padding:4px;gap:3px}
+  #controls button{padding:6px 3px;font-size:.7rem;min-height:30px}
+  #btn-hint{font-size:.76rem;padding:7px 3px}
+  #status{padding:4px 8px;font-size:.68rem;min-height:22px}
+  #status.toss{font-size:.74rem}
+  #dict-status{padding:4px 7px;font-size:.62rem}
+  #dict-status button{padding:4px 8px;font-size:.62rem}
 }
 
 /* ===== BLOCCO LANDSCAPE SU CELLULARE ===== */
@@ -172,7 +181,6 @@ header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--acc
   body::after{content:'📱 Ruota il dispositivo in verticale per giocare';position:fixed;inset:0;background:var(--bg);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:700;text-align:center;padding:20px;z-index:9999;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif}
 }
 
-/* ===== TABLET LANDSCAPE / DESKTOP ===== */
 @media (min-width:900px) and (orientation:landscape){
   #controls{display:flex;flex-wrap:wrap}
   #controls button{flex:1 1 auto;min-width:90px}
@@ -196,8 +204,10 @@ header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--acc
       <option value="none">⏱ Senza timer</option>
       <option value="permove">⏱ Per mossa</option>
       <option value="total">⏱ Totale</option>
+      <option value="both">⏱ Cumulativo</option>
     </select>
-    <select id="timer-seconds" title="Durata" style="display:none"></select>
+    <select id="timer-seconds-move" title="Secondi per mossa" style="display:none"></select>
+    <select id="timer-seconds-total" title="Secondi totali" style="display:none"></select>
     <button data-m="ai" class="active">vs Computer</button>
     <button data-m="local">Locale</button>
     <button data-m="host">Crea Online</button>
@@ -244,74 +254,56 @@ header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--acc
   }catch(e){}
 })();
 
-// ===== FULLSCREEN (fix: no doppio trigger, no falso errore) =====
+// ===== FULLSCREEN =====
 let fullscreenPending = false;
-
-function isFullscreen(){
-  return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
-}
-function fullscreenSupported(){
-  const el = document.documentElement;
-  return !!(el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen || el.mozRequestFullScreen || el.msRequestFullscreen);
-}
+function isFullscreen(){return !!(document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement||document.msFullscreenElement);}
+function fullscreenSupported(){const el=document.documentElement;return !!(el.requestFullscreen||el.webkitRequestFullscreen||el.webkitRequestFullScreen||el.mozRequestFullScreen||el.msRequestFullscreen);}
 function enterFullscreen(){
-  const el = document.documentElement;
-  const req = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen || el.mozRequestFullScreen || el.msRequestFullscreen;
-  if(!req) return Promise.reject(new Error('unsupported'));
-  try{ return Promise.resolve(req.call(el)); }catch(e){ return Promise.reject(e); }
+  const el=document.documentElement;
+  const req=el.requestFullscreen||el.webkitRequestFullscreen||el.webkitRequestFullScreen||el.mozRequestFullScreen||el.msRequestFullscreen;
+  if(!req)return Promise.reject(new Error('unsupported'));
+  try{return Promise.resolve(req.call(el));}catch(e){return Promise.reject(e);}
 }
 function exitFullscreen(){
-  const ex = document.exitFullscreen || document.webkitExitFullscreen || document.webkitCancelFullScreen || document.mozCancelFullScreen || document.msExitFullscreen;
-  if(!ex) return;
-  try{ Promise.resolve(ex.call(document)).catch(()=>{}); }catch(e){}
+  const ex=document.exitFullscreen||document.webkitExitFullscreen||document.webkitCancelFullScreen||document.mozCancelFullScreen||document.msExitFullscreen;
+  if(!ex)return;
+  try{Promise.resolve(ex.call(document)).catch(()=>{});}catch(e){}
 }
 function updateFullscreenButton(){
-  const btn = document.getElementById('btn-fs');
-  if(!btn) return;
-  const fs = isFullscreen();
-  btn.classList.toggle('fs-active', fs);
-  btn.title = fs ? 'Esci da schermo intero' : 'Schermo intero';
-  btn.textContent = fs ? '⤓' : '⛶';
+  const btn=document.getElementById('btn-fs');
+  if(!btn)return;
+  const fs=isFullscreen();
+  btn.classList.toggle('fs-active',fs);
+  btn.title=fs?'Esci da schermo intero':'Schermo intero';
+  btn.textContent=fs?'⤓':'⛶';
 }
 function attemptFullscreen(){
-  if(fullscreenPending || isFullscreen()) return Promise.resolve();
-  fullscreenPending = true;
-  const safety = setTimeout(()=>{ fullscreenPending = false; }, 1500);
-  return enterFullscreen()
-    .catch(()=>{})
-    .finally(()=>{
-      clearTimeout(safety);
-      fullscreenPending = false;
-    });
+  if(fullscreenPending||isFullscreen())return Promise.resolve();
+  fullscreenPending=true;
+  const safety=setTimeout(()=>{fullscreenPending=false;},1500);
+  return enterFullscreen().catch(()=>{}).finally(()=>{clearTimeout(safety);fullscreenPending=false;});
 }
 function tryAutoFullscreen(e){
-  if(e && e.target && e.target.closest && e.target.closest('#btn-fs')) return;
+  if(e&&e.target&&e.target.closest&&e.target.closest('#btn-fs'))return;
   attemptFullscreen();
 }
-
-document.addEventListener('click', tryAutoFullscreen, {capture: true, passive: true});
-
-document.getElementById('btn-fs').onclick = (e) => {
+document.addEventListener('click',tryAutoFullscreen,{capture:true,passive:true});
+document.getElementById('btn-fs').onclick=(e)=>{
   e.stopPropagation();
-  if(fullscreenPending) return;
-  if(isFullscreen()){
-    exitFullscreen();
-  } else {
-    if(!fullscreenSupported()){
-      setStatus('Schermo intero non supportato su questo browser','err');
-      return;
-    }
+  if(fullscreenPending)return;
+  if(isFullscreen())exitFullscreen();
+  else{
+    if(!fullscreenSupported()){setStatus('Schermo intero non supportato su questo browser','err');return;}
     attemptFullscreen();
   }
 };
-
 ['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange'].forEach(ev=>{
-  document.addEventListener(ev, ()=>{
-    fullscreenPending = false;
+  document.addEventListener(ev,()=>{
+    fullscreenPending=false;
     updateFullscreenButton();
-    if(typeof setVH === 'function') setVH();
-    if(typeof lastBoardSize !== 'undefined') lastBoardSize = 0;
-    if(typeof scheduleFit === 'function') scheduleFit();
+    if(typeof setVH==='function')setVH();
+    if(typeof lastBoardSize!=='undefined')lastBoardSize=0;
+    if(typeof scheduleFit==='function')scheduleFit();
   });
 });
 
@@ -334,7 +326,7 @@ function fitBoard(){
     const hH=header?header.offsetHeight:0;
     const sH=scoreBar?scoreBar.offsetHeight:0;
     const availableH=window.innerHeight-hH-sH;
-    const sidebarMin=180;
+    const sidebarMin=230;
     const maxBoardH=Math.max(150,availableH-sidebarMin);
     S=Math.floor(Math.min(r.width,maxBoardH));
   } else {
@@ -537,28 +529,45 @@ function buildPremiums(){
 const PREM=buildPremiums();
 
 let state=null;
-let online={peer:null,conn:null,isHost:false,roomCode:null,connected:false,mySlot:null,guests:{},guestWaiting:false,phase:'idle',totalPlayers:2,hostName:'Tu',slotToIndex:{},timerCfg:{mode:'none',seconds:60}};
+let online={peer:null,conn:null,isHost:false,roomCode:null,connected:false,mySlot:null,guests:{},guestWaiting:false,phase:'idle',totalPlayers:2,hostName:'Tu',slotToIndex:{},timerCfg:{mode:'none',secondsMove:60,secondsTotal:300}};
 let tossTimer=null;
 
 // ===== TIMER =====
 function readTimerFromUI(){
   const modeEl=document.getElementById('timer-mode');
-  const secEl=document.getElementById('timer-seconds');
-  return {mode:modeEl?modeEl.value:'none',seconds:secEl&&secEl.value?parseInt(secEl.value):60};
+  const moveEl=document.getElementById('timer-seconds-move');
+  const totalEl=document.getElementById('timer-seconds-total');
+  return {
+    mode: modeEl ? modeEl.value : 'none',
+    secondsMove: moveEl && moveEl.value ? parseInt(moveEl.value) : 60,
+    secondsTotal: totalEl && totalEl.value ? parseInt(totalEl.value) : 300
+  };
 }
 function populateTimerSeconds(mode){
-  const sel=document.getElementById('timer-seconds');
-  if(!sel)return;
-  sel.innerHTML='';
-  if(mode==='none'){sel.disabled=true;sel.style.display='none';return;}
-  sel.style.display='';sel.disabled=false;
-  const options=mode==='permove'?[30,60,90,120,180,240,300]:[180,300,450,600,900,1200,1800,2400,3600];
-  options.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=formatTimeLabel(s);sel.appendChild(o);});
+  const moveSel=document.getElementById('timer-seconds-move');
+  const totalSel=document.getElementById('timer-seconds-total');
+  if(!moveSel || !totalSel) return;
+  if(moveSel.options.length === 0){
+    [30,60,90,120,180,240,300].forEach(s=>{
+      const o=document.createElement('option');o.value=s;o.textContent=formatTimeLabel(s);moveSel.appendChild(o);
+    });
+  }
+  if(totalSel.options.length === 0){
+    [180,300,450,600,900,1200,1800,2400,3600].forEach(s=>{
+      const o=document.createElement('option');o.value=s;o.textContent=formatTimeLabel(s);totalSel.appendChild(o);
+    });
+  }
+  const showMove = (mode === 'permove' || mode === 'both');
+  const showTotal = (mode === 'total' || mode === 'both');
+  moveSel.style.display = showMove ? '' : 'none';
+  totalSel.style.display = showTotal ? '' : 'none';
+  moveSel.disabled = !showMove;
+  totalSel.disabled = !showTotal;
 }
 function formatTimeLabel(sec){
   if(sec<60)return sec+'s';
   const m=Math.floor(sec/60),r=sec%60;
-  return r===0?m+' min':m+'m '+r+'s';
+  return r===0?m+'m':m+'m'+r+'s';
 }
 function formatTime(sec){
   if(sec===null||sec===undefined)return '--:--';
@@ -568,25 +577,25 @@ function formatTime(sec){
 }
 function describeTimer(tcfg){
   if(!tcfg||tcfg.mode==='none')return 'Nessun timer';
-  const lbl=formatTimeLabel(tcfg.seconds);
-  if(tcfg.mode==='permove')return lbl+' per mossa';
-  if(tcfg.mode==='total')return lbl+' totali a testa';
+  if(tcfg.mode==='permove')return formatTimeLabel(tcfg.secondsMove||60)+' per mossa';
+  if(tcfg.mode==='total')return formatTimeLabel(tcfg.secondsTotal||300)+' totali a testa';
+  if(tcfg.mode==='both')return formatTimeLabel(tcfg.secondsMove||60)+' mossa + '+formatTimeLabel(tcfg.secondsTotal||300)+' totali';
   return 'Nessun timer';
 }
-function getRemainingTime(playerIdx){
-  if(!state||!state.timerMode||state.timerMode==='none')return null;
-  const now=Date.now();
-  const elapsed=Math.max(0,(now-(state.turnStartTime||now))/1000);
-  if(state.timerMode==='permove'){
-    if(playerIdx===state.current)return Math.max(0,state.timePerPlayer-elapsed);
-    return state.timePerPlayer;
-  }
-  if(state.timerMode==='total'){
-    const bank=(state.playerTime&&state.playerTime[playerIdx])||0;
-    if(playerIdx===state.current)return Math.max(0,bank-elapsed);
-    return bank;
-  }
-  return null;
+function getMoveTime(playerIdx){
+  if(!state||!state.timerMode)return null;
+  if(state.timerMode!=='permove'&&state.timerMode!=='both')return null;
+  if(playerIdx!==state.current)return state.timePerMove;
+  const elapsed=Math.max(0,(Date.now()-state.turnStartTime)/1000);
+  return Math.max(0,state.timePerMove-elapsed);
+}
+function getTotalTime(playerIdx){
+  if(!state||!state.timerMode)return null;
+  if(state.timerMode!=='total'&&state.timerMode!=='both')return null;
+  const bank=(state.playerTime&&state.playerTime[playerIdx])||0;
+  if(playerIdx!==state.current)return bank;
+  const elapsed=Math.max(0,(Date.now()-state.turnStartTime)/1000);
+  return Math.max(0,bank-elapsed);
 }
 function startTimer(){
   stopTimer();
@@ -601,37 +610,60 @@ function tickTimer(){
   if(!state||state.over){stopTimer();return;}
   if(state.mode==='online'&&online.phase!=='playing')return;
   if(!state.timerMode||state.timerMode==='none')return;
-  const rem=getRemainingTime(state.current);
-  if(rem!==null&&rem<=0){
-    if(state.mode==='online'){if(online.isHost)handleTimeout();}
-    else handleTimeout();
+  // Total timeout (più severo) prima
+  if(state.timerMode==='total'||state.timerMode==='both'){
+    const totalRem=getTotalTime(state.current);
+    if(totalRem!==null&&totalRem<=0){
+      if(state.mode==='online'){if(online.isHost)handleTotalTimeout();}
+      else handleTotalTimeout();
+      return;
+    }
+  }
+  // Move timeout
+  if(state.timerMode==='permove'||state.timerMode==='both'){
+    const moveRem=getMoveTime(state.current);
+    if(moveRem!==null&&moveRem<=0){
+      if(state.mode==='online'){if(online.isHost)handleMoveTimeout();}
+      else handleMoveTimeout();
+      return;
+    }
   }
   updateTimerDisplay();
 }
-function handleTimeout(){
+function handleMoveTimeout(){
   if(!state||state.over)return;
   if(online.guestWaiting)return;
   const pl=state.players[state.current];
   if(!pl)return;
-  if(state.timerMode==='permove'){
-    setStatus(`⏱ Tempo scaduto per ${pl.name}: passa il turno.`,'err');
-    state.passCount++;
-    if(state.passCount>=state.players.length*2){endGame('Partita terminata (passaggi consecutivi).');return;}
-    endTurn();
-  }else if(state.timerMode==='total'){
-    endGame(`⏱ Tempo scaduto per ${pl.name}!`,true);
-  }
+  setStatus(`⏱ Tempo mossa scaduto per ${pl.name}: passa il turno.`,'err');
+  state.passCount++;
+  if(state.passCount>=state.players.length*2){endGame('Partita terminata (passaggi consecutivi).');return;}
+  endTurn();
+}
+function handleTotalTimeout(){
+  if(!state||state.over)return;
+  if(online.guestWaiting)return;
+  const pl=state.players[state.current];
+  if(!pl)return;
+  endGame(`⏱ Tempo totale scaduto per ${pl.name}!`,true);
 }
 function updateTimerDisplay(){
-  document.querySelectorAll('[data-timer-idx]').forEach(el=>{
-    const i=parseInt(el.dataset.timerIdx);
-    const rem=getRemainingTime(i);
+  document.querySelectorAll('[data-timer-move]').forEach(el=>{
+    const i=parseInt(el.dataset.timerMove);
+    const rem=getMoveTime(i);
     el.textContent=formatTime(rem);
-    el.className='pill-timer';
+    el.className='pill-timer pill-timer-move';
     if(rem!==null){
       if(rem<=10)el.classList.add('critical');
       else if(rem<=30)el.classList.add('low');
     }
+  });
+  document.querySelectorAll('[data-timer-total]').forEach(el=>{
+    const i=parseInt(el.dataset.timerTotal);
+    const rem=getTotalTime(i);
+    el.textContent=formatTime(rem);
+    el.className='pill-timer pill-timer-total';
+    if(rem!==null&&rem<=60)el.classList.add('low');
   });
 }
 
@@ -656,6 +688,8 @@ function newGame(mode,config){
   const playerConfigs=config&&config.players?config.players:mode==='ai'?[{name:'Tu',ai:false},{name:'Computer',ai:true}]:[{name:'Giocatore 1',ai:false},{name:'Giocatore 2',ai:false}];
   const tcfg=(config&&config.timer)?config.timer:readTimerFromUI();
   const starterIdx=pickRandomStarter(playerConfigs);
+  const secMove = tcfg.secondsMove || 60;
+  const secTotal = tcfg.secondsTotal || 300;
   state={
     board:Array.from({length:15},()=>Array(15).fill(null)),
     bag:newBag(),
@@ -663,8 +697,9 @@ function newGame(mode,config){
     current:starterIdx,pending:[],selected:null,mode,
     over:false,passCount:0,firstMove:true,
     timerMode:tcfg.mode||'none',
-    timePerPlayer:tcfg.seconds||60,
-    playerTime:playerConfigs.map(()=>tcfg.seconds||60),
+    timePerMove:secMove,
+    timePerPlayer:secTotal,
+    playerTime:playerConfigs.map(()=>secTotal),
     turnStartTime:Date.now(),
     timerInterval:null,
     hintUsed:false,
@@ -947,14 +982,27 @@ function renderScoreBar(){
     const pill=document.createElement('div');
     pill.className='score-pill'+(isCur?' cur':'');
     let timerHtml='';
-    if(state.timerMode&&state.timerMode!=='none'){
-      const rem=getRemainingTime(i);
-      let cls='pill-timer';
-      if(rem!==null){
-        if(rem<=10)cls+=' critical';
-        else if(rem<=30)cls+=' low';
+    if(state.timerMode && state.timerMode !== 'none'){
+      const mode = state.timerMode;
+      // Move timer (solo giocatore corrente in permove/both, o statico in permove per gli altri)
+      if((mode === 'permove' || mode === 'both') && isCur){
+        const moveRem = getMoveTime(i);
+        let cls = 'pill-timer pill-timer-move';
+        if(moveRem !== null){
+          if(moveRem <= 10) cls += ' critical';
+          else if(moveRem <= 30) cls += ' low';
+        }
+        timerHtml += `<span class="${cls}" data-timer-move="${i}">${formatTime(moveRem)}</span>`;
+      } else if(mode === 'permove' && !isCur){
+        timerHtml += `<span class="pill-timer pill-timer-move" style="opacity:.4">${formatTime(state.timePerMove)}</span>`;
       }
-      timerHtml=`<span class="${cls}" data-timer-idx="${i}">${formatTime(rem)}</span>`;
+      // Total timer (tutti i giocatori in total/both)
+      if(mode === 'total' || mode === 'both'){
+        const totalRem = getTotalTime(i);
+        let cls = 'pill-timer pill-timer-total';
+        if(totalRem !== null && totalRem <= 60) cls += ' low';
+        timerHtml += `<span class="${cls}" data-timer-total="${i}">${formatTime(totalRem)}</span>`;
+      }
     }
     pill.innerHTML=`<span class="pill-name">${escapeHtml(p.name)}${p.ai?' 🤖':''}</span>${timerHtml}<span class="pill-spacer"></span><span class="pill-score">${p.score}</span>`;
     el.appendChild(pill);
@@ -1175,10 +1223,11 @@ document.getElementById('btn-hint').onclick=()=>{
 function endTurn(){
   if(!state||state.over)return;
   const pl=state.players[state.current];
-  if(state.timerMode==='total'){
+  // Il totale si consuma in modalità 'total' E 'both'
+  if(state.timerMode==='total'||state.timerMode==='both'){
     const elapsed=(Date.now()-state.turnStartTime)/1000;
     state.playerTime[state.current]=Math.max(0,(state.playerTime[state.current]||0)-elapsed);
-    if(state.playerTime[state.current]<=0){endGame(`⏱ Tempo scaduto per ${pl.name}!`,true);return;}
+    if(state.playerTime[state.current]<=0){endGame(`⏱ Tempo totale scaduto per ${pl.name}!`,true);return;}
   }
   if(pl.rack.length===0&&state.bag.length===0){endGame(`${pl.name} ha esaurito le lettere!`);return;}
   state.pending=[];
@@ -1231,7 +1280,7 @@ function aiTurn(){
       state.passCount++;
       setStatus('Computer passa.');
       if(state.passCount>=state.players.length*2){endGame('Partita terminata.');return;}
-      if(state.timerMode==='total'){
+      if(state.timerMode==='total'||state.timerMode==='both'){
         const elapsed=(Date.now()-state.turnStartTime)/1000;
         state.playerTime[state.current]=Math.max(0,(state.playerTime[state.current]||0)-elapsed);
       }
@@ -1322,8 +1371,8 @@ function confirmHostSetup(){
   createRoom(name,total,timer);
 }
 function createRoom(hostName,totalPlayers,timer){
-  online={peer:null,conn:null,isHost:true,roomCode:null,connected:false,mySlot:0,guests:{},guestWaiting:false,phase:'lobby',totalPlayers:totalPlayers,hostName:hostName,slotToIndex:{},timerCfg:timer||{mode:'none',seconds:60}};
-  state={board:Array.from({length:15},()=>Array(15).fill(null)),bag:[],players:[],current:0,pending:[],selected:null,mode:'online',over:false,passCount:0,firstMove:true,timerMode:'none',timePerPlayer:60,playerTime:[],turnStartTime:Date.now(),timerInterval:null,hintUsed:false,tossDone:false};
+  online={peer:null,conn:null,isHost:true,roomCode:null,connected:false,mySlot:0,guests:{},guestWaiting:false,phase:'lobby',totalPlayers:totalPlayers,hostName:hostName,slotToIndex:{},timerCfg:timer||{mode:'none',secondsMove:60,secondsTotal:300}};
+  state={board:Array.from({length:15},()=>Array(15).fill(null)),bag:[],players:[],current:0,pending:[],selected:null,mode:'online',over:false,passCount:0,firstMove:true,timerMode:'none',timePerMove:60,timePerPlayer:300,playerTime:[],turnStartTime:Date.now(),timerInterval:null,hintUsed:false,tossDone:false};
   document.querySelectorAll('#mode-bar button').forEach(b=>{if(b.dataset.m)b.classList.toggle('active',b.dataset.m==='online');});
   render();
   tryCreatePeer(hostName,totalPlayers,0);
@@ -1401,7 +1450,7 @@ function startOnlineGame(){
   if(posInOrder>=0&&pills[posInOrder])pills[posInOrder].classList.add('dice-roll');
   setTimeout(()=>{
     if(!state||state.over)return;
-    const timerNote=state.timerMode!=='none'?` · ${describeTimer({mode:state.timerMode,seconds:state.timePerPlayer})}`:'';
+    const timerNote=state.timerMode!=='none'?` · ${describeTimer({mode:state.timerMode,secondsMove:state.timePerMove,secondsTotal:state.timePerPlayer})}`:'';
     setStatus(`Tocca a ${state.players[state.current].name}.${timerNote}`);
   },2200);
   render();
@@ -1480,10 +1529,14 @@ function handleHostData(conn,data){
 function syncToAllGuests(){
   if(!online.isHost||online.phase!=='playing'||!state)return;
   const board=state.board.map(row=>row.map(cell=>cell?{letter:cell.letter,pts:cell.pts}:null));
-  let remainingNow=null;
-  const cur=state.current;
-  if(state.timerMode==='permove')remainingNow=Math.max(0,state.timePerPlayer-(Date.now()-state.turnStartTime)/1000);
-  else if(state.timerMode==='total')remainingNow=Math.max(0,(state.playerTime[cur]||0)-(Date.now()-state.turnStartTime)/1000);
+  let remainingMoveNow=null;
+  let remainingTotalNow=null;
+  if(state.timerMode==='permove'||state.timerMode==='both'){
+    remainingMoveNow=Math.max(0,state.timePerMove-(Date.now()-state.turnStartTime)/1000);
+  }
+  if(state.timerMode==='total'||state.timerMode==='both'){
+    remainingTotalNow=Math.max(0,(state.playerTime[state.current]||0)-(Date.now()-state.turnStartTime)/1000);
+  }
   for(const slot in online.guests){
     const g=online.guests[slot];
     if(!g.connected||!g.conn)continue;
@@ -1497,8 +1550,12 @@ function syncToAllGuests(){
       current:state.current,
       myIndex:newIndex,myRack:myRack,
       bagCount:state.bag.length,firstMove:state.firstMove,over:state.over,
-      timerMode:state.timerMode,timePerPlayer:state.timePerPlayer,
-      playerTime:state.playerTime,remainingNow:remainingNow,
+      timerMode:state.timerMode,
+      timePerMove:state.timePerMove,
+      timePerPlayer:state.timePerPlayer,
+      playerTime:state.playerTime,
+      remainingMoveNow:remainingMoveNow,
+      remainingTotalNow:remainingTotalNow,
       hintUsed:state.hintUsed
     });
   }
@@ -1507,10 +1564,10 @@ function syncToAllGuests(){
 // ===== GUEST =====
 function joinGame(code,playerIndex,name){
   stopTimer();
-  online={peer:null,conn:null,isHost:false,roomCode:code,connected:false,mySlot:playerIndex,guests:{},guestWaiting:false,phase:'lobby',totalPlayers:4,hostName:'',slotToIndex:{},myName:name,timerCfg:{mode:'none',seconds:60}};
+  online={peer:null,conn:null,isHost:false,roomCode:code,connected:false,mySlot:playerIndex,guests:{},guestWaiting:false,phase:'lobby',totalPlayers:4,hostName:'',slotToIndex:{},myName:name,timerCfg:{mode:'none',secondsMove:60,secondsTotal:300}};
   const players=[];
   for(let i=0;i<=playerIndex;i++)players.push({name:i===playerIndex?name:('Giocatore '+(i+1)),rack:[],score:0,ai:false});
-  state={board:Array.from({length:15},()=>Array(15).fill(null)),bag:[],players:players,current:0,pending:[],selected:null,mode:'online',over:false,passCount:0,firstMove:true,timerMode:'none',timePerPlayer:60,playerTime:[],turnStartTime:Date.now(),timerInterval:null,hintUsed:false,tossDone:true};
+  state={board:Array.from({length:15},()=>Array(15).fill(null)),bag:[],players:players,current:0,pending:[],selected:null,mode:'online',over:false,passCount:0,firstMove:true,timerMode:'none',timePerMove:60,timePerPlayer:300,playerTime:[],turnStartTime:Date.now(),timerInterval:null,hintUsed:false,tossDone:true};
   render();
   setStatus('Connessione alla partita...');
   document.getElementById('modal').classList.remove('hidden');
@@ -1552,14 +1609,25 @@ function handleGuestData(data){
     state.over=data.over;
     state.pending=[];state.selected=null;
     state.timerMode=data.timerMode||'none';
-    state.timePerPlayer=data.timePerPlayer||60;
+    state.timePerMove=data.timePerMove||60;
+    state.timePerPlayer=data.timePerPlayer||300;
     state.playerTime=data.playerTime||[];
     state.hintUsed=!!data.hintUsed;
     state.tossDone=true;
+    // Ricostruisci turnStartTime dai valori remaining
+    if(state.timerMode==='permove'||state.timerMode==='both'){
+      const moveRem=data.remainingMoveNow||0;
+      const elapsed=(state.timePerMove||60)-moveRem;
+      state.turnStartTime=Date.now()-elapsed*1000;
+    }else if(state.timerMode==='total'){
+      const bank=state.playerTime[data.current]||0;
+      const totalRem=data.remainingTotalNow||0;
+      const elapsed=bank-totalRem;
+      state.turnStartTime=Date.now()-elapsed*1000;
+    }else{
+      state.turnStartTime=Date.now();
+    }
     if(state.timerMode!=='none'&&!state.over){
-      const bank=state.timerMode==='permove'?state.timePerPlayer:(state.playerTime[data.current]||0);
-      const elapsedSoFar=Math.max(0,bank-(data.remainingNow||0));
-      state.turnStartTime=Date.now()-elapsedSoFar*1000;
       startTimer();
     }else stopTimer();
     closeModal();render();
