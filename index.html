@@ -155,14 +155,6 @@ header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--acc
 .timer-info{padding:7px 10px;background:var(--bg);border-radius:5px;font-size:.76rem;color:var(--dim);text-align:center;margin:6px 0}
 .hidden{display:none!important}
 
-/* ===== FULLSCREEN: rimuove padding sicuri per sfruttare tutto lo schermo ===== */
-html:fullscreen body,
-html:-webkit-full-screen body,
-html:-moz-full-screen body,
-html:-ms-fullscreen body{
-  /* In fullscreen vogliamo occupare tutto. Ma se device ha notch, manteniamo il padding. */
-}
-
 /* ===== PORTRAIT MOBILE / TABLET ===== */
 @media (orientation:portrait) and (max-width:1199px){
   #game-area{flex-direction:column}
@@ -170,7 +162,28 @@ html:-ms-fullscreen body{
   #board{border-radius:0;box-shadow:none;padding:0;background:var(--bbg)}
   .cell{border-radius:1px}
   .cell .tile{border-radius:1px}
-  #sidebar{flex:1 1 auto;min-height:0;overflow-y:auto;border-left:none;border-top:1px solid var(--pl);padding:5px}
+  #sidebar{
+    flex:1 1 auto;min-height:0;overflow-y:auto;
+    border-left:none;border-top:1px solid var(--pl);
+    padding:4px 4px 0 4px;gap:4px;
+  }
+  /* FIX: Controls si espandono per riempire tutto lo spazio verticale disponibile */
+  #controls{
+    flex:1 1 auto;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    grid-template-rows:repeat(3,minmax(30px,1fr));
+    gap:4px;
+    min-height:0;
+  }
+  #controls button{
+    height:100%;
+    display:flex;align-items:center;justify-content:center;
+  }
+  #dict-status{
+    margin-bottom:0;
+    border-radius:8px 8px 0 0;
+  }
 }
 
 /* ===== MOBILE COMPATTO ===== */
@@ -187,18 +200,18 @@ html:-ms-fullscreen body{
   .score-pill .pill-timer{font-size:.58rem}
   .score-pill .pill-timer-move{font-size:.62rem}
   .score-pill .pill-timer-total{font-size:.56rem}
-  #sidebar{gap:3px;padding:3px}
+  #sidebar{gap:3px;padding:3px 3px 0 3px}
   #rack-wrap{padding:5px 3px}
   #rack-label{font-size:.58rem;margin-bottom:3px;padding:0 2px}
   #rack{gap:2px}
   #score-preview{padding:5px 7px;font-size:.7rem}
   #score-preview .preview-word{font-size:.76rem}
   #controls{padding:4px;gap:3px}
-  #controls button{padding:6px 3px;font-size:.7rem;min-height:30px}
-  #btn-hint{font-size:.76rem;padding:7px 3px}
+  #controls button{padding:4px 3px;font-size:.7rem;min-height:28px}
+  #btn-hint{font-size:.76rem;padding:4px 3px}
   #status{padding:4px 8px;font-size:.68rem;min-height:22px}
   #status.toss{font-size:.74rem}
-  #dict-status{padding:4px 7px;font-size:.62rem}
+  #dict-status{padding:4px 7px;font-size:.62rem;margin-bottom:0;border-radius:8px 8px 0 0}
   #dict-status button{padding:4px 8px;font-size:.62rem}
 }
 
@@ -328,7 +341,6 @@ document.getElementById('btn-fs').onclick=(e)=>{
   document.addEventListener(ev,()=>{
     fullscreenPending=false;
     updateFullscreenButton();
-    // Ridimensionamento board con delay (la transizione fullscreen impiega ~200-300ms)
     lastBoardSize=0;
     scheduleFit();
     setTimeout(()=>{lastBoardSize=0;scheduleFit();},100);
@@ -383,7 +395,6 @@ function fitBoard(){
 function scheduleFit(){requestAnimationFrame(fitBoard);}
 window.addEventListener('resize',()=>{lastBoardSize=0;scheduleFit();});
 window.addEventListener('orientationchange',()=>{setTimeout(()=>{lastBoardSize=0;scheduleFit();},200);});
-// Listener visualViewport: scatta quando il viewport cambia davvero (dopo fullscreen, scroll barre, ecc.)
 if(window.visualViewport){
   window.visualViewport.addEventListener('resize',()=>{lastBoardSize=0;scheduleFit();});
 }
