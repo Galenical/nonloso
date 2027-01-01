@@ -78,7 +78,7 @@ header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--acc
 .rtile.sel{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 4px 10px rgba(233,69,96,.5);z-index:2}
 .rtile.pending{opacity:.35;cursor:default}
 .rtile.dis{opacity:.35;cursor:default}
-#score-preview{flex:0 0 auto;background:#152a15;border-radius:8px;padding:7px 10px;font-size:.78rem;border-left:4px solid var(--ok);transition:all .15s}
+#score-preview{flex:0 0 auto;background:#152a15;border-radius:8px;padding:7px 10px;font-size:.78rem;border-left:4px solid var(--ok);transition:all .15s;box-sizing:border-box;height:78px;overflow-y:auto}
 #score-preview.hidden{display:none!important}
 #score-preview.warn{border-left-color:#ffa726;background:#2a2315}
 #score-preview.invalid{border-left-color:var(--no);background:#2a1515}
@@ -159,7 +159,7 @@ header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--acc
   #bag-counter{font-size:.58rem}#rack-head{margin-bottom:3px}
   #rack-label{font-size:.58rem;margin-bottom:3px;padding:0 2px}
   #rack{gap:2px}
-  #score-preview{padding:5px 7px;font-size:.7rem}
+  #score-preview{padding:5px 7px;font-size:.7rem;height:66px}
   #score-preview .preview-word{font-size:.76rem}
   #controls{padding:4px;gap:3px}
   #controls button{padding:4px 3px;font-size:.76rem;min-height:28px}
@@ -707,7 +707,7 @@ function newGame(mode,config){
   };
   state.players.forEach(p=>{p.rack=drawTiles(7);});
   online.guestWaiting=false;
-  lastSoundMove='';
+  lastSoundMove='';lmKey='';
   render();
   const starter=state.players[starterIdx];
   const timerNote=state.timerMode!=='none'?` · ${describeTimer(tcfg)}`:'';
@@ -1071,6 +1071,7 @@ function renderScoreBar(){
     el.appendChild(pill);
   });
 }
+let lmKey='',lmUntil=0,lmHideTimer=null;
 function updateScorePreview(analysis){
   const el=document.getElementById('score-preview');
   if(!el)return;
@@ -1095,7 +1096,13 @@ function updateScorePreview(analysis){
     return;
   }
   const lm=getActiveLastMove();
-  if(lm){
+  const key=lm?lm.playerIndex+JSON.stringify(lm.placements):'';
+  if(lm&&key!==lmKey){
+    lmKey=key;lmUntil=Date.now()+7000;
+    clearTimeout(lmHideTimer);
+    lmHideTimer=setTimeout(()=>{if(state&&state.pending.length===0)updateScorePreview(null);},7050);
+  }
+  if(lm&&Date.now()<lmUntil){
     el.classList.remove('hidden');
     el.className='last-move-preview';
     const wordsHtml=lm.words.map(w=>`<span class="lm-word">${escapeHtml(w.toUpperCase())}</span>`).join(' ');
