@@ -64,7 +64,6 @@ header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--acc
 .cell .tile.pending.hint{background:#c8e0f0;border-color:#5a9ac0}
 .cell:not(.has):hover{background:var(--bl)}
 .cell.has{cursor:default}
-/* Evidenziazione persistente fino a quando il giocatore successivo non inizia a piazzare */
 .cell.last-move{box-shadow:inset 0 0 0 3px var(--ok);animation:lastMoveGlow 5s ease-out}
 .cell.last-move .tile{background:linear-gradient(135deg,#c8e6c9,#a5d6a7);border-color:#66bb6a;box-shadow:0 0 10px rgba(76,175,80,.7)}
 @keyframes lastMoveGlow{0%{box-shadow:inset 0 0 0 3px var(--ok),0 0 30px rgba(76,175,80,1)}40%{box-shadow:inset 0 0 0 3px var(--ok),0 0 18px rgba(76,175,80,.8)}100%{box-shadow:inset 0 0 0 3px var(--ok),0 0 0 rgba(76,175,80,.2)}}
@@ -355,35 +354,22 @@ function observeBoardWrap(){
   }
 }
 
+// ===== SIGLE AUTOMOBILISTICHE ITALIANE E INTERNAZIONALI =====
+// Sigle italiane (incluse storiche)
+const SIGLE_ITALIANE = `AG AL AN AO AP AQ AR AT AV BA BG BI BL BN BO BR BS BT BZ CA CB CE CH CL CN CO CR CS CT CZ EN FC FE FG FI FM FR GE GO GR IM IS KR LC LE LI LO LT LU MB MC ME MI MN MO MS MT NA NO NU OR PA PC PD PE PG PI PN PO PR PT PU PV PZ RA RC RE RG RI RN RO SA SI SO SP SR SS SU SV TA TE TN TO TP TR TS TV UD VA VB VC VE VI VR VT VV CI OG OT VS`;
+// Sigle internazionali (principali)
+const SIGLE_INTERNAZIONALI = `A AFG AG AL AM AND ANG AUS AZ B BD BDS BF BG BH BHT BIH BOL BR BRN BRU BS BW BY C CAM CDN CGO CH CHN CI CL CO COM CR CV CY CZ D DJI DK DOM DZ E EA EAK EAT EAU EC ER ES EST ET ETH F FIN FJI FL FO G GB GBA GCA GE GH GI GIB GN GR GUY H HK HN HR I IL IND IR IRL IRQ IS J JA K KS KSA KWT KZ L LAO LAR LB LIE LK LS LT LU LV M MA MAL MC MD MEX MGL MH MK ML MN MOC MS MT MW N NA NAM NAU NC NEP NIC NL NZ OM P PA PE PK PL PY Q RA RB RC RCH RG RH RI RIM RL RM RN RO ROK ROU RP RUS RWA S SA SGP SK SLO SME SN SO SOL SRB SUD SY SYR T TG TJ TM TN TR TT UA UAE USA UZ V VN WAG WAL WAN YEM YV Z ZA ZW`;
+
 // ===== SIGLE E PAROLE SPECIALI (ESTESO) =====
-// Basato su elenco Michele227 / giochidatavola.net + sigle comuni
 const SIGLE_VALIDE = `
-a.c. a.C. ad AG ah Ai AL al AM am AN AO AP AQ AR AT at AV
-BA ba be BG BI bi BL BN BO bo BR BS bu BZ
-CA ca' CB CC CD cd CE ce CH ci CL cm CN CO co' CR CS CT cu cv cx CZ
-d.C. da de dg di dj dl dm do du
-ea ed èe eh EI éi el EN en éo EQ Es es. ET et ex
-fa FC FE fé FG FI fi FL FM fo FR FS Fu
-GB GE ge gi GO go GR GU
-ha HD he hi hm ho HP
-Id ih il IM in io IS
-ko
-la LC le LE li LI lo LO lp LT
-ma MB MC ME me MI mi mm MM MN MO mo' mq MS MT mu
-NA NB ne ni no NO NU nu
-oc od oè oh òi ok on or OR
-PA pa' PC PD PE pe PG PH pH PI pi PL PN PO po' PR ps PT pu PU PV PZ
-QB qu QC QG QI
-re Rh ro
-sa SB SC se SE SI si SM SN SO so SP SR SS st su
-ta' te ti to' tu tv
-uà uè uf uh un up ut
-va VE ve vi vj vo vu
-wc
-xi
-za zi
-aci aia aid aip air ali anf anm api asa asi asl atm avi caf cai cap cia cie cip cna cnl cnn cnr coi con cop cpa cpi cri csm css cto cts cud cup cus ddt ddl dia din dip doc dop dpi dpr dtc dur dvr ecg eco eeg eia eni epa esa eta etf eva fao fbi fca fci fid fig fil fin fip fmi foc for fra fse ftp gai gdi gil gip gis git gmt gnp gps gra gup hbo hgv hiv hmo htc hub ice ict icu ide iea iec igp igt ilo imf imo ina inf ing ioc iot ipa ipo iri iso isp iss ist ita itf its itu iva ivr jet jpg jvm kgb klm kpi lan led lip lis log lol lpg lsd lse lsi ltc ltd lte ltv lux mim mms mtc mtv mud mur nba nca noc npl nsa ntd ntp nts ntv nur oea omc oms omt opa opp ops osd osi oss otc otp ott pac pad pal pan pap par pas pat pav pbr pbs pca pcb pci pcm pcr pda pdf pec pep per pes pet pga pgp phd php pib pic pid pie pil pin pio pip pir pis pit plc pli pll pmi pmp png pnl pnr poi pol pop por pos pov pow ppi ppm ppp pps ppt ppv pri pro psd psi psp pst psu pta ptc pte pto ptp pts pub pug pvc pvd pvp pvr pwa pwm qcd qed qfp qos qty ram rca rcs rds rgb ria rib ric rid rif rig ril rim rin rio rip ris rit riv rmi rms rna rnb rng rpc rpg rpm rsa rsi rsm rss rsu rsv rtc rtf rtl rtp rts rup rus sai sam san sap sar sas sat sca scc sce sci sco scr sda sdd sds sea sec sed seg sei sel sem sen sep ser ses set sex sga sgc sgd sgr sgt sia sib sic sid sie sif sig sil sim sin sio sip sir sis sit siu siv six sku sla slo slp slr sls slv sma smb smc smd sme smf smg smi sml smm smr sms smt smu snc snd snf sng snp snr sns soa soc sod sof soi sol som son sop sor sos sot spa spb spc spd spe spf spg sph spi spl spm spn spo spp spr sps spt spu spv sql src sri srl srm srs srt ssa ssc ssd sse ssf ssh ssi ssl ssm ssn sso ssp ssr sss sst sta stb stc std ste stf stg sti stl stm stn sto stp str sts stt stu stv sua sub suc sud sue suf sug sui sul sum sun sup sur sus sut suv sva svc sve svg svi svm svn svo svp svr svs svt swa swb swc swd swe swf swg swi swl swm swn swo swp swr sws swt swu swv swx
-figc uefa fifa coni fiat enel agip inps inail isee iban imei cgil cisl uil irpef ires irap dpcm miur mef mise mim ansa sky medi fast ilva snia ital telecom vodaf kpn
+TV PC CD OK IP HP KW CC KM CM HG MG KG UE US UK UN AC AD AM PM FM PP SS DD FF GG LL MM RR TT VV DC EX RE IT
+II IV VI IX XI XV XX XL LX XC 3D 4K 5G 6G HD SD
+AD AH AI AL AM AT BA BE BI BO BU CA CD CE CI CO CU CX DA DE DI DJ DO DU EA ED EE EH EI EL EN EO ES ET EX FA FE FI FM FO FU GE GI GO HA HE HI HM HO IA ID IH IL IN IO IT KE KI KO LA LE LI LO LP MA ME MI MM MO MU NE NI NO NU OC OD OE OH OI OK ON OR PA PC PE PH PI PM PO PS PU QR QU RE RH RO SA SE SI SO SS ST SU TA TE TI TO TU TV UA UE UF UH UN UP UT VA VE VI VJ VO VU WC XI ZA ZI
+ABC ABS ACE ADE ADI AES AFA AFE AGA AGE AGI AGO AHI AHM AHO AIA AIE AIO ALA ALE ALI ALO ALT AMA AMI AMO ANA ANE ANI ANO AOH APE API APO APP ARA ARE ARF ARI ARM ARO ASA ASL ATA ATI ATO ATP AUF AVA AVE AVI AVO BAD BAH BAI BAO BAR BAU BEA BEE BEH BEI BEL BEN BEO BER BEV BEY BIG BIO BIP BIS BIT BLE BLU BOA BOB BOE BOH BON BOP BOT BOX BOY BRA BRO BRR BUA BUE BUG BUH BUI BUM BUO BUS BUU CAB CAD CAI CAM CAN CAP CAR CCT CEL CEN CEO CHE CHI CIF CIN CIO CIP CIS COC COI COL COM CON COR CQR CRA CRI CRU CSI CUI CUN DAE DAI DAL DAN DAR DEA DEB DEE DEH DEI DEL DEM DEO DIA DIE DII DIN DIO DIP DIR DNA DOC DOG DOH DOI DOM DON DOP DOT DRY DUA DUB DUE DUI DUO DVD EBE ECO ECU EGO EHI EHM EIA ELA EME EMI EMO EMU ENE EOA EOE EOI EOO EPA EPE EPO ERA ERE ERG ERI ERO ESP EST ETA ETF EVA EVE EVI EVO FAE FAI FAN FAO FAQ FAR FAS FAX FEA FEI FEN FEO FER FEZ FIA FIE FII FIL FIN FIO FIX FOB FON FOR FOT FRA FUE FUI GAG GAI GAL GAP GAS GAY GAZ GEL GEV GIA GIF GIN GIO GIP GIU GLI GNE GNU GOA GOI GOL GOY GPS GRO GRU GUA GUP HAC HAG HAI HAN HEI HEM HIP HIT HIV HMM HOI HOP HUB HUC HUI HUM IBI ICI ICS IDI IDO IFA IFE ILA ILE ILI ILO IMA IME IMI IMO INA INE INI INO IOD IPA IRA IRE IRI IRO ISO ITA ITE ITI ITO IUD IUS IVA IVE IVI IVO JAB JAY JET JOB JUS KAT KEV KIP KIT KIU KYU LAE LAI LAO LEA LED LEE LEI LEK LEL LEM LEO LEU LEV LIE LIM LOB LOG LOR LOW LSD LUE LUI LUX MAE MAH MAI MAL MAN MAO MAR MAS MAT MAX MBE MEA MEE MEI MEL MEN MEO MEV MHO MIA MIE MIO MIX MMH MMS MOA MOB MOD MOL MOU MPS NAA NAS NED NEH NEI NEL NEO NET NIP NIT NIX NOA NOE NOI NOL NON NOO NUI NUT OBI OCA ODA ODE ODI ODO OFF OGM OHE OHI OHM OIL OLA OLE OLI OMO ONG ONI OPA OPS OPV ORA ORE ORI ORO OSA OSE OSI OSO OUT OVA OVE OVI OVO OZI PAF PAM PAR PAT PEI PEL PER PET PHI PIA PIE PIF PII PIL PIM PIN PIO PIU PNL POA POD POE POH POI POP POR POS PRE PRM PRO PRR PSI PSS PST PUB PUF PUH PUI PUM PUO PUR PUS PUT PVC QAT QUA QUE QUI RAB RAD RAI RAK RAM RAP RAS RAV REA REE REG REI REM REO RHO RIA RIE RII RIO RIS RNA ROE ROI ROM ROS RUA RUE RUI RUM RUO SAI SAN SAO SAX SCI SDA SDO SED SEE SEI SEL SEN SER SET SEX SFA SFO SIA SIC SIE SII SIM SIN SIO SIR SKA SKI SLA SMS SOB SOL SON SOR SOS SPA SPI SSH SSS SST STA STE STI STO SUA SUB SUD SUE SUI SUK SUL SUO SUQ SUR SUV TAC TAF TAG TAI TAL TAN TAO TAP TAR TAU TAV TBC TEA TEE TEF TEK TEL TEN TEP TER TEV TFR THE TIC TIE TIR TOC TOE TOH TOI TON TOP TOR TOT TRA TRE TSH TUA TUE TUI TUO TUS UAU UBI UCA UDI UFF UFO UHI UHM UMI UMO UNA UNE UNI UNO URI URL URO USA USB USE USI USO UVA UVE VAH VAI VAL VAN VAR VAS VEG VEH VEI VEL VEN VER VES VIA VIE VIP VIS VIZ VOI VOV VUI VUO WAD WAR WEB WIT WOK WON WOW YAK YEN YIN ZAC ZAF ZAR ZEN ZIA ZIC ZIE ZIF ZII ZIO ZIP ZOO ZUM ZZZ
+${SIGLE_ITALIANE}
+${SIGLE_INTERNAZIONALI}
+ACI ACIREALE AGIP ANSA ASL ATM BNL BOT BTP CAF CAP CDS CEO CIG CISL CNR CONI COP CPI CPU CRI CSM CTO CUD CUP CUS DDT DDL DIA DIN DIP DOC DOP DPI DPR DTC DUR DVD ECG ECO EEG ENI EPA ESA ETF FAO FBI FCA FCI FID FIFA FIG FIL FIN FIP FMI FOC FOR FRA FSE FTP GAI GDI GIL GIP GIS GIT GMT GNP GPS GRA GUP HBO HGV HIV HMO HTC HUB ICE ICT ICU IDE IEA IEC IGP IGT ILO IMF IMO INA INF ING INPS INAIL IOC IOT IPA IPO IRI ISO ISP ISS IST ITA ITF ITS ITU IVA IVR JET JPG JVM KGB KLM KPI LAN LED LIP LIS LOG LOL LPG LSD LSE LSI LTC LTD LTE LTV LUX MIM MMS MTC MTV MUD MUR NBA NCA NOC NPL NSA NTD NTP NTS NTV NUR OEA OMC OMS OMT OPA OPP OPS OSD OSI OSS OTC OTP OTT PAC PAD PAL PAN PAP PAR PAS PAT PAV PBR PBS PCA PCB PCI PCM PCR PDA PDF PEC PEP PER PES PET PGA PGP PHD PHP PIB PIC PID PIE PIL PIN PIO PIP PIR PIS PIT PLC PLI PLL PMI PMP PNG PNL PNR POI POL POP POR POS POV POW PPI PPM PPP PPS PPT PPV PRI PRO PSD PSI PSP PST PSU PTA PTC PTE PTO PTP PTS PUB PUG PVC PVD PVP PVR PWA PWM QCD QED QFP QOS QTY RAM RCA RCS RDS RGB RIA RIB RIC RID RIF RIG RIL RIM RIN RIO RIP RIS RIT RIV RMI RMS RNA RNB RNG RPC RPG RPM RSA RSI RSM RSS RSU RSV RTC RTF RTL RTP RTS RUP RUS SAI SAM SAN SAP SAR SAS SAT SCA SCC SCE SCI SCO SCR SDA SDD SDS SEA SEC SED SEG SEI SEL SEM SEN SEP SER SES SET SEX SGA SGC SGD SGR SGT SIA SIB SIC SID SIE SIF SIG SIL SIM SIN SIO SIP SIR SIS SIT SIU SIV SIX SKU SLA SLO SLP SLR SLS SLV SMA SMB SMC SMD SME SMF SMG SMI SML SMM SMR SMS SMT SMU SNC SND SNF SNG SNP SNR SNS SOA SOC SOD SOF SOI SOL SOM SON SOP SOR SOS SOT SPA SPB SPC SPD SPE SPF SPG SPH SPI SPL SPM SPN SPO SPP SPR SPS SPT SPU SPV SQL SRC SRI SRL SRM SRS SRT SSA SSC SSD SSE SSF SSH SSI SSL SSM SSN SSO SSP SSR SSS SST STA STB STC STD STE STF STG STI STL STM STN STO STP STR STS STT STU STV SUA SUB SUC SUD SUE SUF SUG SUI SUL SUM SUN SUP SUR SUS SUT SUV SVA SVC SVE SVG SVI SVM SVN SVO SVP SVR SVS SVT SWA SWB SWC SWD SWE SWF SWG SWI SWL SWM SWN SWO SWP SWR SWS SWT SWU SWV SWX
+FIGC UEFA FIFA CONI FIAT ENEL AGIP INPS INAIL ISEE IBAN IMEI CGIL CISL UIL IRPEF IRES IRAP DPCM MIUR MEF MISE MIM ANSA SKY MEDI FAST ILVA SNIA ITAL TELECOM VODAF KPN
 `.trim();
 
 function buildDict(wordList){
@@ -901,8 +887,6 @@ function validateMove(placements){
   return {score:res.score,words:res.words};
 }
 function scheduleLastMoveExpiry(){
-  // Ora l'evidenziazione dura finché il giocatore successivo non inizia a piazzare.
-  // Non usiamo più un timer fisso di 5s. Rimuoviamo la logica di scadenza.
   if(!state)return;
   if(state.lastMoveTimer){clearTimeout(state.lastMoveTimer);state.lastMoveTimer=null;}
 }
@@ -950,7 +934,6 @@ function isOpponentLastMove(){
 function getActiveLastMove(){
   if(!state||!state.lastMove)return null;
   if(!isOpponentLastMove())return null;
-  // Mostra finché il giocatore corrente non ha piazzato lettere
   if(state.pending.length>0)return null;
   return state.lastMove;
 }
@@ -963,12 +946,10 @@ function render(){
   const analysis=state&&state.pending.length>0?analyzeMove(state.pending):null;
   updateScorePreview(analysis);
   updateButtons();
-  // Suono quando l'avversario ha appena giocato
   if(state&&state.lastMove&&isOpponentLastMove()&&state.pending.length===0&&!lastMoveSoundPlayed){
     playOpponentSound();
     lastMoveSoundPlayed=true;
   }
-  // Reset del flag quando tocca a noi
   if(state&&state.current===getViewerIndex()){
     lastMoveSoundPlayed=false;
   }
@@ -1475,13 +1456,11 @@ function startHeartbeat(){
   online.heartbeatInterval=setInterval(()=>{
     if(!online.conn||!online.connected)return;
     if(online.isHost){
-      // Host: invia ping a tutti i guest
       for(const slot in online.guests){
         const g=online.guests[slot];
         if(g.connected&&g.conn)try{g.conn.send({type:'ping'});}catch(e){}
       }
     }else{
-      // Guest: invia ping all'host
       try{online.conn.send({type:'ping'});}catch(e){}
     }
   },10000);
@@ -1689,9 +1668,7 @@ function tryReconnectAsGuest(){
   const playerIndex=online.mySlot;
   const name=online.myName;
   if(!code||playerIndex===null)return;
-  setTimeout(()=>{
-    joinGame(code,playerIndex,name);
-  },2000);
+  setTimeout(()=>{joinGame(code,playerIndex,name);},2000);
 }
 function handleGuestData(data){
   if(data.type==='ping'){try{online.conn.send({type:'pong'});}catch(e){}return;}
