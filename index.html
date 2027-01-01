@@ -68,10 +68,11 @@ header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--acc
 .cell.last-move .tile{background:linear-gradient(135deg,#c8e6c9,#a5d6a7);border-color:#66bb6a;box-shadow:0 0 10px rgba(76,175,80,.7)}
 @keyframes lastMoveGlow{0%{box-shadow:inset 0 0 0 3px var(--ok),0 0 30px rgba(76,175,80,1)}40%{box-shadow:inset 0 0 0 3px var(--ok),0 0 18px rgba(76,175,80,.8)}100%{box-shadow:inset 0 0 0 3px var(--ok),0 0 0 rgba(76,175,80,.2)}}
 #sidebar{flex:0 0 clamp(240px,30vw,340px);min-height:0;display:flex;flex-direction:column;gap:5px;overflow-y:auto;overflow-x:hidden;padding:6px;background:var(--bg);border-left:1px solid var(--pl)}
-#rack-wrap{flex:0 0 auto;background:var(--panel);border-radius:8px;padding:8px 5px;display:grid;grid-template-columns:1fr 58px;align-items:center;gap:8px}
+#rack-wrap{flex:0 0 auto;background:var(--panel);border-radius:8px;padding:8px 5px;display:grid;grid-template-columns:minmax(0,1fr)}
 #rack-label{font-size:.7rem;color:var(--dim);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;padding:0 3px}
 #rack{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;min-height:40px}
-#rack-main{min-width:0}#bag-counter{width:54px;height:62px;background:linear-gradient(145deg,#b8793e,#75401f);border:2px solid #d5a36b;border-radius:42% 42% 30% 30% / 25% 25% 35% 35%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff4dc;font-weight:800;box-shadow:inset 0 4px 8px #ffffff22,0 3px 7px #0008;position:relative;font-size:1.05rem}#bag-counter:before{content:'';position:absolute;top:-5px;width:28px;height:9px;border-radius:50%;background:#c18a50;border:2px solid #e0b47a}#bag-counter small{font-size:.48rem;letter-spacing:.4px;text-transform:uppercase;color:#ffe0b0}.rtile.wild,.tile.wild{background:linear-gradient(135deg,#fff1d2,#d9b77d);color:#6b3b1b;border:2px solid #a66a2c}
+#rack-main{min-width:0}#rack-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 8px;margin-bottom:6px}#rack-head #rack-label{margin:0}#bag-counter{display:flex;align-items:center;gap:4px;font-size:.7rem;line-height:1.2;color:#ffe0b0;font-weight:700;text-transform:uppercase;letter-spacing:1px;white-space:nowrap}#bag-icon{width:.9em;height:1em;background:linear-gradient(145deg,#b8793e,#75401f);border:1px solid #d5a36b;border-radius:42% 42% 30% 30%}
+.rtile.wild,.tile.wild{background:linear-gradient(135deg,#fff1d2,#d9b77d);color:#6b3b1b;border:2px solid #a66a2c}
 .rtile{aspect-ratio:1;width:100%;background:var(--tile);color:#2c1810;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:clamp(1.2rem,4vw,1.6rem);font-weight:800;border:1px solid var(--tb);cursor:pointer;position:relative;transition:transform .15s,box-shadow .15s;box-shadow:0 2px 4px rgba(0,0,0,.3);line-height:1}
 .rtile .p{position:absolute;bottom:2px;right:4px;font-size:0.48em;color:#555;font-weight:700}
 .rtile.sel{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 4px 10px rgba(233,69,96,.5);z-index:2}
@@ -154,8 +155,8 @@ header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--acc
   .score-pill .pill-timer-move{font-size:.62rem}
   .score-pill .pill-timer-total{font-size:.56rem}
   #sidebar{gap:3px;padding:3px 3px 0 3px}
-  #rack-wrap{padding:5px 3px;grid-template-columns:1fr 46px;gap:5px}
-  #bag-counter{width:43px;height:51px;font-size:.9rem}#bag-counter small{font-size:.42rem}
+  #rack-wrap{padding:5px 3px;grid-template-columns:minmax(0,1fr)}
+  #bag-counter{font-size:.58rem}#rack-head{margin-bottom:3px}
   #rack-label{font-size:.58rem;margin-bottom:3px;padding:0 2px}
   #rack{gap:2px}
   #score-preview{padding:5px 7px;font-size:.7rem}
@@ -212,8 +213,7 @@ header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--acc
   <div id="board-wrap"><div id="board"></div></div>
   <aside id="sidebar">
     <div id="rack-wrap">
-      <div id="rack-main"><div id="rack-label"></div><div id="rack"></div></div>
-      <div id="bag-counter" aria-label="Lettere rimaste"><span id="bag-count">0</span><small>nel sacco</small></div>
+      <div id="rack-main"><div id="rack-head"><div id="rack-label"></div><div id="bag-counter" aria-label="Lettere e jolly nel sacco"><span id="bag-icon"></span><span id="bag-count"></span></div></div><div id="rack"></div></div>
     </div>
     <div id="score-preview" class="hidden"></div>
     <div id="controls">
@@ -530,7 +530,7 @@ document.getElementById('btn-save-dict').onclick=()=>{
 // ===== SUONO AVVERSARIO =====
 function playOpponentSound(){
   try{
-    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const ctx=audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
     if(ctx.state==='suspended')ctx.resume();
     const osc=ctx.createOscillator();
     const gain=ctx.createGain();
@@ -538,7 +538,7 @@ function playOpponentSound(){
     osc.type='sine';
     osc.frequency.setValueAtTime(880,ctx.currentTime);
     osc.frequency.setValueAtTime(1320,ctx.currentTime+0.12);
-    gain.gain.setValueAtTime(0.15,ctx.currentTime);
+    gain.gain.setValueAtTime(0.4,ctx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.25);
     osc.start(ctx.currentTime);osc.stop(ctx.currentTime+0.25);
   }catch(e){}
@@ -565,7 +565,9 @@ const PREM=buildPremiums();
 let state=null;
 let online={peer:null,conn:null,isHost:false,roomCode:null,connected:false,mySlot:null,guests:{},guestWaiting:false,phase:'idle',totalPlayers:2,hostName:'Tu',slotToIndex:{},timerCfg:{mode:'none',secondsMove:60,secondsTotal:300},heartbeatInterval:null};
 let tossTimer=null;
-let lastMoveSoundPlayed=false;
+let lastSoundMove='';
+let audioCtx=null;
+document.addEventListener('pointerdown',()=>{try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state!=='running')audioCtx.resume();}catch(e){}});
 
 // ===== TIMER =====
 function readTimerFromUI(){
@@ -705,7 +707,7 @@ function newGame(mode,config){
   };
   state.players.forEach(p=>{p.rack=drawTiles(7);});
   online.guestWaiting=false;
-  lastMoveSoundPlayed=false;
+  lastSoundMove='';
   render();
   const starter=state.players[starterIdx];
   const timerNote=state.timerMode!=='none'?` · ${describeTimer(tcfg)}`:'';
@@ -953,12 +955,9 @@ function render(){
   const analysis=state&&state.pending.length>0?analyzeMove(state.pending):null;
   updateScorePreview(analysis);
   updateButtons();
-  if(state&&state.lastMove&&isOpponentLastMove()&&state.pending.length===0&&!lastMoveSoundPlayed){
-    playOpponentSound();
-    lastMoveSoundPlayed=true;
-  }
-  if(state&&state.current===getViewerIndex()){
-    lastMoveSoundPlayed=false;
+  if(state&&state.lastMove&&isOpponentLastMove()){
+    const key=state.lastMove.playerIndex+JSON.stringify(state.lastMove.placements);
+    if(key!==lastSoundMove){lastSoundMove=key;playOpponentSound();}
   }
 }
 function renderBoard(){
@@ -976,13 +975,13 @@ function renderBoard(){
         if(lm&&lm.placements.some(p=>p.r===r&&p.c===c)){d.classList.add('last-move');}
         const t=document.createElement('div');
         t.className='tile';
-        t.innerHTML=`${tile.letter}<span class="p">${tile.wild?'J':tile.pts}</span>`;if(tile.wild)t.classList.add('wild');
+        t.innerHTML=`${tile.letter}<span class="p">${tile.pts}</span>`;if(tile.wild)t.classList.add('wild');
         d.appendChild(t);
       }else if(pendingTile){
         d.classList.add('has');
         const t=document.createElement('div');
         t.className='tile pending'+(pendingTile.fromHint?' hint':'');
-        t.innerHTML=`${pendingTile.tile.letter}<span class="p">${pendingTile.tile.wild?'J':pendingTile.tile.pts}</span>`;if(pendingTile.tile.wild)t.classList.add('wild');
+        t.innerHTML=`${pendingTile.tile.letter}<span class="p">${pendingTile.tile.pts}</span>`;if(pendingTile.tile.wild)t.classList.add('wild');
         d.appendChild(t);
       }else{
         const prem=PREM[r][c];
@@ -1005,14 +1004,13 @@ function renderRack(){
   if(state.mode==='online'&&online.phase==='lobby'){lbl.textContent='In attesa che la partita inizi...';el.innerHTML='';return;}
   let idx;
   if(state.mode==='online')idx=online.mySlot!==null?online.mySlot:0;
-  else idx=state.current;
+  else idx=state.mode==='ai'?0:state.current;
   const pl=state.players[idx];
   if(!pl){lbl.textContent='In attesa...';el.innerHTML='';return;}
-  if(pl.ai){lbl.textContent=`${pl.name} sta giocando...`;el.innerHTML='';return;}
-  const isMyTurn=state.mode!=='online'||isMyTurnOnline();
-  const pendingIdxs=new Set(state.pending.map(p=>p.rackIdx));
+  const isMyTurn=state.mode==='online'?isMyTurnOnline():idx===state.current;
+  const pendingIdxs=new Set(idx===state.current?state.pending.map(p=>p.rackIdx):[]);
   lbl.textContent=`Mano di ${pl.name} — ${pl.rack.length-pendingIdxs.size} lettere`+(isMyTurn?'':' (attendi)');
-  const bagCount=document.getElementById('bag-count');if(bagCount)bagCount.textContent=state.bag.length;
+  const bagCount=document.getElementById('bag-count');if(bagCount){const j=state.bag.filter(t=>t.wild).length;bagCount.textContent=`${state.bag.length-j} lettere + ${j} jolly`;}
   el.innerHTML='';
   if(state.selected!==null&&(state.selected<0||state.selected>=pl.rack.length)){state.selected=null;}
   pl.rack.forEach((tile,i)=>{
@@ -1020,7 +1018,7 @@ function renderRack(){
     d.className='rtile';
     if(pendingIdxs.has(i))d.classList.add('pending');
     if(state.selected===i)d.classList.add('sel');
-    d.innerHTML=tile.wild?(tile.chosen?`${tile.letter}<span class="p">J</span>`:`<svg viewBox="0 0 48 48" width="1.45em" height="1.25em" aria-label="Mortaio e pestello"><path d="M9 22h30l-4 16H13z" fill="#9a6337" stroke="#59351d" stroke-width="2"/><path d="M7 21q17 7 34 0" fill="none" stroke="#59351d" stroke-width="3"/><path d="M28 5l-3 15" stroke="#59351d" stroke-width="5" stroke-linecap="round"/><path d="M24 7l7 1" stroke="#c58b54" stroke-width="4" stroke-linecap="round"/><path d="M15 28q9 5 18 0" fill="none" stroke="#d7a66e" stroke-width="2"/></svg><span class="p">J</span>`):`${tile.letter}<span class="p">${tile.pts}</span>`;
+    d.innerHTML=tile.wild?(tile.chosen?`${tile.letter}<span class="p">${tile.pts}</span>`:`<svg viewBox="0 0 48 48" width="1.45em" height="1.25em" aria-label="Mortaio e pestello"><path d="M9 22h30l-4 16H13z" fill="#9a6337" stroke="#59351d" stroke-width="2"/><path d="M7 21q17 7 34 0" fill="none" stroke="#59351d" stroke-width="3"/><path d="M28 5l-3 15" stroke="#59351d" stroke-width="5" stroke-linecap="round"/><path d="M24 7l7 1" stroke="#c58b54" stroke-width="4" stroke-linecap="round"/><path d="M15 28q9 5 18 0" fill="none" stroke="#d7a66e" stroke-width="2"/></svg><span class="p">J</span>`):`${tile.letter}<span class="p">${tile.pts}</span>`;
     d.onclick=()=>{
       if(pl.ai)return;
       if(online.guestWaiting)return;
@@ -1028,7 +1026,7 @@ function renderRack(){
       if(idx!==state.current)return;
       if(pendingIdxs.has(i))return;
       if(!state.tossDone&&state.mode!=='online')return;
-      if(tile.wild&&!tile.chosen){const chosen=prompt('Jolly: quale lettera vuoi rappresentare? (A-Z)','A');if(!chosen)return;const letter=chosen.trim().toUpperCase()[0];if(!/^[A-Z]$/.test(letter)){setStatus('Inserisci una sola lettera.','err');return;}pl.rack[i]={...tile,letter,chosen:true};}
+      if(tile.wild&&!tile.chosen){const chosen=prompt('Jolly: quale lettera vuoi rappresentare? (A-Z)','A');if(!chosen)return;const letter=chosen.trim().toUpperCase()[0];if(!/^[A-Z]$/.test(letter)){setStatus('Inserisci una sola lettera.','err');return;}pl.rack[i]={...tile,letter,pts:TILE_PTS[letter]||0,chosen:true};}
       state.selected=state.selected===i?null:i;
       renderRack();
     };
@@ -1116,7 +1114,8 @@ function updateButtons(){
   const tossBlocking=!state.tossDone&&state.mode!=='online';
   const canSubmit=state.pending.length>0&&isMyTurn&&!tossBlocking;
   document.getElementById('btn-submit').disabled=!canSubmit;
-  ['btn-recall','btn-shuffle','btn-exchange','btn-swap','btn-pass'].forEach(id=>{document.getElementById(id).disabled=!isMyTurn||isAI||tossBlocking;});
+  ['btn-recall','btn-exchange','btn-swap','btn-pass'].forEach(id=>{document.getElementById(id).disabled=!isMyTurn||isAI||tossBlocking;});
+  document.getElementById('btn-shuffle').disabled=false;
   const pl=state.players[state.current];
   const canHint=isMyTurn&&!isAI&&state.pending.length===0&&!pl.hintUsed&&!tossBlocking;
   document.getElementById('btn-hint').disabled=!canHint;
@@ -1199,7 +1198,8 @@ document.getElementById('btn-recall').onclick=()=>{
 document.getElementById('btn-shuffle').onclick=()=>{
   if(online.guestWaiting||!state)return;
   if(state.pending.length>0){setStatus('Riprendi prima le lettere piazzate.','err');return;}
-  const pl=state.players[state.current];
+  const pl=state.players[state.mode==='online'?online.mySlot:state.mode==='ai'?0:state.current];
+  if(!pl)return;
   for(let i=pl.rack.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pl.rack[i],pl.rack[j]]=[pl.rack[j],pl.rack[i]];}
   state.selected=null;renderRack();
 };
@@ -1608,7 +1608,7 @@ function handleHostData(conn,data){
       }
       if(foundIdx<0){conn.send({type:'error',message:'Lettera non disponibile.'});return;}
       usedIndices.add(foundIdx);
-      const chosen={...pl.rack[foundIdx]};if(chosen.wild){chosen.letter=p.letter;chosen.pts=0;chosen.chosen=true;}placements.push({r:p.r,c:p.c,tile:chosen,rackIdx:foundIdx});
+      const chosen={...pl.rack[foundIdx]};if(chosen.wild){chosen.letter=p.letter;chosen.pts=TILE_PTS[p.letter]||0;chosen.chosen=true;}placements.push({r:p.r,c:p.c,tile:chosen,rackIdx:foundIdx});
     }
     state.pending=placements;
     const res=commitMove(placements);
@@ -1648,7 +1648,7 @@ function syncToAllGuests(){
   if(state.timerMode==='permove'||state.timerMode==='both'){remainingMoveNow=Math.max(0,state.timePerMove-(Date.now()-state.turnStartTime)/1000);}
   if(state.timerMode==='total'||state.timerMode==='both'){remainingTotalNow=Math.max(0,(state.playerTime[state.current]||0)-(Date.now()-state.turnStartTime)/1000);}
   let lastMovePayload=null;
-  if(state.lastMove&&isOpponentLastMove()&&state.pending.length===0){lastMovePayload=state.lastMove;}
+  if(state.lastMove){lastMovePayload=state.lastMove;}
   for(const slot in online.guests){
     const g=online.guests[slot];
     if(!g.connected||!g.conn)continue;
@@ -1656,7 +1656,7 @@ function syncToAllGuests(){
     if(newIndex===undefined)continue;
     const myRack=state.players[newIndex]?state.players[newIndex].rack:[];
     const playersPublic=state.players.map(p=>({name:p.name,score:p.score,ai:p.ai,hintUsed:p.hintUsed}));
-    g.conn.send({type:'state',board:board,players:playersPublic,current:state.current,myIndex:newIndex,myRack:myRack,bagCount:state.bag.length,firstMove:state.firstMove,connectionRule:state.connectionRule,over:state.over,timerMode:state.timerMode,timePerMove:state.timePerMove,timePerPlayer:state.timePerPlayer,playerTime:state.playerTime,remainingMoveNow:remainingMoveNow,remainingTotalNow:remainingTotalNow,lastMove:lastMovePayload});
+    g.conn.send({type:'state',board:board,players:playersPublic,current:state.current,myIndex:newIndex,myRack:myRack,bagCount:state.bag.length,bagJolly:state.bag.filter(t=>t.wild).length,firstMove:state.firstMove,connectionRule:state.connectionRule,over:state.over,timerMode:state.timerMode,timePerMove:state.timePerMove,timePerPlayer:state.timePerPlayer,playerTime:state.playerTime,remainingMoveNow:remainingMoveNow,remainingTotalNow:remainingTotalNow,lastMove:lastMovePayload});
   }
 }
 // ===== GUEST =====
@@ -1706,9 +1706,13 @@ function handleGuestData(data){
     online.phase='playing';
     online.mySlot=data.myIndex;
     state.board=data.board.map(row=>row.map(cell=>cell?{letter:cell.letter,pts:cell.pts,wild:!!cell.wild}:null));
+    const oldOrder=(state.players[data.myIndex]?.rack||[]).map(t=>t.wild?'*':t.letter);
+    const incoming=[...data.myRack],ordered=[];
+    for(const k of oldOrder){const n=incoming.findIndex(t=>(t.wild?'*':t.letter)===k);if(n>=0)ordered.push(...incoming.splice(n,1));}
+    data.myRack=[...ordered,...incoming];
     state.players=data.players.map((p,i)=>({name:p.name,rack:i===online.mySlot?data.myRack:[],score:p.score,ai:p.ai,hintUsed:p.hintUsed}));
     state.current=data.current;
-    state.bag=new Array(data.bagCount).fill({letter:'?',pts:0});
+    state.bag=Array.from({length:data.bagCount},(_,i)=>({letter:'?',pts:0,wild:i<(data.bagJolly||0)}));
     state.firstMove=data.firstMove;state.connectionRule=data.connectionRule||'touch';
     state.over=data.over;
     state.pending=[];state.selected=null;
