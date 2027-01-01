@@ -58,7 +58,7 @@ header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--acc
 .cell.tl{background:#2471a3;color:#fff}
 .cell.dl{background:#48c9b0;color:#fff}
 .cell.center{background:#c0392b;color:#fff;font-size:calc(var(--cell,24px) * 0.55)}
-.cell .tile{width:100%;height:100%;background:var(--tile);color:#2c1810;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:calc(var(--cell,24px) * 0.62);font-weight:800;border:1px solid var(--tb);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.cell .tile{width:100%;height:100%;background:var(--tile);color:#2c1810;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:calc(var(--cell,24px) * 0.7);font-weight:800;border:1px solid var(--tb);box-shadow:0 1px 2px rgba(0,0,0,.3)}
 .cell .tile .p{position:absolute;bottom:1px;right:2px;font-size:calc(var(--cell,24px) * 0.24);font-weight:700;color:#555}
 .cell .tile.pending{background:#ffe6a0;border-color:var(--accent)}
 .cell .tile.pending.hint{background:#c8e0f0;border-color:#5a9ac0}
@@ -72,8 +72,9 @@ header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--acc
 #rack-label{font-size:.7rem;color:var(--dim);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;padding:0 3px}
 #rack{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;min-height:40px}
 #rack-main{min-width:0}#rack-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 8px;margin-bottom:6px}#rack-head #rack-label{margin:0}#bag-counter{display:flex;align-items:center;gap:4px;font-size:.7rem;line-height:1.2;color:#ffe0b0;font-weight:700;text-transform:uppercase;letter-spacing:1px;white-space:nowrap}#bag-icon{width:.9em;height:1em;background:linear-gradient(145deg,#b8793e,#75401f);border:1px solid #d5a36b;border-radius:42% 42% 30% 30%}
+.cell .tile.on-TW{box-shadow:inset 0 0 0 2px #c0392b}.cell .tile.on-DW{box-shadow:inset 0 0 0 2px #e67e22}.cell .tile.on-TL{box-shadow:inset 0 0 0 2px #2471a3}.cell .tile.on-DL{box-shadow:inset 0 0 0 2px #159f8c}
 .rtile.wild,.tile.wild{background:linear-gradient(135deg,#fff1d2,#d9b77d);color:#6b3b1b;border:2px solid #a66a2c}
-.rtile{aspect-ratio:1;width:100%;background:var(--tile);color:#2c1810;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:clamp(1.2rem,4vw,1.6rem);font-weight:800;border:1px solid var(--tb);cursor:pointer;position:relative;transition:transform .15s,box-shadow .15s;box-shadow:0 2px 4px rgba(0,0,0,.3);line-height:1}
+.rtile{aspect-ratio:1;width:100%;background:var(--tile);color:#2c1810;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:clamp(1.4rem,4.8vw,1.85rem);font-weight:800;border:1px solid var(--tb);cursor:pointer;position:relative;transition:transform .15s,box-shadow .15s;box-shadow:0 2px 4px rgba(0,0,0,.3);line-height:1}
 .rtile .p{position:absolute;bottom:2px;right:4px;font-size:0.48em;color:#555;font-weight:700}
 .rtile.sel{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 4px 10px rgba(233,69,96,.5);z-index:2}
 .rtile.pending{opacity:.35;cursor:default}
@@ -863,7 +864,7 @@ function analyzeMove(placements){
         const isNew=seen.has(cell.r+','+cell.c);
         const tile=state.board[cell.r][cell.c];
         let ts=tile.pts;
-        if(isNew){
+        {
           const prem=PREM[cell.r][cell.c];
           if(prem==='TL')ts*=3;
           else if(prem==='DL')ts*=2;
@@ -969,6 +970,7 @@ function renderBoard(){
       const d=document.createElement('div');
       d.className='cell';d.dataset.r=r;d.dataset.c=c;
       const tile=state?state.board[r][c]:null;
+      const ring=PREM[r][c];
       const pendingTile=state?state.pending.find(p=>p.r===r&&p.c===c):null;
       if(tile){
         d.classList.add('has');
@@ -992,6 +994,8 @@ function renderBoard(){
         else if(prem==='DL'){d.classList.add('dl');d.textContent='2L';}
         else d.classList.add('empty');
       }
+      const tEl=d.querySelector('.tile');
+      if(tEl&&ring)tEl.classList.add('on-'+(ring==='CENTER'?'DW':ring));
       d.onclick=()=>onCellClick(r,c);
       el.appendChild(d);
     }
@@ -1010,7 +1014,7 @@ function renderRack(){
   const isMyTurn=state.mode==='online'?isMyTurnOnline():idx===state.current;
   const pendingIdxs=new Set(idx===state.current?state.pending.map(p=>p.rackIdx):[]);
   lbl.textContent=`Mano di ${pl.name} — ${pl.rack.length-pendingIdxs.size} lettere`+(isMyTurn?'':' (attendi)');
-  const bagCount=document.getElementById('bag-count');if(bagCount){const j=state.bag.filter(t=>t.wild).length;bagCount.textContent=`${state.bag.length-j} lettere + ${j} jolly`;}
+  const bagCount=document.getElementById('bag-count');if(bagCount){const j=state.bag.filter(t=>t.wild).length;const v=state.bag.filter(t=>t.vowel||'AEIOU'.includes(t.letter)).length;bagCount.textContent=`${v} vocali + ${state.bag.length-j-v} consonanti + ${j} jolly`;}
   el.innerHTML='';
   if(state.selected!==null&&(state.selected<0||state.selected>=pl.rack.length)){state.selected=null;}
   pl.rack.forEach((tile,i)=>{
@@ -1018,7 +1022,7 @@ function renderRack(){
     d.className='rtile';
     if(pendingIdxs.has(i))d.classList.add('pending');
     if(state.selected===i)d.classList.add('sel');
-    d.innerHTML=tile.wild?(tile.chosen?`${tile.letter}<span class="p">${tile.pts}</span>`:`<svg viewBox="0 0 48 48" width="1.45em" height="1.25em" aria-label="Mortaio e pestello"><path d="M9 22h30l-4 16H13z" fill="#9a6337" stroke="#59351d" stroke-width="2"/><path d="M7 21q17 7 34 0" fill="none" stroke="#59351d" stroke-width="3"/><path d="M28 5l-3 15" stroke="#59351d" stroke-width="5" stroke-linecap="round"/><path d="M24 7l7 1" stroke="#c58b54" stroke-width="4" stroke-linecap="round"/><path d="M15 28q9 5 18 0" fill="none" stroke="#d7a66e" stroke-width="2"/></svg><span class="p">J</span>`):`${tile.letter}<span class="p">${tile.pts}</span>`;
+    d.innerHTML=tile.wild?(tile.chosen?`${tile.letter}<span class="p">${tile.pts}</span>`:`<svg viewBox="0 0 48 48" width="1.45em" height="1.45em" aria-label="Mortaio e pestello"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b7a8f"/><stop offset="1" stop-color="#1f2937"/></linearGradient></defs><path d="M27 24L37 7" stroke="#e08a3c" stroke-width="8" stroke-linecap="round"/><path d="M7 22h34c0 11-7 18-17 18S7 33 7 22z" fill="url(#mg)"/><rect x="5" y="19" width="38" height="5" rx="2.5" fill="#374151"/><rect x="15" y="39" width="18" height="5" rx="2.5" fill="#1f2937"/><path d="M13 27q2 7 8 9" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.5" stroke-linecap="round"/></svg><span class="p">J</span>`):`${tile.letter}<span class="p">${tile.pts}</span>`;
     d.onclick=()=>{
       if(pl.ai)return;
       if(online.guestWaiting)return;
@@ -1663,7 +1667,7 @@ function syncToAllGuests(){
     if(newIndex===undefined)continue;
     const myRack=state.players[newIndex]?state.players[newIndex].rack:[];
     const playersPublic=state.players.map(p=>({name:p.name,score:p.score,ai:p.ai,hintUsed:p.hintUsed}));
-    g.conn.send({type:'state',board:board,players:playersPublic,current:state.current,myIndex:newIndex,myRack:myRack,bagCount:state.bag.length,bagJolly:state.bag.filter(t=>t.wild).length,firstMove:state.firstMove,connectionRule:state.connectionRule,over:state.over,timerMode:state.timerMode,timePerMove:state.timePerMove,timePerPlayer:state.timePerPlayer,playerTime:state.playerTime,remainingMoveNow:remainingMoveNow,remainingTotalNow:remainingTotalNow,lastMove:lastMovePayload});
+    g.conn.send({type:'state',board:board,players:playersPublic,current:state.current,myIndex:newIndex,myRack:myRack,bagCount:state.bag.length,bagJolly:state.bag.filter(t=>t.wild).length,bagVowels:state.bag.filter(t=>'AEIOU'.includes(t.letter)).length,firstMove:state.firstMove,connectionRule:state.connectionRule,over:state.over,timerMode:state.timerMode,timePerMove:state.timePerMove,timePerPlayer:state.timePerPlayer,playerTime:state.playerTime,remainingMoveNow:remainingMoveNow,remainingTotalNow:remainingTotalNow,lastMove:lastMovePayload});
   }
 }
 // ===== GUEST =====
@@ -1719,7 +1723,7 @@ function handleGuestData(data){
     data.myRack=[...ordered,...incoming];
     state.players=data.players.map((p,i)=>({name:p.name,rack:i===online.mySlot?data.myRack:[],score:p.score,ai:p.ai,hintUsed:p.hintUsed}));
     state.current=data.current;
-    state.bag=Array.from({length:data.bagCount},(_,i)=>({letter:'?',pts:0,wild:i<(data.bagJolly||0)}));
+    state.bag=Array.from({length:data.bagCount},(_,i)=>({letter:'?',pts:0,wild:i<(data.bagJolly||0),vowel:i>=(data.bagJolly||0)&&i<(data.bagJolly||0)+(data.bagVowels||0)}));
     state.firstMove=data.firstMove;state.connectionRule=data.connectionRule||'touch';
     state.over=data.over;
     state.pending=[];state.selected=null;
