@@ -68,9 +68,10 @@ header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--acc
 .cell.last-move .tile{background:linear-gradient(135deg,#c8e6c9,#a5d6a7);border-color:#66bb6a;box-shadow:0 0 10px rgba(76,175,80,.7)}
 @keyframes lastMoveGlow{0%{box-shadow:inset 0 0 0 3px var(--ok),0 0 30px rgba(76,175,80,1)}40%{box-shadow:inset 0 0 0 3px var(--ok),0 0 18px rgba(76,175,80,.8)}100%{box-shadow:inset 0 0 0 3px var(--ok),0 0 0 rgba(76,175,80,.2)}}
 #sidebar{flex:0 0 clamp(240px,30vw,340px);min-height:0;display:flex;flex-direction:column;gap:5px;overflow-y:auto;overflow-x:hidden;padding:6px;background:var(--bg);border-left:1px solid var(--pl)}
-#rack-wrap{flex:0 0 auto;background:var(--panel);border-radius:8px;padding:8px 5px}
+#rack-wrap{flex:0 0 auto;background:var(--panel);border-radius:8px;padding:8px 5px;display:grid;grid-template-columns:1fr 58px;align-items:center;gap:8px}
 #rack-label{font-size:.7rem;color:var(--dim);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;padding:0 3px}
 #rack{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;min-height:40px}
+#rack-main{min-width:0}#bag-counter{width:54px;height:62px;background:linear-gradient(145deg,#b8793e,#75401f);border:2px solid #d5a36b;border-radius:42% 42% 30% 30% / 25% 25% 35% 35%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff4dc;font-weight:800;box-shadow:inset 0 4px 8px #ffffff22,0 3px 7px #0008;position:relative;font-size:1.05rem}#bag-counter:before{content:'';position:absolute;top:-5px;width:28px;height:9px;border-radius:50%;background:#c18a50;border:2px solid #e0b47a}#bag-counter small{font-size:.48rem;letter-spacing:.4px;text-transform:uppercase;color:#ffe0b0}.rtile.wild,.tile.wild{background:linear-gradient(135deg,#fff1d2,#d9b77d);color:#6b3b1b;border:2px solid #a66a2c}
 .rtile{aspect-ratio:1;width:100%;background:var(--tile);color:#2c1810;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:clamp(1.2rem,4vw,1.6rem);font-weight:800;border:1px solid var(--tb);cursor:pointer;position:relative;transition:transform .15s,box-shadow .15s;box-shadow:0 2px 4px rgba(0,0,0,.3);line-height:1}
 .rtile .p{position:absolute;bottom:2px;right:4px;font-size:0.48em;color:#555;font-weight:700}
 .rtile.sel{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 4px 10px rgba(233,69,96,.5);z-index:2}
@@ -153,7 +154,8 @@ header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--acc
   .score-pill .pill-timer-move{font-size:.62rem}
   .score-pill .pill-timer-total{font-size:.56rem}
   #sidebar{gap:3px;padding:3px 3px 0 3px}
-  #rack-wrap{padding:5px 3px}
+  #rack-wrap{padding:5px 3px;grid-template-columns:1fr 46px;gap:5px}
+  #bag-counter{width:43px;height:51px;font-size:.9rem}#bag-counter small{font-size:.42rem}
   #rack-label{font-size:.58rem;margin-bottom:3px;padding:0 2px}
   #rack{gap:2px}
   #score-preview{padding:5px 7px;font-size:.7rem}
@@ -189,6 +191,7 @@ header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--acc
       <option value="3">3 giocatori</option>
       <option value="4">4 giocatori</option>
     </select>
+    <select id="connection-rule" title="Regola di collegamento"><option value="touch">Toccare (regola attuale)</option><option value="cross">Incrociare obbligatoriamente</option></select>
     <select id="timer-mode" title="Tipo di timer">
       <option value="none">⏱ Senza timer</option>
       <option value="permove">⏱ Per mossa</option>
@@ -209,8 +212,8 @@ header h1{font-size:1.15rem;font-weight:800;letter-spacing:2.5px;color:var(--acc
   <div id="board-wrap"><div id="board"></div></div>
   <aside id="sidebar">
     <div id="rack-wrap">
-      <div id="rack-label"></div>
-      <div id="rack"></div>
+      <div id="rack-main"><div id="rack-label"></div><div id="rack"></div></div>
+      <div id="bag-counter" aria-label="Lettere rimaste"><span id="bag-count">0</span><small>nel sacco</small></div>
     </div>
     <div id="score-preview" class="hidden"></div>
     <div id="controls">
@@ -669,6 +672,7 @@ function updateTimerDisplay(){
 function newBag(){
   const bag=[];
   for(const [l,n] of Object.entries(TILE_COUNTS)){for(let i=0;i<n;i++)bag.push({letter:l,pts:TILE_PTS[l]});}
+  bag.push({letter:'*',pts:0,wild:true},{letter:'*',pts:0,wild:true});
   for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}
   return bag;
 }
@@ -688,7 +692,7 @@ function newGame(mode,config){
     bag:newBag(),
     players:playerConfigs.map(p=>({name:p.name,rack:[],score:0,ai:p.ai,hintUsed:false})),
     current:starterIdx,pending:[],selected:null,mode,
-    over:false,passCount:0,firstMove:true,
+    over:false,passCount:0,firstMove:true,connectionRule:(config&&config.connectionRule)||document.getElementById('connection-rule')?.value||'touch',
     timerMode:tcfg.mode||'none',
     timePerMove:secMove,
     timePerPlayer:secTotal,
@@ -809,7 +813,10 @@ function analyzeMove(placements){
   if(state.firstMove){
     if(!placements.some(p=>p.r===7&&p.c===7))return {error:'La prima parola deve coprire la casella centrale (★).',score:0,words:[],invalidWords:[],bingo:false};
   }else{
-    if(!placements.some(p=>hasNeighborOnBoard(state.board,p.r,p.c)))return {error:'La parola deve collegarsi a quelle esistenti.',score:0,words:[],invalidWords:[],bingo:false};
+    if(state.connectionRule==='cross'){
+      const crosses=placements.some(p=>{for(let c=0;c<15;c++)if(state.board[p.r][c])return true;for(let r=0;r<15;r++)if(state.board[r][p.c])return true;return false;});
+      if(!crosses)return {error:'Con questa regola la parola deve incrociare una lettera già giocata.',score:0,words:[],invalidWords:[],bingo:false};
+    }else if(!placements.some(p=>hasNeighborOnBoard(state.board,p.r,p.c)))return {error:'La parola deve collegarsi a quelle esistenti.',score:0,words:[],invalidWords:[],bingo:false};
   }
   if(placements.length>1){
     if(dir==='H'){
@@ -830,7 +837,7 @@ function analyzeMove(placements){
       }
     }
   }
-  for(const p of placements)state.board[p.r][p.c]={letter:p.tile.letter,pts:p.tile.pts};
+  for(const p of placements)state.board[p.r][p.c]={letter:p.tile.letter,pts:p.tile.pts,wild:!!p.tile.wild};
   try{
     let allWords;
     if(placements.length===1){
@@ -893,7 +900,7 @@ function scheduleLastMoveExpiry(){
 function commitMove(placements){
   const res=validateMove(placements);
   if(res.error)return res;
-  for(const p of placements)state.board[p.r][p.c]={letter:p.tile.letter,pts:p.tile.pts};
+  for(const p of placements)state.board[p.r][p.c]={letter:p.tile.letter,pts:p.tile.pts,wild:!!p.tile.wild};
   const usedIdx=new Set(placements.map(p=>p.rackIdx));
   const pl=state.players[state.current];
   pl.rack=pl.rack.filter((_,i)=>!usedIdx.has(i));
@@ -969,13 +976,13 @@ function renderBoard(){
         if(lm&&lm.placements.some(p=>p.r===r&&p.c===c)){d.classList.add('last-move');}
         const t=document.createElement('div');
         t.className='tile';
-        t.innerHTML=`${tile.letter}<span class="p">${tile.pts}</span>`;
+        t.innerHTML=`${tile.letter}<span class="p">${tile.wild?'J':tile.pts}</span>`;if(tile.wild)t.classList.add('wild');
         d.appendChild(t);
       }else if(pendingTile){
         d.classList.add('has');
         const t=document.createElement('div');
         t.className='tile pending'+(pendingTile.fromHint?' hint':'');
-        t.innerHTML=`${pendingTile.tile.letter}<span class="p">${pendingTile.tile.pts}</span>`;
+        t.innerHTML=`${pendingTile.tile.letter}<span class="p">${pendingTile.tile.wild?'J':pendingTile.tile.pts}</span>`;if(pendingTile.tile.wild)t.classList.add('wild');
         d.appendChild(t);
       }else{
         const prem=PREM[r][c];
@@ -1004,7 +1011,8 @@ function renderRack(){
   if(pl.ai){lbl.textContent=`${pl.name} sta giocando...`;el.innerHTML='';return;}
   const isMyTurn=state.mode!=='online'||isMyTurnOnline();
   const pendingIdxs=new Set(state.pending.map(p=>p.rackIdx));
-  lbl.textContent=`Mano di ${pl.name} — ${pl.rack.length-pendingIdxs.size} lettere · 🎲 ${state.bag.length}`+(isMyTurn?'':' (attendi)');
+  lbl.textContent=`Mano di ${pl.name} — ${pl.rack.length-pendingIdxs.size} lettere`+(isMyTurn?'':' (attendi)');
+  const bagCount=document.getElementById('bag-count');if(bagCount)bagCount.textContent=state.bag.length;
   el.innerHTML='';
   if(state.selected!==null&&(state.selected<0||state.selected>=pl.rack.length)){state.selected=null;}
   pl.rack.forEach((tile,i)=>{
@@ -1012,7 +1020,7 @@ function renderRack(){
     d.className='rtile';
     if(pendingIdxs.has(i))d.classList.add('pending');
     if(state.selected===i)d.classList.add('sel');
-    d.innerHTML=`${tile.letter}<span class="p">${tile.pts}</span>`;
+    d.innerHTML=tile.wild?(tile.chosen?`${tile.letter}<span class="p">J</span>`:`<svg viewBox="0 0 48 48" width="1.45em" height="1.25em" aria-label="Mortaio e pestello"><path d="M9 22h30l-4 16H13z" fill="#9a6337" stroke="#59351d" stroke-width="2"/><path d="M7 21q17 7 34 0" fill="none" stroke="#59351d" stroke-width="3"/><path d="M28 5l-3 15" stroke="#59351d" stroke-width="5" stroke-linecap="round"/><path d="M24 7l7 1" stroke="#c58b54" stroke-width="4" stroke-linecap="round"/><path d="M15 28q9 5 18 0" fill="none" stroke="#d7a66e" stroke-width="2"/></svg><span class="p">J</span>`):`${tile.letter}<span class="p">${tile.pts}</span>`;
     d.onclick=()=>{
       if(pl.ai)return;
       if(online.guestWaiting)return;
@@ -1020,6 +1028,7 @@ function renderRack(){
       if(idx!==state.current)return;
       if(pendingIdxs.has(i))return;
       if(!state.tossDone&&state.mode!=='online')return;
+      if(tile.wild&&!tile.chosen){const chosen=prompt('Jolly: quale lettera vuoi rappresentare? (A-Z)','A');if(!chosen)return;const letter=chosen.trim().toUpperCase()[0];if(!/^[A-Z]$/.test(letter)){setStatus('Inserisci una sola lettera.','err');return;}pl.rack[i]={...tile,letter,chosen:true};}
       state.selected=state.selected===i?null:i;
       renderRack();
     };
@@ -1139,8 +1148,20 @@ function onCellClick(r,c){
   if(state.mode==='online'&&!isMyTurnOnline())return;
   const idx=state.pending.findIndex(p=>p.r===r&&p.c===c);
   if(idx>=0){state.pending.splice(idx,1);render();return;}
-  if(state.board[r][c])return;
   const pl=state.players[state.current];
+  if(state.board[r][c]){
+    const oldTile=state.board[r][c];
+    if(oldTile.wild&&state.selected!==null&&state.selected>=0&&state.selected<pl.rack.length){
+      const realTile=pl.rack[state.selected];
+      if(!realTile.wild&&realTile.letter===oldTile.letter){
+        if(state.mode==='online'&&!online.isHost){online.conn.send({type:'reclaim',r,c,letter:realTile.letter});online.guestWaiting=true;setStatus('Richiesta di recupero jolly inviata...');updateButtons();return;}
+        state.board[r][c]={letter:realTile.letter,pts:realTile.pts};
+        pl.rack.splice(state.selected,1);pl.rack.push({letter:'*',pts:0,wild:true});state.selected=null;render();setStatus(`Jolly recuperato: ${realTile.letter} sostituita dalla tessera reale.`,'ok');
+      }else setStatus('Per recuperare il jolly devi avere in mano la lettera che rappresenta.','err');
+      return;
+    }
+    return;
+  }
   if(state.selected===null||state.selected<0||state.selected>=pl.rack.length){
     setStatus('Seleziona prima una lettera dalla mano.');return;
   }
@@ -1156,7 +1177,7 @@ document.getElementById('btn-submit').onclick=()=>{
   if(!state.tossDone&&state.mode!=='online')return;
   if(state.mode==='online'&&!isMyTurnOnline())return;
   if(state.mode==='online'&&!online.isHost){
-    const placements=state.pending.map(p=>({r:p.r,c:p.c,letter:p.tile.letter}));
+    const placements=state.pending.map(p=>({r:p.r,c:p.c,letter:p.tile.letter,wild:!!p.tile.wild}));
     online.conn.send({type:'move',placements});
     online.guestWaiting=true;
     setStatus('Mossa inviata...');updateButtons();
@@ -1432,7 +1453,7 @@ function hostGame(){
       <option value="3">3 giocatori (2 avversari)</option>
       <option value="4">4 giocatori (3 avversari)</option>
     </select>
-    <div class="timer-info">⏱ Timer selezionato: <b>${describeTimer(tcfg)}</b><br><span style="font-size:.72rem">🎲 All'avvio verrà sorteggiato chi gioca per primo.</span></div>
+    <div class="timer-info">⏱ Timer selezionato: <b>${describeTimer(tcfg)}</b><br>Regola: <b>${document.getElementById('connection-rule').selectedOptions[0].textContent}</b><br><span style="font-size:.72rem">🎲 All'avvio verrà sorteggiato chi gioca per primo.</span></div>
     <button onclick="confirmHostSetup()">Crea stanza</button>
     <button onclick="closeModal()" class="ghost">Annulla</button>`;
   document.getElementById('host-name').focus();
@@ -1444,8 +1465,8 @@ function confirmHostSetup(){
   createRoom(name,total,timer);
 }
 function createRoom(hostName,totalPlayers,timer){
-  online={peer:null,conn:null,isHost:true,roomCode:null,connected:false,mySlot:0,guests:{},guestWaiting:false,phase:'lobby',totalPlayers:totalPlayers,hostName:hostName,slotToIndex:{},timerCfg:timer||{mode:'none',secondsMove:60,secondsTotal:300},heartbeatInterval:null};
-  state={board:Array.from({length:15},()=>Array(15).fill(null)),bag:[],players:[],current:0,pending:[],selected:null,mode:'online',over:false,passCount:0,firstMove:true,timerMode:'none',timePerMove:60,timePerPlayer:300,playerTime:[],turnStartTime:Date.now(),timerInterval:null,tossDone:false,lastMove:null,lastMoveTimer:null};
+  online={peer:null,conn:null,isHost:true,roomCode:null,connected:false,mySlot:0,guests:{},guestWaiting:false,phase:'lobby',totalPlayers:totalPlayers,hostName:hostName,slotToIndex:{},timerCfg:timer||{mode:'none',secondsMove:60,secondsTotal:300},connectionRule:document.getElementById('connection-rule').value,heartbeatInterval:null};
+  state={board:Array.from({length:15},()=>Array(15).fill(null)),bag:[],players:[],current:0,pending:[],selected:null,mode:'online',over:false,passCount:0,firstMove:true,connectionRule:online.connectionRule||document.getElementById('connection-rule')?.value||'touch',timerMode:'none',timePerMove:60,timePerPlayer:300,playerTime:[],turnStartTime:Date.now(),timerInterval:null,tossDone:false,lastMove:null,lastMoveTimer:null};
   document.querySelectorAll('#mode-bar button').forEach(b=>{if(b.dataset.m)b.classList.toggle('active',b.dataset.m==='online');});
   render();
   tryCreatePeer(hostName,totalPlayers,0);
@@ -1522,7 +1543,7 @@ function startOnlineGame(){
   const players=slots.map(slot=>({name:slot===0?online.hostName:online.guests[slot].name,ai:false}));
   online.phase='playing';
   online.mySlot=0;
-  newGame('online',{players,timer:online.timerCfg});
+  newGame('online',{players,timer:online.timerCfg,connectionRule:online.connectionRule||'touch'});
   state.tossDone=true;
   syncToAllGuests();
   closeModal();
@@ -1570,18 +1591,24 @@ function handleHostData(conn,data){
   const newIndex=online.slotToIndex[slot];
   if(newIndex===undefined)return;
   if(state.current!==newIndex){conn.send({type:'error',message:'Non è il tuo turno.'});return;}
-  if(data.type==='move'){
+  if(data.type==='reclaim'){
+    const pl=state.players[newIndex],oldTile=state.board[data.r]?.[data.c];
+    if(!oldTile||!oldTile.wild||oldTile.letter!==data.letter){conn.send({type:'error',message:'Jolly non recuperabile.'});return;}
+    const idx=pl.rack.findIndex(t=>!t.wild&&t.letter===data.letter);
+    if(idx<0){conn.send({type:'error',message:'Non possiedi la lettera necessaria.'});return;}
+    const real=pl.rack.splice(idx,1)[0];pl.rack.push({letter:'*',pts:0,wild:true});state.board[data.r][data.c]={letter:real.letter,pts:real.pts};syncToAllGuests();render();return;
+  }else if(data.type==='move'){
     const pl=state.players[newIndex];
     const usedIndices=new Set();
     const placements=[];
     for(const p of data.placements){
       let foundIdx=-1;
       for(let i=0;i<pl.rack.length;i++){
-        if(!usedIndices.has(i)&&pl.rack[i].letter===p.letter){foundIdx=i;break;}
+        if(!usedIndices.has(i)&&((p.wild&&pl.rack[i].wild)||(!p.wild&&!pl.rack[i].wild&&pl.rack[i].letter===p.letter))){foundIdx=i;break;}
       }
       if(foundIdx<0){conn.send({type:'error',message:'Lettera non disponibile.'});return;}
       usedIndices.add(foundIdx);
-      placements.push({r:p.r,c:p.c,tile:pl.rack[foundIdx],rackIdx:foundIdx});
+      const chosen={...pl.rack[foundIdx]};if(chosen.wild){chosen.letter=p.letter;chosen.pts=0;chosen.chosen=true;}placements.push({r:p.r,c:p.c,tile:chosen,rackIdx:foundIdx});
     }
     state.pending=placements;
     const res=commitMove(placements);
@@ -1615,7 +1642,7 @@ function handleHostData(conn,data){
 }
 function syncToAllGuests(){
   if(!online.isHost||online.phase!=='playing'||!state)return;
-  const board=state.board.map(row=>row.map(cell=>cell?{letter:cell.letter,pts:cell.pts}:null));
+  const board=state.board.map(row=>row.map(cell=>cell?{letter:cell.letter,pts:cell.pts,wild:!!cell.wild}:null));
   let remainingMoveNow=null;
   let remainingTotalNow=null;
   if(state.timerMode==='permove'||state.timerMode==='both'){remainingMoveNow=Math.max(0,state.timePerMove-(Date.now()-state.turnStartTime)/1000);}
@@ -1629,7 +1656,7 @@ function syncToAllGuests(){
     if(newIndex===undefined)continue;
     const myRack=state.players[newIndex]?state.players[newIndex].rack:[];
     const playersPublic=state.players.map(p=>({name:p.name,score:p.score,ai:p.ai,hintUsed:p.hintUsed}));
-    g.conn.send({type:'state',board:board,players:playersPublic,current:state.current,myIndex:newIndex,myRack:myRack,bagCount:state.bag.length,firstMove:state.firstMove,over:state.over,timerMode:state.timerMode,timePerMove:state.timePerMove,timePerPlayer:state.timePerPlayer,playerTime:state.playerTime,remainingMoveNow:remainingMoveNow,remainingTotalNow:remainingTotalNow,lastMove:lastMovePayload});
+    g.conn.send({type:'state',board:board,players:playersPublic,current:state.current,myIndex:newIndex,myRack:myRack,bagCount:state.bag.length,firstMove:state.firstMove,connectionRule:state.connectionRule,over:state.over,timerMode:state.timerMode,timePerMove:state.timePerMove,timePerPlayer:state.timePerPlayer,playerTime:state.playerTime,remainingMoveNow:remainingMoveNow,remainingTotalNow:remainingTotalNow,lastMove:lastMovePayload});
   }
 }
 // ===== GUEST =====
@@ -1638,7 +1665,7 @@ function joinGame(code,playerIndex,name){
   online={peer:null,conn:null,isHost:false,roomCode:code,connected:false,mySlot:playerIndex,guests:{},guestWaiting:false,phase:'lobby',totalPlayers:4,hostName:'',slotToIndex:{},myName:name,timerCfg:{mode:'none',secondsMove:60,secondsTotal:300},heartbeatInterval:null};
   const players=[];
   for(let i=0;i<=playerIndex;i++)players.push({name:i===playerIndex?name:('Giocatore '+(i+1)),rack:[],score:0,ai:false,hintUsed:false});
-  state={board:Array.from({length:15},()=>Array(15).fill(null)),bag:[],players:players,current:0,pending:[],selected:null,mode:'online',over:false,passCount:0,firstMove:true,timerMode:'none',timePerMove:60,timePerPlayer:300,playerTime:[],turnStartTime:Date.now(),timerInterval:null,tossDone:true,lastMove:null,lastMoveTimer:null};
+  state={board:Array.from({length:15},()=>Array(15).fill(null)),bag:[],players:players,current:0,pending:[],selected:null,mode:'online',over:false,passCount:0,firstMove:true,connectionRule:online.connectionRule||document.getElementById('connection-rule')?.value||'touch',timerMode:'none',timePerMove:60,timePerPlayer:300,playerTime:[],turnStartTime:Date.now(),timerInterval:null,tossDone:true,lastMove:null,lastMoveTimer:null};
   render();
   setStatus('Connessione alla partita...');
   document.getElementById('modal').classList.remove('hidden');
@@ -1678,11 +1705,11 @@ function handleGuestData(data){
     online.guestWaiting=false;
     online.phase='playing';
     online.mySlot=data.myIndex;
-    state.board=data.board.map(row=>row.map(cell=>cell?{letter:cell.letter,pts:cell.pts}:null));
+    state.board=data.board.map(row=>row.map(cell=>cell?{letter:cell.letter,pts:cell.pts,wild:!!cell.wild}:null));
     state.players=data.players.map((p,i)=>({name:p.name,rack:i===online.mySlot?data.myRack:[],score:p.score,ai:p.ai,hintUsed:p.hintUsed}));
     state.current=data.current;
     state.bag=new Array(data.bagCount).fill({letter:'?',pts:0});
-    state.firstMove=data.firstMove;
+    state.firstMove=data.firstMove;state.connectionRule=data.connectionRule||'touch';
     state.over=data.over;
     state.pending=[];state.selected=null;
     state.timerMode=data.timerMode||'none';
