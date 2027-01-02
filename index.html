@@ -406,6 +406,25 @@ body.playing #btn-shuffle::before,body.playing #btn-recall::before{width:28px;he
   body.playing:not(.menu-open) #dict-status{margin-top:4px!important}
 }
 </style>
+<style>
+html body #board{background:#fff!important;border-radius:6px;gap:2px;padding:3px!important}
+html body .cell.empty:not(.tw):not(.dw):not(.tl):not(.dl):not(.center):not(.flash-red){background:#fff;box-shadow:inset 0 0 0 1px #c9d1cc}
+html body .cell .tile:not(.wild):not(.pending){border:1.5px solid #b88d4a}
+</style>
+<style>
+html body .cell.tw:not(.flash-red){background:#c9677a;color:#fff}
+html body .cell.dw:not(.flash-red),html body .cell.center:not(.flash-red){background:#5b8fc7;color:#fff}
+html body .cell.tl:not(.flash-red){background:#4f9e86;color:#fff}
+html body .cell.dl:not(.flash-red){background:#9a86c4;color:#fff}
+html body .cell .tile.on-TW{box-shadow:inset 0 0 0 3px #c9677a}
+html body .cell .tile.on-DW{box-shadow:inset 0 0 0 3px #5b8fc7}
+html body .cell .tile.on-TL{box-shadow:inset 0 0 0 3px #4f9e86}
+html body .cell .tile.on-DL{box-shadow:inset 0 0 0 3px #9a86c4}
+</style>
+<style>
+html body #dict-status{font-family:inherit;font-size:.68rem!important;font-weight:800!important;color:var(--text)!important}
+html body #dict-status span{color:var(--text)!important;font-weight:800}
+</style>
 </head>
 <body>
 <header>
@@ -1511,25 +1530,52 @@ document.getElementById('btn-pass').onclick=()=>{
   endTurn();
 };
 document.getElementById('btn-exchange').onclick=()=>{
-  if(online.guestWaiting||!state)return;
+  if(online.guestWaiting||!state||state.over)return;
   if(state.pending.length>0){setStatus('Riprendi prima le lettere piazzate.','err');return;}
-  if(state.mode==='online'&&!online.isHost){
-    online.conn.send({type:'exchange'});
-    online.guestWaiting=true;
-    setStatus('Cambio inviato...');updateButtons();
-    return;
-  }
+  if(state.mode==='online'&&!isMyTurnOnline())return;
+  const turn=state.current,pl=state.players[turn];
+  if(!pl||pl.ai||!pl.rack.length)return;
   if(state.bag.length<3){setStatus('Sacchetto troppo scarso per cambiare.','err');return;}
-  const pl=state.players[state.current];
-  if(pl.rack.length===0)return;
-  const n=pl.rack.length;
-  const newOnes=drawTiles(n);
-  state.bag.push(...pl.rack);
-  for(let i=state.bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[state.bag[i],state.bag[j]]=[state.bag[j],state.bag[i]];}
-  pl.rack=newOnes;
-  setStatus(`${pl.name} cambia ${n} lettere.`);
-  endTurn();
+  const picked=new Set();
+  document.getElementById('mbox').innerHTML=`<h2>Cambia lettere</h2><p>Tocca le lettere da cambiare:</p><div id="ex-tiles" style="display:flex;gap:4px;margin:10px 0"></div><button id="ex-ok" style="width:100%" disabled>Cambia</button><button onclick="closeModal()" class="ghost" style="width:100%;margin-top:8px">Annulla</button>`;
+  const box=document.getElementById('ex-tiles'),ok=document.getElementById('ex-ok');
+  pl.rack.forEach((t,i)=>{
+    const b=document.createElement('button');
+    b.type='button';b.textContent=t.wild?'Jolly':t.letter;
+    b.style.cssText='flex:1 1 0;min-width:0;width:auto;height:52px;margin:0;padding:0;background:#f8ebd0;color:#1f1a12;border:3px solid #d3ac6a;border-radius:8px;font-weight:900;font-size:'+(t.wild?'.65rem':'1.4rem');
+    b.onclick=()=>{
+      picked.has(i)?picked.delete(i):picked.add(i);
+      const on=picked.has(i);
+      b.style.borderColor=on?'#b3203f':'#d3ac6a';b.style.transform=on?'translateY(-6px)':'';
+      ok.disabled=!picked.size;ok.textContent=picked.size?`Cambia (${picked.size})`:'Cambia';
+    };
+    box.appendChild(b);
+  });
+  ok.onclick=()=>{
+    closeModal();
+    if(state.over||state.current!==turn||state.players[turn]!==pl)return;
+    const keys=[...picked].map(i=>pl.rack[i].wild?'*':pl.rack[i].letter);
+    if(state.mode==='online'&&!online.isHost){
+      online.conn.send({type:'exchange',keys});
+      online.guestWaiting=true;setStatus('Cambio inviato...');updateButtons();
+      return;
+    }
+    doExchange(pl,keys);
+  };
+  document.getElementById('modal').classList.remove('hidden');
 };
+function doExchange(pl,keys){
+  const out=[];
+  for(const k of keys){const i=pl.rack.findIndex(t=>(t.wild?'*':t.letter)===k);if(i>=0)out.push(...pl.rack.splice(i,1));}
+  if(!out.length)return;
+  const fresh=drawTiles(out.length);
+  pl.rack.push(...fresh);
+  state.bag.push(...out.map(t=>t.wild?{letter:'*',pts:0,wild:true}:t));
+  for(let i=state.bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[state.bag[i],state.bag[j]]=[state.bag[j],state.bag[i]];}
+  state.selected=null;
+  setStatus(`${pl.name} cambia ${out.length} lettere.`);
+  endTurn();
+}
 document.getElementById('btn-swap').onclick=openSwapModal;
 function openSwapModal(){
   if(online.guestWaiting||!state||state.over)return;
@@ -1540,36 +1586,75 @@ function openSwapModal(){
   const others=state.players.map((p,i)=>({index:i,name:p.name,ai:p.ai,count:p.rack.length})).filter(p=>p.index!==state.current);
   if(others.length===0)return;
   const mbox=document.getElementById('mbox');
-  mbox.innerHTML=`<h2>Scambia la mano</h2><p>Scambia tutte le tue ${cur.rack.length} lettere con quelle di:</p><div id="swap-options"></div><button onclick="closeModal()" class="ghost" style="width:100%;margin-top:8px">Annulla</button>`;
+  mbox.innerHTML=`<h2>Scambia la mano</h2><p>Con chi vuoi scambiare?</p><div id="swap-options"></div><button onclick="closeModal()" class="ghost" style="width:100%;margin-top:8px">Annulla</button>`;
   const opts=document.getElementById('swap-options');
   others.forEach(o=>{
     const b=document.createElement('button');
     b.textContent=`${o.name}${o.ai?' 🤖':''} (${o.count} lettere)`;
     b.style.cssText='width:100%;margin:4px 0;background:var(--pl);color:var(--text)';
     if(o.count===0){b.disabled=true;b.style.opacity='.4';}
-    b.onclick=()=>{closeModal();requestSwap(o.index);};
+    b.onclick=()=>pickSwapTiles(o.index);
     opts.appendChild(b);
   });
   document.getElementById('modal').classList.remove('hidden');
 }
-function requestSwap(targetIdx){
+function pickSwapTiles(targetIdx){
+  const turn=state.current,pl=state.players[turn],picked=new Set();
+  document.getElementById('mbox').innerHTML=`<h2>Scambia</h2><p>Tocca le lettere da dare: ne ricevi altrettante a caso.</p><div id="sw-tiles" style="display:flex;gap:4px;margin:10px 0"></div><button id="sw-ok" style="width:100%" disabled>Scambia scelte</button><button id="sw-all" style="width:100%;margin-top:8px">Scambia tutta la mano</button><button onclick="closeModal()" class="ghost" style="width:100%;margin-top:8px">Annulla</button>`;
+  const box=document.getElementById('sw-tiles'),ok=document.getElementById('sw-ok');
+  pl.rack.forEach((t,i)=>{
+    const b=document.createElement('button');
+    b.type='button';b.textContent=t.wild?'Jolly':t.letter;
+    b.style.cssText='flex:1 1 0;min-width:0;width:auto;height:52px;margin:0;padding:0;background:#f8ebd0;color:#1f1a12;border:3px solid #d3ac6a;border-radius:8px;font-weight:900;font-size:'+(t.wild?'.65rem':'1.4rem');
+    b.onclick=()=>{
+      picked.has(i)?picked.delete(i):picked.add(i);
+      const on=picked.has(i);
+      b.style.borderColor=on?'#b3203f':'#d3ac6a';b.style.transform=on?'translateY(-6px)':'';
+      ok.disabled=!picked.size;ok.textContent=picked.size?`Scambia scelte (${picked.size})`:'Scambia scelte';
+    };
+    box.appendChild(b);
+  });
+  const send=keys=>{
+    closeModal();
+    if(state.over||state.current!==turn||state.players[turn]!==pl)return;
+    requestSwap(targetIdx,keys);
+  };
+  ok.onclick=()=>send([...picked].map(i=>pl.rack[i].wild?'*':pl.rack[i].letter));
+  document.getElementById('sw-all').onclick=()=>send(null);
+}
+function requestSwap(targetIdx,keys){
   if(state.mode==='online'&&!online.isHost){
-    online.conn.send({type:'swap',target:targetIdx});
+    online.conn.send({type:'swap',target:targetIdx,keys});
     online.guestWaiting=true;
     setStatus('Scambio inviato...');updateButtons();
     return;
   }
-  performSwap(targetIdx);
+  performSwap(targetIdx,keys);
 }
-function performSwap(targetIdx){
+function performSwap(targetIdx,keys){
   if(targetIdx===state.current)return;
   if(targetIdx<0||targetIdx>=state.players.length)return;
   const cur=state.players[state.current];
   const target=state.players[targetIdx];
   if(target.rack.length===0){setStatus('Il giocatore scelto non ha lettere.','err');return;}
-  const temp=cur.rack;cur.rack=target.rack;target.rack=temp;
+  let what='la mano';
+  if(Array.isArray(keys)){
+    const give=[];
+    for(const k of keys){
+      if(give.length>=target.rack.length)break;
+      const i=cur.rack.findIndex(t=>(t.wild?'*':t.letter)===k);
+      if(i>=0)give.push(...cur.rack.splice(i,1));
+    }
+    if(!give.length)return;
+    const got=[];
+    for(let n=0;n<give.length;n++)got.push(...target.rack.splice(Math.floor(Math.random()*target.rack.length),1));
+    cur.rack.push(...got);target.rack.push(...give);
+    what=`${give.length} lettere`;
+  }else{
+    const temp=cur.rack;cur.rack=target.rack;target.rack=temp;
+  }
   state.selected=null;state.pending=[];state.passCount=0;
-  setStatus(`${cur.name} ha scambiato la mano con ${target.name}.`);
+  setStatus(`${cur.name} ha scambiato ${what} con ${target.name}.`);
   endTurn();
 }
 document.getElementById('btn-hint').onclick=()=>{
@@ -1924,17 +2009,10 @@ function handleHostData(conn,data){
   }else if(data.type==='exchange'){
     if(state.bag.length<3){conn.send({type:'error',message:'Sacchetto troppo scarso.'});return;}
     const pl=state.players[newIndex];
-    if(pl.rack.length===0)return;
-    const n=pl.rack.length;
-    const newOnes=drawTiles(n);
-    state.bag.push(...pl.rack);
-    for(let i=state.bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[state.bag[i],state.bag[j]]=[state.bag[j],state.bag[i]];}
-    pl.rack=newOnes;
-    setStatus(`${pl.name} cambia ${n} lettere.`);
-    endTurn();
+    doExchange(pl,Array.isArray(data.keys)?data.keys.slice(0,7):[]);
   }else if(data.type==='swap'){
     if(data.target<0||data.target>=state.players.length)return;
-    performSwap(data.target);
+    performSwap(data.target,data.keys);
   }else if(data.type==='hintUsed'){
     const idx=data.playerIndex;
     if(idx>=0&&idx<state.players.length){state.players[idx].hintUsed=true;render();syncToAllGuests();}
