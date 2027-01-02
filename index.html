@@ -425,6 +425,16 @@ html body .cell .tile.on-DL{box-shadow:inset 0 0 0 3px #9a86c4}
 html body #dict-status{font-family:inherit;font-size:.68rem!important;font-weight:800!important;color:var(--text)!important}
 html body #dict-status span{color:var(--text)!important;font-weight:800}
 </style>
+<style>
+@media (orientation:portrait) and (max-width:1199px){
+  body.playing:not(.menu-open) #game-area{display:flex;flex-direction:column;overflow-y:auto;gap:3px}
+  body.playing:not(.menu-open) #sidebar{display:contents!important}
+  body.playing:not(.menu-open) #board-wrap{margin-top:auto!important}
+  body.playing:not(.menu-open) #rack-wrap,body.playing:not(.menu-open) #controls{margin-top:auto!important}
+  body.playing:not(.menu-open) #rack-wrap,body.playing:not(.menu-open) #controls,body.playing:not(.menu-open) #status{margin-left:3px;margin-right:3px}
+  body.playing:not(.menu-open) #controls{position:static!important}
+}
+</style>
 </head>
 <body>
 <header>
